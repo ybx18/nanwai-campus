@@ -339,12 +339,48 @@
     #overlay h1{font-size:26px}
     #keys{display:none}
   }
+
+/* 无人机 HUD */
+#dronepad{position:fixed;right:18px;bottom:96px;width:188px;padding:12px 13px 11px;
+  border-radius:16px;background:rgba(10,14,20,.64);backdrop-filter:blur(14px) saturate(1.2);
+  color:#eaf2ff;font:500 11px/1.5 ui-monospace,"SF Mono",Menlo,monospace;
+  box-shadow:0 12px 40px rgba(0,0,0,.35);opacity:0;transform:translateY(8px) scale(.98);
+  pointer-events:none;transition:opacity .28s ease,transform .28s cubic-bezier(.2,.8,.3,1);
+  z-index:40;border:1px solid rgba(255,255,255,.10)}
+#dronepad.on{opacity:1;transform:none}
+#dronepad .dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#dronepad .dtag{font-size:10px;letter-spacing:.06em;color:#7fd4ff}
+#dronepad .drec{display:flex;align-items:center;gap:5px;font-size:10px;color:#ff8080}
+#dronepad .drec i{width:6px;height:6px;border-radius:50%;background:#ff5252;animation:dblink 1.2s infinite}
+@keyframes dblink{0%,60%{opacity:1}61%,100%{opacity:.15}}
+#dronepad .drow{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid rgba(255,255,255,.07)}
+#dronepad .drow span{color:#93a3b8}
+#dronepad .drow b{font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
+#dronebar{height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}
+#dronebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3ddc84,#7fd4ff);transition:width .3s linear}
+#dronepad.low #dronebar i{background:linear-gradient(90deg,#ff8a4c,#ff5252)}
+#rethud{position:fixed;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;
+  pointer-events:none;opacity:0;transition:opacity .3s;z-index:39}
+#rethud.on{opacity:.5}
+#rethud:before,#rethud:after{content:"";position:absolute;background:#dff1ff}
+#rethud:before{left:11.5px;top:0;width:1px;height:24px}
+#rethud:after{top:11.5px;left:0;height:1px;width:24px}
+/* 校园时钟 */
+#clock{left:18px;top:20px;display:flex;align-items:baseline;gap:8px;padding:7px 13px;border-radius:13px;
+  background:rgba(252,252,254,.72);backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--lift);
+  border:1px solid rgba(255,255,255,.5);color:var(--ink);opacity:0;transition:opacity .6s ease}
+body.ready #clock{opacity:1}
+#overlay.ready ~ #clock,body:has(#overlay.ready) #clock{opacity:1}
+#clock b{font:600 15px/1 ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#clock span{font-size:11px;color:var(--ink2)}
+#clock i{width:5px;height:5px;border-radius:50%;background:#35c07a;display:inline-block;margin-right:5px;vertical-align:1px}
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <div id="loadtxt">正在载入校园</div>
 
+<div class="hud" id="clock"><b id="clk">08:05</b><span><i></i><em id="cls" style="font-style:normal">第 1 节</em></span></div>
 <div class="hud" id="compass"><span class="dir" id="dir">北</span><span class="zone" id="zone">校门广场</span></div>
 <div id="searchwrap"><input id="search" type="text" placeholder="搜建筑或地点" autocomplete="off"><div id="sug"></div></div>
 
@@ -356,6 +392,15 @@
 <div class="hud" id="fps">–</div>
 
 <div id="hint"><b>拖动</b>环视　<b>WASD</b> 走动　<b>?</b> 全部按键</div>
+<div id="rethud"></div>
+<div id="dronepad">
+  <div class="dhead"><span class="dtag">UAV 九龙湖</span><span class="drec"><i></i>REC</span></div>
+  <div class="drow"><span>高度</span><b id="dalt">0.0 m</b></div>
+  <div class="drow"><span>水平速度</span><b id="dspd">0.0 m/s</b></div>
+  <div class="drow"><span>返航距离</span><b id="dhome">0 m</b></div>
+  <div class="drow"><span>电量</span><b id="dbat">100%</b></div>
+  <div id="dronebar"><i></i></div>
+</div>
 <div id="toast"></div>
 
 <div id="more">
@@ -368,7 +413,7 @@
     <button class="tile" id="run">加速跑</button>
   </div>
   <div class="tlist">
-    <button class="mitem" id="mfly">飞行模式 <i>V</i></button>
+    <button class="mitem" id="mfly">无人机模式 <i>V</i></button>
     <button class="mitem" id="mrain">下一阵雨 <i></i></button>
     <button class="mitem" id="mshare">复制视角链接 <i>L</i></button>
     <button class="mitem" id="mqual">画质 <i id="qlab">高</i></button>
@@ -775,7 +820,7 @@ const SPAWN = new THREE.Vector3(176, 1.7, 82);
 const player = { pos: SPAWN.clone(), yaw: Math.PI/2, pitch: 0, vel: new THREE.Vector3() };
 const EYE = 1.7, RADIUS = 0.45, WALK = 4.6, RUN = 9.4;
 const blockers = [];
-let started = false, freeCam = false, flying = false;
+let started = false, freeCam = false, flying = false, droneTick = 0;
 
 /* ---------------- 程序化纹理 ---------------- */
 function mkTex(w,h,draw,rep=1){
@@ -1054,7 +1099,7 @@ const keys={};
 addEventListener('keydown', e=>{
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   keys[e.code]=true;
-  if(e.code==='KeyR' && !flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); toast('已回到校前广场'); }
+  if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); toast('已回到校前广场'); } }
   if(e.code==='KeyV') setFlying(!flying);
   if(e.code==='KeyF'){ setOverlook(!overlook); }
   if(e.code==='KeyT') setTime(timeIdx+1);
@@ -1497,8 +1542,9 @@ const TIMES = [
    fog:FOG_NIGHT, fn:190, ff:920, top:0x0a1730, mid:0x1a3050, bot:0x0c1620, orb:0xdce8f5, emiss:0.95}
 ];
 let timeIdx = 1;
-function setTime(i){
+function setTime(i, sync){
   timeIdx = ((i % 4) + 4) % 4;
+  if(sync){ schoolMin=[7.0,10.0,18.2,20.4][timeIdx]*60; lastBell=-1; }
   const T = TIMES[timeIdx];
   document.getElementById('timenow').textContent = T.name;
   const isNight = timeIdx === 3, isDusk = timeIdx === 2;
@@ -1530,7 +1576,7 @@ function setTime(i){
   });
   if(started) toast(isNight?'天黑了，窗户和路灯都亮起来了':('已切换至'+T.name+'光'));
 }
-document.getElementById('time').onclick=()=>setTime(timeIdx+1);
+document.getElementById('time').onclick=()=>setTime(timeIdx+1, true);
 
 /* ---------------- 校园里的人 ---------------- */
 const NPCS = [];
@@ -1634,6 +1680,122 @@ function stepCones(dt){
   for(const c of LIGHTCONES) c.material.opacity += ((on?0.14:0)-c.material.opacity)*Math.min(1,dt*3);
 }
 
+/* ---------------- 校园时间、铃声、夜间窗光 ---------------- */
+let schoolMin = 8*60+5, lastBell = -1, clockAcc = 0, bellCount = 0;
+const PERIODS = [[7,20,'早读'],[8,0,'第 1 节'],[8,55,'第 2 节'],[10,5,'第 3 节'],
+                 [11,0,'第 4 节'],[12,0,'午休'],[14,0,'第 5 节'],[14,55,'第 6 节'],
+                 [16,5,'第 7 节'],[17,0,'第 8 节'],[18,30,'晚自习'],[21,30,'熄灯']];
+function periodOf(m){
+  const h=m/60;
+  if(h<6.4) return 3;
+  if(h<8.0) return 0;
+  if(h<17.0) return 1;
+  if(h<19.0) return 2;
+  return 3;
+}
+function labelOf(m){
+  let lab='课间';
+  for(const [h,mi,n] of PERIODS){ if(m>=h*60+mi-2) lab=n; }
+  if(m/60<6.4) lab='凌晨';
+  if(m/60>=21.5) lab='熄灯后';
+  return lab;
+}
+function updateClockUI(){
+  const m=((schoolMin%1440)+1440)%1440;
+  const hh=String(Math.floor(m/60)).padStart(2,'0');
+  const mm=String(Math.floor(m%60)).padStart(2,'0');
+  const el=document.getElementById('clk');
+  if(el) el.textContent=hh+':'+mm;
+  const ls=document.getElementById('cls');
+  if(ls) ls.textContent=labelOf(m);
+}
+let AC=null;
+function bell(){
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    const t0=AC.currentTime;
+    const notes=[[988,0],[1319,0.34],[988,0.72]];
+    for(const [f,d] of notes){
+      const o=AC.createOscillator(), g=AC.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d);
+      g.gain.linearRampToValueAtTime(0.16,t0+d+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008,t0+d+1.15);
+      o.connect(g); g.connect(AC.destination);
+      o.start(t0+d); o.stop(t0+d+1.2);
+    }
+    bellCount++;
+  }catch(e){}
+}
+
+/* 夜间窗光：按 campus_meta 的楼栋尺寸铺发光面片，只在黄昏与夜里亮 */
+const winMats=[];
+let winBuilt=false, WINLIGHTS=null;
+function buildWinLights(){
+  if(winBuilt||!META||!META.buildings) return;
+  winBuilt=true;
+  const geo=new THREE.PlaneGeometry(0.95,0.70);
+  [0xffd39a,0xffe6c6,0xc2dcff].forEach(c=>{
+    winMats.push(new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,
+      fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  });
+  const g=new THREE.Group(); g.name='WINLIGHTS';
+  for(const b of META.buildings){
+    if(!b.w||!b.d||!b.h||b.h<7) continue;
+    const floors=Math.max(1,Math.min(6,Math.floor((b.h-2)/3.6)));
+    const cols=Math.max(3,Math.min(8,Math.floor(b.w/4.2)));
+    let n=0;
+    for(let f=0;f<floors;f++){
+      for(let c=0;c<cols;c++){
+        if(Math.random()<0.52) continue;
+        if(n++>26) break;
+        const t=(c+0.5)/cols, ox=(t-0.5)*b.w*0.86, yy=2.3+f*3.6;
+        for(const sgn of [-1,1]){
+          const m=new THREE.Mesh(geo, winMats[(Math.random()*3)|0]);
+          m.position.set(b.x+ox, yy, b.z+sgn*(b.d/2+0.13));
+          g.add(m);
+        }
+      }
+    }
+    const cols2=Math.max(2,Math.min(5,Math.floor(b.d/5.5)));
+    for(let f=0;f<floors;f++){
+      for(let c=0;c<cols2;c++){
+        if(Math.random()<0.5) continue;
+        const t=(c+0.5)/cols2, oz=(t-0.5)*b.d*0.84, yy=2.3+f*3.6;
+        for(const sgn of [-1,1]){
+          const m=new THREE.Mesh(geo, winMats[(Math.random()*3)|0]);
+          m.position.set(b.x+sgn*(b.w/2+0.13), yy, b.z+oz);
+          m.rotation.y=Math.PI/2;
+          g.add(m);
+        }
+      }
+    }
+  }
+  scene.add(g); WINLIGHTS=g;
+}
+function stepWinLights(dt){
+  if(!winBuilt) buildWinLights();
+  const target = timeIdx===3 ? 0.95 : (timeIdx===2 ? 0.42 : 0);
+  for(const m of winMats) m.opacity += (target-m.opacity)*Math.min(1,dt*1.1);
+}
+function stepCampus(dt){
+  if(started){
+    schoolMin += dt*18;                    // 18 倍速，一节课约 3 分钟
+    const m=((schoolMin%1440)+1440)%1440;
+    const p=periodOf(m);
+    if(p!==timeIdx) setTime(p);
+    for(const [h,mi] of PERIODS){
+      const t=h*60+mi;
+      if(lastBell<t && m>=t && m-t<0.6){ lastBell=t; bell(); }
+    }
+    if(m<6) lastBell=-1;                    // 跨天重置
+  }
+  clockAcc+=dt;
+  if(clockAcc>0.3){ clockAcc=0; updateClockUI(); }
+  stepWinLights(dt);
+}
+
 /* ---------------- 打卡系统 ---------------- */
 const BADGES=[
   {n:'校前广场', x:-57, z:128},
@@ -1725,18 +1887,60 @@ document.getElementById('view').onclick=()=>setThird(!thirdPerson);
 /* ---------------- 飞行模式 ---------------- */
 function setFlying(v){
   flying=v;
-  document.getElementById('mfly').innerHTML = v ? '退出飞行模式 <i>V</i>' : '飞行模式 <i>V</i>';
+  document.getElementById('mfly').innerHTML = v ? '退出无人机 <i>V</i>' : '无人机模式 <i>V</i>';
   document.getElementById('mfly').classList.toggle('act-on', v);
   if(v){
     player.pitch=Math.min(player.pitch,-0.18);
     avatar.visible=false;
     if(document.pointerLockElement) document.exitPointerLock();
-    toast('飞行模式：WASD 平移，Q E 升降，Shift 加速');
+    if(overlook) return;                       // 一键俯瞰借用飞行，不显示无人机仪表
+    droneTakeoff();
   }else{
     player.pos.y=EYE;
+    drone.landing=false;
+    const wasDrone=drone.on;
+    drone.on=false;
     avatar.visible=thirdPerson;
-    toast('已回到地面');
+    dEl.pad.classList.remove('on');
+    dEl.ret.classList.remove('on');
+    if(wasDrone) toast('无人机已收回');
   }
+}
+
+/* ---------------- 无人机 ---------------- */
+const drone={on:false, home:new THREE.Vector3(), bat:100, landing:false, lowWarn:false};
+const dEl={
+  pad:document.getElementById('dronepad'),
+  ret:document.getElementById('rethud'),
+  alt:document.getElementById('dalt'),
+  spd:document.getElementById('dspd'),
+  home:document.getElementById('dhome'),
+  bat:document.getElementById('dbat'),
+  bar:document.querySelector('#dronebar i')
+};
+function droneHUD(){
+  const alt=Math.max(0, player.pos.y-EYE);
+  const spd=Math.hypot(player.vel.x, player.vel.z);
+  const hd=Math.hypot(player.pos.x-drone.home.x, player.pos.z-drone.home.z);
+  dEl.alt.textContent=alt.toFixed(1)+' m';
+  dEl.spd.textContent=spd.toFixed(1)+' m/s';
+  dEl.home.textContent=Math.round(hd)+' m';
+  dEl.bat.textContent=Math.round(drone.bat)+'%';
+  dEl.bar.style.width=Math.max(0,drone.bat)+'%';
+  dEl.pad.classList.toggle('low', drone.bat<20);
+}
+function droneTakeoff(){
+  drone.on=true; drone.landing=false; drone.lowWarn=false;
+  drone.home.set(player.pos.x, EYE, player.pos.z);
+  player.pos.y=Math.max(player.pos.y, EYE+9);
+  dEl.pad.classList.add('on'); dEl.ret.classList.add('on');
+  droneHUD();
+  toast('无人机起飞：WASD 平飞，Q/E 升降，Shift 加速，R 返航');
+}
+function droneLand(){
+  if(!flying || drone.landing) return;
+  drone.landing=true;
+  toast('正在返航，回到起飞点降落');
 }
 
 /* ---------------- 一键俯瞰 ---------------- */
@@ -2016,7 +2220,7 @@ window.__dbg={
     freeCam = true; camera=camP; camP.position.set(x,y,z);
     camP.rotation.set(pitch===undefined?-0.35:pitch, yaw||0, 0, 'YXZ');
   },
-  night(v){ setTime(v?3:1); }, time(i){ setTime(i); },
+  night(v){ setTime(v?3:1, true); }, time(i){ setTime(i, true); },
   goto(i){ const t=TPOINTS[i]; player.pos.set(t.p[0],EYE,t.p[1]); player.yaw=t.yaw; player.pitch=-0.04;
     player.vel.set(0,0,0); walkTo=null; if(walkRing) walkRing.visible=false; },
   resolveAt(x,y,z){ const v=new THREE.Vector3(x,y,z); resolve(v); return v.toArray().map(n=>+n.toFixed(2)); },
@@ -2078,15 +2282,34 @@ function frame(dt){
     }
 
     if(flying){
-      const sp=(keys.ShiftLeft||keys.ShiftRight? 34 : 15);
-      if(wish.lengthSq()>0) wish.normalize().multiplyScalar(sp);
-      if(keys.KeyE||keys.Space) wish.y += sp;
-      if(keys.KeyQ||keys.ControlLeft) wish.y -= sp;
-      player.vel.lerp(wish, 1-Math.exp(-8*dt));
-      player.pos.addScaledVector(player.vel, dt);
-      player.pos.y = Math.max(1.2, Math.min(170, player.pos.y));
-      player.pos.x = Math.max(-390, Math.min(390, player.pos.x));
-      player.pos.z = Math.max(-390, Math.min(390, player.pos.z));
+      if(drone.on && drone.landing){
+        const k=1-Math.exp(-3.0*dt);
+        player.pos.x += (drone.home.x-player.pos.x)*k;
+        player.pos.z += (drone.home.z-player.pos.z)*k;
+        player.pos.y += ((EYE+1.1)-player.pos.y)*k;
+        player.vel.multiplyScalar(Math.exp(-6*dt));
+        if(Math.hypot(player.pos.x-drone.home.x, player.pos.z-drone.home.z)<1.2
+           && player.pos.y-EYE<2.0){ drone.landing=false; setFlying(false); }
+      }else{
+        const sp=(keys.ShiftLeft||keys.ShiftRight? 34 : 15);
+        if(wish.lengthSq()>0) wish.normalize().multiplyScalar(sp);
+        if(keys.KeyE||keys.Space) wish.y += sp;
+        if(keys.KeyQ||keys.ControlLeft) wish.y -= sp;
+        player.vel.lerp(wish, 1-Math.exp(-8*dt));
+        player.pos.addScaledVector(player.vel, dt);
+        player.pos.y = Math.max(1.2, Math.min(170, player.pos.y));
+        player.pos.x = Math.max(-390, Math.min(390, player.pos.x));
+        player.pos.z = Math.max(-390, Math.min(390, player.pos.z));
+        if(drone.on){
+          drone.bat=Math.max(0, drone.bat-dt*0.055);
+          if(drone.bat<18 && !drone.lowWarn){
+            drone.lowWarn=true;
+            toast('电量低于 18%，按 R 返航');
+          }
+          if(drone.bat<=0) droneLand();
+        }
+      }
+      if(drone.on && ((droneTick=(droneTick+1)%6)===0)) droneHUD();
     }else{
       const speed=(keys.ShiftLeft||keys.ShiftRight)?RUN:WALK;
       if(wish.lengthSq()>0) wish.normalize().multiplyScalar(speed);
@@ -2144,6 +2367,7 @@ function frame(dt){
   stepRain(dt);
   stepBirds(dt);
   stepCones(dt);
+  stepCampus(dt);
   stepBeacon(dt);
   for(const w of waterMats){ if(w.map){ w.map.offset.x=(w.map.offset.x+dt*0.005)%1; } }
   if(thirdPerson && !flying && !touring){
