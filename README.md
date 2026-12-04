@@ -104,14 +104,14 @@ HYPERFRAMES_FFPROBE_PATH="C:/Program Files/Shotcut/ffprobe.exe" npx hyperframes 
 
 ## 部署
 
-线上跑在 EdgeOne Pages，项目名 `nanwai-campus`：
+线上地址 <https://nanwai-campus.app.workbuddy.host/?sharecode=G44W72ZOKW> 跑在 WorkBuddy 的站点托管上，发布目录就是 `dist/`。
 
-```bash
-cd dist
-edgeone pages deploy . -n nanwai-campus -e production -a global --json
-```
+**发布是整目录上传、覆盖式替换。**这两点踩过坑：
 
-这是**整站覆盖式发布**。部署前先确认当前 `dist/` 就是你想要的版本，别拿旧的改完就推。
+- 只改本地 `dist/`，线上不会变，必须在 WorkBuddy 里对这个目录重新发布一次。
+- `dist/` 里如果留着旧页面副本（`_index_bak*.html`、`check.html`），会一起被公开，别人能直接打开旧版。发布前挪走。
+
+另有一个同名的 EdgeOne Pages 项目（`nanwai-campus`），默认域名有访问限制，不是线上实际入口，别对着它验收。
 
 ## 参与协作：怎么提 PR
 
