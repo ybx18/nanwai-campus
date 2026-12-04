@@ -133,6 +133,7 @@
     font-family:inherit;white-space:nowrap;transition:background .16s}
   .mitem:hover{background:rgba(17,19,22,.05)}
   .mitem.act-on{color:#0A5CD6;background:rgba(10,108,255,.09)}
+  .mitem.dim{opacity:.45}
   .mitem i{font-style:normal;color:var(--ink3);font-size:10.5px;letter-spacing:.06em;
     min-width:16px;text-align:right}
 
@@ -174,6 +175,32 @@
   #cardclose{position:absolute;right:15px;top:14px;width:24px;height:24px;border-radius:50%;
     background:rgba(17,19,22,.06);border:none;cursor:pointer;color:#5c636b;
     font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+  #cardPix{margin-top:13px;width:100%;padding:9px;border-radius:12px;font-family:inherit;
+    border:1px solid rgba(17,19,22,.09);background:rgba(17,19,22,.04);color:#2b3038;
+    font-size:12.5px;cursor:pointer;display:none}
+  #cardPix.on{display:block}
+  #cardPix:hover{background:rgba(17,19,22,.075)}
+
+  /* 内景相册：黑场沉浸，左右翻，Esc 退出 */
+  #album{position:fixed;inset:0;z-index:44;display:none;background:#08090b;
+    opacity:0;transition:opacity .26s}
+  #album.on{display:block;opacity:1}
+  #album .astage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 74px}
+  #album img{max-width:100%;max-height:100%;object-fit:contain;opacity:0;
+    transition:opacity .3s;box-shadow:0 30px 90px rgba(0,0,0,.65)}
+  #album img.rdy{opacity:1}
+  #album .anav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;
+    border-radius:50%;border:none;background:rgba(255,255,255,.11);color:#fff;font-size:20px;
+    cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);line-height:1}
+  #album .anav:hover{background:rgba(255,255,255,.2)}
+  #album #aprev{left:16px} #album #anext{right:16px}
+  #album .acap{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:#e6ebf1;
+    font-size:13px;letter-spacing:.02em}
+  #album .acnt{position:absolute;left:20px;top:18px;color:#8b96a4;font-size:11px;
+    font-variant-numeric:tabular-nums;letter-spacing:.04em}
+  #album #aclose{position:absolute;right:16px;top:13px;width:32px;height:32px;border-radius:50%;
+    border:none;background:rgba(255,255,255,.11);color:#fff;font-size:17px;cursor:pointer;
+    line-height:1;display:flex;align-items:center;justify-content:center}
 
   /* 弹层 */
   .panel{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;
@@ -414,6 +441,7 @@ body.ready #clock{opacity:1}
   </div>
   <div class="tlist">
     <button class="mitem" id="mfly">无人机模式 <i>V</i></button>
+    <button class="mitem" id="maudio">环境音 <i id="audiolab">开</i></button>
     <button class="mitem" id="mrain">下一阵雨 <i></i></button>
     <button class="mitem" id="mshare">复制视角链接 <i>L</i></button>
     <button class="mitem" id="mqual">画质 <i id="qlab">高</i></button>
@@ -430,7 +458,17 @@ body.ready #clock{opacity:1}
   <h4 id="cardTitle">—</h4>
   <div class="en" id="cardEn"></div>
   <p id="cardBody"></p>
+  <button id="cardPix">内景照片</button>
   <div class="tags" id="cardTags"></div>
+</div>
+
+<div id="album">
+  <button id="aclose" aria-label="关闭">×</button>
+  <span class="acnt" id="acnt"></span>
+  <div class="astage"><img id="aimg" alt=""></div>
+  <button class="anav" id="aprev" aria-label="上一张">‹</button>
+  <button class="anav" id="anext" aria-label="下一张">›</button>
+  <div class="acap" id="acap"></div>
 </div>
 
 <div class="panel" id="tp"><div class="pbox">
@@ -545,7 +583,8 @@ const QS = {
   mid: {pr:1.25,shadow:2048, fogK:0.85, cloud:10, npc:9,  rain:900,  nm:'中'},
   low: {pr:1.0, shadow:1024, fogK:0.62, cloud:5,  npc:5,  rain:520,  nm:'低'}
 };
-let qLevel = 'high';
+/* 手机直接从中档起步：先按高档渲染一帧再降，用户会先看到一次明显卡顿 */
+let qLevel = isTouch ? 'mid' : 'high';
 
 /* ---------------- 共建名单 ----------------
    长期维护：以后有人帮上忙，在这里加一行 { name, note } 即可。
@@ -979,7 +1018,7 @@ function paint(o){
   }
 }
 const SC = new URLSearchParams(location.search).get('sharecode') || '';
-const QS_ = '?v=4' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
+const QS_ = '?v=5' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
 
 const loader = new GLTFLoader();
 // 模型做了 Draco 压缩（11MB → 1.2MB），老手机/老电脑才拉得动
@@ -1098,6 +1137,7 @@ const SITE_INFO = {
 const keys={};
 addEventListener('keydown', e=>{
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(ALB.on) return;                 // 相册开着时，WASD 不要再推动角色
   keys[e.code]=true;
   if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); toast('已回到校前广场'); } }
   if(e.code==='KeyV') setFlying(!flying);
@@ -1517,10 +1557,66 @@ function showCard(info){
   const tg=document.getElementById('cardTags');
   tg.innerHTML='';
   (info.tags||[]).forEach(t=>{ const s=document.createElement('span'); s.className='tag'; s.textContent=t; tg.appendChild(s); });
+  const px=document.getElementById('cardPix');
+  if(info.pix && info.pix.length){
+    px.classList.add('on');
+    px.textContent='内景照片 '+info.pix.length+' 张';
+    px.onclick=()=>{ closeCard(); openAlbum(info.pix, info.name); };
+  }else px.classList.remove('on');
   cardEl.classList.add('on');
 }
 function closeCard(){ cardEl.classList.remove('on'); }
 document.getElementById('cardclose').onclick=closeCard;
+
+/* ---------------- 内景相册 ----------------
+   楼里长什么样，建模做不出来，照片反而更真——一张食堂窗口的实拍，
+   比多切两千个三角面有用。给组员的约定：
+     照片放进 assets/inside/<楼栋id>/ ，命名 01.jpg 02.jpg …
+     然后在下面对应 INFO 条目的 pix 里加一行 {src, cap}。
+   没写 pix 的楼，卡片上不会出现按钮，也就不可能出现破图。 */
+const ALB={list:[],i:0,on:false,title:''};
+function openAlbum(list, title){
+  if(!list||!list.length) return;
+  ALB.list=list; ALB.i=0; ALB.title=title||''; ALB.on=true;
+  if(document.pointerLockElement){ try{ document.exitPointerLock(); }catch(e){} }
+  document.getElementById('album').classList.add('on');
+  showAlbum();
+}
+function showAlbum(){
+  const a=ALB.list[ALB.i]; if(!a) return;
+  const im=document.getElementById('aimg');
+  im.classList.remove('rdy');
+  im.onload =()=>im.classList.add('rdy');
+  im.onerror=()=>im.classList.remove('rdy');
+  im.src=a.src;
+  document.getElementById('acap').textContent=a.cap||'';
+  document.getElementById('acnt').textContent=
+    (ALB.i+1)+' / '+ALB.list.length+(ALB.title?'　'+ALB.title:'');
+  const many=ALB.list.length>1;
+  document.getElementById('aprev').style.display=many?'':'none';
+  document.getElementById('anext').style.display=many?'':'none';
+}
+function albumStep(d){
+  if(!ALB.list.length) return;
+  ALB.i=(ALB.i+d+ALB.list.length)%ALB.list.length;
+  showAlbum();
+}
+function closeAlbum(){
+  ALB.on=false;
+  document.getElementById('album').classList.remove('on');
+  if(started && !isTouch && canvas.requestPointerLock){
+    try{ const r=canvas.requestPointerLock(); if(r&&r.catch) r.catch(()=>{}); }catch(e){}
+  }
+}
+document.getElementById('aclose').onclick=closeAlbum;
+document.getElementById('aprev').onclick=()=>albumStep(-1);
+document.getElementById('anext').onclick=()=>albumStep(1);
+addEventListener('keydown', e=>{
+  if(!ALB.on) return;
+  if(e.code==='ArrowLeft'){ albumStep(-1); e.preventDefault(); }
+  else if(e.code==='ArrowRight'){ albumStep(1); e.preventDefault(); }
+  else if(e.code==='Escape') closeAlbum();
+});
 
 /* ---------------- 轻提示 ---------------- */
 let toastT=0;
@@ -1668,16 +1764,23 @@ const LIGHTCONES=[];
 (function(){
   // 广场两侧行道灯 + 校门 + 中轴
   const pts=[[-23.6,156],[23.6,135],[-23.6,114],[23.6,93],[-23.6,72],[23.6,51],[0,166],[0,30]];
+  /* 原来这里是一个 3.4×8.2 的发光锥体，想法是"灯光在空气里的光柱"。
+     实际渲染出来，夜里就是一根灰白的帐篷立在广场上——晴天根本没有光柱，
+     而且后处理的泛光会把它放大。改成贴地光斑：光本来就该落在地上。 */
+  const gg=new THREE.CircleGeometry(4.4,22);
   for(const [x,z] of pts){
-    const m=new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:0,depthWrite:false,
-      side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false});
-    const cone=new THREE.Mesh(new THREE.ConeGeometry(3.4,8.2,14,1,true),m);
-    cone.position.set(x,4.3,z); scene.add(cone); LIGHTCONES.push(cone);
+    const m=new THREE.MeshBasicMaterial({color:0xffd9a2,transparent:true,opacity:0,
+      depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    const disc=new THREE.Mesh(gg,m);
+    disc.rotation.x=-Math.PI/2;
+    disc.position.set(x,0.16,z);
+    scene.add(disc); LIGHTCONES.push(disc);
   }
 })();
 function stepCones(dt){
   const on=(timeIdx===3||timeIdx===2);
-  for(const c of LIGHTCONES) c.material.opacity += ((on?0.14:0)-c.material.opacity)*Math.min(1,dt*3);
+  for(const c of LIGHTCONES) c.material.opacity += ((on?0.17:0)-c.material.opacity)*Math.min(1,dt*3);
 }
 
 /* ---------------- 校园时间、铃声、夜间窗光 ---------------- */
@@ -1729,9 +1832,160 @@ function bell(){
   }catch(e){}
 }
 
+/* ================= 环境音（全程序化，零音频文件） =================
+   风声 / 树叶 / 远处人声 / 鸟鸣 / 虫鸣 / 脚步，全部 WebAudio 现场合成。
+   音量按「所在区域 + 时段 + 高度」连续插值：
+     食堂饭点人声最厚，操场开阔风大，上课时间广场变空，
+     晚自习后人声归零、虫鸣接上，飞无人机时风随高度变强。
+   好处是首屏不多一个字节、不会有 404、没有音乐版权问题。
+   以后组员录到真实铃声 / 课间人声，在 AMB.real 里挂上去就能顶掉合成音。 */
+const AMB={on:true,ready:false,master:null,windG:null,leafG:null,crowdG:null,
+           cur:{wind:0.10,leaf:0.055,crowd:0},stepAcc:0,birdIn:4,acc:0,real:{}};
+const CROWD_W={'食堂':1.0,'室外球场':0.55,'运动场':0.50,'体育馆':0.40,
+               '校前广场':0.36,'正门':0.32,'北门':0.20,'景观池':0.18,'综合楼':0.28};
+
+function ambNoise(){          // 棕噪声：低频重、听感像风，比白噪声自然
+  const n=AC.sampleRate*4, buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0);
+  let last=0;
+  for(let i=0;i<n;i++){ last=(last+0.02*(Math.random()*2-1))/1.02; d[i]=last*3.4; }
+  const s=AC.createBufferSource(); s.buffer=buf; s.loop=true; s.start();
+  return s;
+}
+function startAudio(){
+  if(AMB.ready){ if(AC&&AC.state==='suspended') AC.resume(); return; }
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    const master=AC.createGain(); master.gain.value=0; master.connect(AC.destination);
+    // 风：棕噪声 → 低通；再叠一个 0.07Hz 的 LFO 缓慢推拉，才像"一阵一阵"
+    const ws=ambNoise(), wf=AC.createBiquadFilter();
+    wf.type='lowpass'; wf.frequency.value=430; wf.Q.value=0.6;
+    const wg=AC.createGain(); wg.gain.value=0.10;
+    ws.connect(wf); wf.connect(wg); wg.connect(master);
+    const lfo=AC.createOscillator(), lg=AC.createGain();
+    lfo.frequency.value=0.07; lg.gain.value=0.05;
+    lfo.connect(lg); lg.connect(wg.gain); lfo.start();
+    // 树叶：同一段噪声走带通，沙沙声都在 2kHz 以上
+    const ls=ambNoise(), lf=AC.createBiquadFilter();
+    lf.type='bandpass'; lf.frequency.value=2400; lf.Q.value=0.7;
+    const lg2=AC.createGain(); lg2.gain.value=0.055;
+    ls.connect(lf); lf.connect(lg2); lg2.connect(master);
+    // 远处人声：两段带通叠出共振峰，听不清词，但能感到那边有人
+    const cs=ambNoise(), c1=AC.createBiquadFilter(), c2=AC.createBiquadFilter(), cg=AC.createGain();
+    c1.type='bandpass'; c1.frequency.value=620;  c1.Q.value=2.2;
+    c2.type='bandpass'; c2.frequency.value=1250; c2.Q.value=3.0;
+    cg.gain.value=0;
+    cs.connect(c1); cs.connect(c2); c1.connect(cg); c2.connect(cg); cg.connect(master);
+    AMB.master=master; AMB.windG=wg; AMB.leafG=lg2; AMB.crowdG=cg;
+    AMB.ready=true;
+    master.gain.setTargetAtTime(AMB.on?0.9:0, AC.currentTime, 0.9);
+    syncAudioUI();
+  }catch(e){}
+}
+function audioToggle(){
+  AMB.on=!AMB.on;
+  if(AMB.on) startAudio();
+  if(AMB.master) AMB.master.gain.setTargetAtTime(AMB.on?0.9:0, AC.currentTime, 0.25);
+  try{ localStorage.setItem('nw_amb', AMB.on?'1':'0'); }catch(e){}
+  syncAudioUI();
+  toast(AMB.on?'环境音已开':'已静音');
+}
+function syncAudioUI(){
+  const b=document.getElementById('maudio'), lab=document.getElementById('audiolab');
+  if(lab) lab.textContent=AMB.on?'开':'关';
+  if(b) b.classList.toggle('dim', !AMB.on);
+}
+function chirp(){             // 鸟鸣：快速下滑的短促扫频，成群时更"早晨"
+  if(!AMB.ready||!AMB.on) return;
+  const t0=AC.currentTime, n=1+((Math.random()*3)|0);
+  for(let i=0;i<n;i++){
+    const t=t0+i*(0.09+Math.random()*0.07);
+    const o=AC.createOscillator(), g=AC.createGain();
+    const f0=2200+Math.random()*1500;
+    o.type='sine'; o.frequency.setValueAtTime(f0,t);
+    o.frequency.exponentialRampToValueAtTime(f0*(0.55+Math.random()*0.5), t+0.05+Math.random()*0.08);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.026+Math.random()*0.018, t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0004, t+0.10+Math.random()*0.07);
+    o.connect(g); g.connect(AMB.master); o.start(t); o.stop(t+0.22);
+  }
+}
+function cricket(){           // 虫鸣：4.3kHz 细碎脉冲，夜里替掉鸟
+  if(!AMB.ready||!AMB.on) return;
+  const t0=AC.currentTime;
+  for(let i=0;i<3;i++){
+    const t=t0+i*0.055, o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.value=4300+Math.random()*250;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.012,t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0003,t+0.045);
+    o.connect(g); g.connect(AMB.master); o.start(t); o.stop(t+0.06);
+  }
+}
+function footstep(heavy){     // 脚步：极短噪声脉冲，重踩时中心频率更低
+  if(!AMB.ready||!AMB.on) return;
+  const n=Math.floor(AC.sampleRate*0.09), buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++){ const e=1-i/n; d[i]=(Math.random()*2-1)*e*e; }
+  const s=AC.createBufferSource(); s.buffer=buf;
+  const f=AC.createBiquadFilter(); f.type='bandpass';
+  f.frequency.value=heavy?400:880; f.Q.value=1.1;
+  const g=AC.createGain(); g.gain.value=heavy?0.10:0.052;
+  s.connect(f); f.connect(g); g.connect(AMB.master); s.start(AC.currentTime);
+}
+function stepAmbient(dt){
+  if(!AMB.ready) return;
+  const m=((schoolMin%1440)+1440)%1440, hh=m/60;
+  const isClass=(hh>8.0&&hh<11.9)||(hh>14.2&&hh<16.9);
+  const isMeal =(hh>11.9&&hh<12.9)||(hh>17.3&&hh<18.6);
+  const isNight=hh>21.6||hh<6.2;
+  // 人声：取所在区域权重，再按时段缩放
+  let crowd=0;
+  if(started){
+    for(const z of ZONES){
+      const w=CROWD_W[z.n]; if(!w) continue;
+      const d=Math.hypot(player.pos.x-z.x, player.pos.z-z.z);
+      if(d<z.r) crowd=Math.max(crowd, w*(1-d/z.r)+0.10);
+    }
+    if(isClass) crowd*=0.30;
+    if(isMeal)  crowd*=1.55;
+    if(isNight) crowd=0;
+    if(flying)  crowd*=0.45;
+    if(raining) crowd*=0.75;
+    crowd=Math.min(0.55, crowd*0.55);
+  }
+  const alt=Math.max(0, camera.position.y-EYE);
+  const windT=(isNight?0.125:0.095)+Math.min(0.15, alt*0.0016)+(raining?0.09:0);
+  const leafT=isNight?0.026:0.055;
+  const k=Math.min(1, dt*0.9);
+  AMB.cur.wind  += (windT -AMB.cur.wind )*k;
+  AMB.cur.leaf  += (leafT -AMB.cur.leaf )*k;
+  AMB.cur.crowd += (crowd -AMB.cur.crowd)*k;
+  AMB.acc+=dt;
+  if(AMB.acc>0.18){                       // 不必每帧都推 AudioParam
+    AMB.acc=0;
+    const t=AC.currentTime;
+    AMB.windG.gain.setTargetAtTime(AMB.cur.wind, t, 0.5);
+    AMB.leafG.gain.setTargetAtTime(AMB.cur.leaf, t, 0.5);
+    AMB.crowdG.gain.setTargetAtTime(AMB.cur.crowd, t, 0.35);
+  }
+  // 脚步按真实步幅触发：速度越快越密，跑起来更重
+  const sp=Math.hypot(player.vel.x, player.vel.z);
+  if(started && !flying && !touring && sp>1.2){
+    AMB.stepAcc+=dt*sp*0.60;
+    if(AMB.stepAcc>=1){ AMB.stepAcc=0; footstep(sp>4.6); }
+  }else AMB.stepAcc=0;
+  // 鸟 / 虫
+  AMB.birdIn-=dt;
+  if(AMB.birdIn<=0){
+    AMB.birdIn = isNight ? 3.5+Math.random()*7 : 2.2+Math.random()*7.5;
+    if(started){ isNight?cricket():chirp(); }
+  }
+}
+
 /* 夜间窗光：按 campus_meta 的楼栋尺寸铺发光面片，只在黄昏与夜里亮 */
 const winMats=[];
 let winBuilt=false, WINLIGHTS=null;
+/* 触屏设备少铺一半窗光：636 片加法混合的小面片在中端安卓上是白给的开销 */
+const WIND = isTouch?0.30:0.52, WMAX = isTouch?14:26;
 function buildWinLights(){
   if(winBuilt||!META||!META.buildings) return;
   winBuilt=true;
@@ -1748,8 +2002,8 @@ function buildWinLights(){
     let n=0;
     for(let f=0;f<floors;f++){
       for(let c=0;c<cols;c++){
-        if(Math.random()<0.52) continue;
-        if(n++>26) break;
+        if(Math.random()<WIND) continue;
+        if(n++>WMAX) break;
         const t=(c+0.5)/cols, ox=(t-0.5)*b.w*0.86, yy=2.3+f*3.6;
         for(const sgn of [-1,1]){
           const m=new THREE.Mesh(geo, winMats[(Math.random()*3)|0]);
@@ -1761,7 +2015,7 @@ function buildWinLights(){
     const cols2=Math.max(2,Math.min(5,Math.floor(b.d/5.5)));
     for(let f=0;f<floors;f++){
       for(let c=0;c<cols2;c++){
-        if(Math.random()<0.5) continue;
+        if(Math.random()<WIND-0.02) continue;
         const t=(c+0.5)/cols2, oz=(t-0.5)*b.d*0.84, yy=2.3+f*3.6;
         for(const sgn of [-1,1]){
           const m=new THREE.Mesh(geo, winMats[(Math.random()*3)|0]);
@@ -2134,6 +2388,7 @@ document.addEventListener('click', e=>{
   }
 });
 document.getElementById('mfly').onclick=()=>{ moreEl.classList.remove('on'); setFlying(!flying); };
+document.getElementById('maudio').onclick=()=>{ audioToggle(); };
 document.getElementById('mrain').onclick=()=>{ moreEl.classList.remove('on'); setRain(!raining); };
 document.getElementById('mhelp').onclick=()=>{ moreEl.classList.remove('on'); openPanel('help'); };
 document.getElementById('mpeople').onclick=()=>{ moreEl.classList.remove('on'); renderPeople(); openPanel('people'); };
@@ -2246,6 +2501,16 @@ window.__dbg={
     places:allPlaces().length, tp:TPOINTS.length
   }; },
   tpList(){ return TPOINTS.map((t,i)=>({i,n:t.n,p:t.p})); },
+  audio(){ return {on:AMB.on, ready:AMB.ready, state:AC?AC.state:'none',
+                   cur:{wind:+AMB.cur.wind.toFixed(3), leaf:+AMB.cur.leaf.toFixed(3),
+                        crowd:+AMB.cur.crowd.toFixed(3)}}; },
+  audioOn(v){ if(AMB.on!==v) audioToggle(); return AMB.on; },
+  album(id){ const info=INFO[id]||SITE_INFO[id];
+             if(info&&info.pix&&info.pix.length){ openAlbum(info.pix, info.name); return info.pix.length; }
+             return 0; },
+  albumDemo(){ openAlbum([{src:'assets/hero.jpg',cap:'相册机制自检'}],'自检'); return ALB.on; },
+  albumStep, albumClose:closeAlbum, get albumOn(){ return ALB.on; },
+  bell,
   cardOf(id){ const info=INFO[id]||SITE_INFO[id]||SITE_INFO[SITE_KEY[id]]; if(info) showCard(info); return info?info.name:null; },
   places(){ return allPlaces().map(v=>v.n); },
   tourAt(i){ touring=false; const v=TOUR[i]; player.pos.set(v.p[0],TOUR_H,v.p[1]);
@@ -2368,6 +2633,7 @@ function frame(dt){
   stepBirds(dt);
   stepCones(dt);
   stepCampus(dt);
+  stepAmbient(dt);
   stepBeacon(dt);
   for(const w of waterMats){ if(w.map){ w.map.offset.x=(w.map.offset.x+dt*0.005)%1; } }
   if(thirdPerson && !flying && !touring){
@@ -2380,6 +2646,8 @@ function frame(dt){
   renderScene();
 }
 initBadges();
+try{ if(localStorage.getItem('nw_amb')==='0') AMB.on=false; }catch(e){}
+syncAudioUI();
 setTime(1);
 applyQuality();
 readHash();
@@ -2396,6 +2664,7 @@ addEventListener('resize', ()=>{
 document.getElementById('enter').addEventListener('click', ()=>{
   if(!MODEL_OK) return;
   started=true;
+  startAudio();
   document.body.classList.add('in');
   const ov=document.getElementById('overlay');
   ov.style.opacity=0;
