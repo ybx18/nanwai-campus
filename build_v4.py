@@ -792,6 +792,7 @@ def dorm(nm, bid, w, d, floors, x, y, fh=3.15, name_cn='宿舍楼'):
     for f in range(1, floors):
         o.append(box(f"{nm}_cl{f}", w + 0.20, d + 0.20, 0.16, x, y, f * fh, M['trim']))
     # 南向阳台：楼板 + 栏板，挂在墙外
+    CLOTH = (M['white'], M['trim'], M['roofLt'], M['flowerR'], M['courtB'])
     for f in range(1, floors):
         z = f * fh
         o.append(box(f"{nm}_bs{f}", w * 0.84, 1.35, 0.16, x, y - d / 2 - 0.67, z + 0.08, M['stoneLt']))
@@ -799,6 +800,16 @@ def dorm(nm, bid, w, d, floors, x, y, fh=3.15, name_cn='宿舍楼'):
         for i in range(2):
             o.append(box(f"{nm}_bp{f}{i}", 0.34, 0.34, fh, x - w * 0.20 + w * 0.40 * i,
                          y - d / 2 - 1.10, z + fh / 2, M['wall']))
+        # 晾晒：栏板上方拉一根杆，挂两三件。远景只要剪影，但"有人住"立刻出来了
+        if random.random() < 0.64:
+            ry = y - d / 2 - 1.24
+            o.append(box(f"{nm}_cr{f}", w * 0.60, 0.035, 0.035, x, ry, z + 1.60, M['steelDk']))
+            for k in range(3):
+                kw = 0.34 + random.random() * 0.24
+                kh = 0.48 + random.random() * 0.36
+                kx = x - w * 0.26 + k * w * 0.20 + random.random() * 0.09
+                o.append(box(f"{nm}_cw{f}_{k}", kw, 0.02, kh, kx, ry + 0.03,
+                             z + 1.58 - kh / 2, CLOTH[(f + k) % 5]))
     # 楼梯间凸出（北侧）
     ac_units(o, nm, x, y, w, d, 'S', floors, fh, every=1, dense=True)
     ac_units(o, nm, x, y, w, d, 'N', floors, fh, every=2)
@@ -817,11 +828,32 @@ def dorm(nm, bid, w, d, floors, x, y, fh=3.15, name_cn='宿舍楼'):
         o.append(box(f"{nm}_ppc{tag}", sw + 0.12, sd + 0.12, 0.10,
                      x + sx, y + sy, h + 0.46 + PH + 0.05, M['stoneLt']))
     pv_flat(o, nm, w - 4.0, d - 4.5, x, y, h + 0.48, 0.20, 2.4)
-    for i in range(2):                       # 屋顶水箱/热水机组
-        o.append(cyl(f"{nm}_fl{i}", 0.55, 1.5, x - w * 0.28 + i * w * 0.56, y + d * 0.30,
-                     h + 1.20, M['steel'], 10))
-        o.append(box(f"{nm}_fll{i}", 1.5, 1.5, 0.20, x - w * 0.28 + i * w * 0.56, y + d * 0.30,
-                     h + 0.55, M['steelDk']))
+    # 屋顶设备：航拍 110s / 120s 除了光伏，还有一排水箱和集热板。
+    # 这些铁疙瘩是"这栋楼在用"的证据，纯色屋面看着就像效果图。
+    for i in range(2):
+        cx = x - w * 0.28 + i * w * 0.56
+        cy = y + d * 0.30
+        o.append(box(f"{nm}_flp{i}", 1.9, 1.9, 0.22, cx, cy, h + 0.60, M['steelDk']))
+        o.append(cyl(f"{nm}_fl{i}", 0.56, 1.45, cx, cy, h + 0.71, M['steel'], 12))
+        o.append(cyl(f"{nm}_flc{i}", 0.59, 0.10, cx, cy, h + 2.16, M['steelDk'], 12))
+    # 太阳能集热器：斜置深色板 + 侧支架，宿舍屋面最常见的一组
+    for i in range(3):
+        cx = x - w * 0.30 + i * 2.35
+        o.append(box(f"{nm}_sc{i}", 1.95, 1.35, 0.09, cx, y - d * 0.26,
+                     h + 1.06, M['solar'], rx=0.40))
+        o.append(box(f"{nm}_scs{i}", 0.09, 1.30, 0.58, cx - 1.02,
+                     y - d * 0.26, h + 0.90, M['steelDk']))
+    # 屋面风帽 + 检修钢梯（贴西山墙）
+    for i, (fx, fy) in enumerate(((-w * 0.10, d * 0.06), (w * 0.16, -d * 0.10))):
+        o.append(box(f"{nm}_rv{i}", 0.85, 0.85, 0.55, x + fx, y + fy, h + 0.78, M['steel']))
+        o.append(cyl(f"{nm}_rvc{i}", 0.47, 0.12, x + fx, y + fy, h + 1.09, M['steelDk'], 10))
+    lx = x - w / 2 - 0.34
+    for sx in (-0.30, 0.30):
+        o.append(box(f"{nm}_ldr{sx}", 0.07, 0.07, h + 1.4, lx + sx, y + d * 0.34,
+                     (h + 1.4) / 2, M['steelDk']))
+    for k in range(int((h + 1.2) / 1.1)):
+        o.append(box(f"{nm}_lds{k}", 0.58, 0.06, 0.05, lx, y + d * 0.34,
+                     0.55 + k * 1.1, M['steelDk']))
     if name_cn:
         signboard(o, nm, name_cn, x, y - d / 2 - 0.10, 5.15, 5.6, 'S')
     downpipes(o, nm, x, y, w, d, h)
@@ -1612,15 +1644,63 @@ def city_context():
 
 
 def tree(name, x, y, s=1.0, kind=0):
-    """行道树：树干 + 四层树冠。
-       冠层故意错开并压扁，避免三球对称的"棒棒糖"；树种按 7:1 混入少量黄绿，
-       整片绿地才不会是一块同色积木。"""
+    """行道树：按 kind 分五种树形，不再是同一个球冠复制几百次。
+
+    校园里绝大多数是香樟（宽冠、常绿），间插银杏（主干高、冠窄而挺）、
+    桂花（冠大、几乎贴地起冠）；水杉只在水池边和北门那一排；
+    剩下少量小叶女贞球，当绿篱里的点缀。
+    树种取 kind%3==0 时才换（约 3/4 仍是香樟），颜色另按 kind%4 走，
+    两个周期不同步，同一树种也会深浅不一，俯拍才看不出是同一个模子。"""
     o = []
-    th = (2.1 + random.random() * 0.5) * s
-    o.append(cyl(f"{name}_t", 0.14 * s, th, x, y, 0, M['trunk'], 7))
-    m = (M['leaf'], M['leaf2'], M['leaf3'], M['leaf2'], M['leaf'],
-         M['leaf4'], M['leaf3'])[kind % 7]
-    r = (1.85 + random.random() * 0.45) * s
+    sp = 0 if (kind % 3) else (kind % 5)
+    m = (M['leaf'], M['leaf2'], M['leaf3'], M['leaf4'])[kind % 4]
+    rnd = random.random
+
+    if sp == 1:                                   # 银杏：主干高、冠窄而高
+        th = (4.30 + rnd() * 0.70) * s
+        r = (1.32 + rnd() * 0.28) * s
+        o.append(cyl(f"{name}_t", 0.18 * s, th, x, y, 0, M['trunk'], 7))
+        o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.52, m, 0.92, 0.92, 1.30, 10, 8))
+        o.append(sphere(f"{name}_c2", r * 0.74, x + r * 0.30, y - r * 0.22,
+                        th + r * 1.18, m, 0.94, 0.94, 1.18, 9, 7))
+        o.append(sphere(f"{name}_c3", r * 0.50, x - r * 0.16, y + r * 0.20,
+                        th + r * 1.82, m, 0.92, 0.92, 1.05, 8, 6))
+        return join(o, name)
+
+    if sp == 2:                                   # 桂花：冠大、几乎贴地
+        th = (1.55 + rnd() * 0.35) * s
+        r = (2.55 + rnd() * 0.50) * s
+        o.append(cyl(f"{name}_t", 0.26 * s, th + 0.4, x, y, 0, M['trunk'], 8))
+        o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.42, m, 1.0, 1.0, 0.66, 11, 7))
+        o.append(sphere(f"{name}_c2", r * 0.72, x + r * 0.50, y + r * 0.26,
+                        th + r * 0.34, m, 1.0, 0.95, 0.70, 9, 6))
+        o.append(sphere(f"{name}_c3", r * 0.66, x - r * 0.46, y - r * 0.30,
+                        th + r * 0.38, m, 1.0, 0.96, 0.72, 9, 6))
+        return join(o, name)
+
+    if sp == 3:                                   # 水杉：细高圆锥，一层层收
+        th = (3.20 + rnd() * 0.50) * s
+        r = (0.95 + rnd() * 0.14) * s
+        o.append(cyl(f"{name}_t", 0.15 * s, th, x, y, 0, M['trunk'], 7))
+        # 层数多、每层收得少，轮廓才是细长柱形；收太快就成了圣诞树
+        for k in range(8):
+            o.append(sphere(f"{name}_c{k}", r * (1.0 - k * 0.085), x, y,
+                            th + k * r * 0.52, m, 0.92, 0.92, 0.46, 9, 6))
+        return join(o, name)
+
+    if sp == 4:                                   # 小叶女贞球：矮球，绿篱里的点缀
+        th = (1.00 + rnd() * 0.30) * s
+        r = (1.30 + rnd() * 0.32) * s
+        o.append(cyl(f"{name}_t", 0.12 * s, th, x, y, 0, M['trunk'], 6))
+        o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.72, m, 1.0, 1.0, 0.90, 10, 7))
+        o.append(sphere(f"{name}_c2", r * 0.62, x + r * 0.34, y - r * 0.30,
+                        th + r * 1.08, m, 1.0, 1.0, 0.82, 8, 6))
+        return join(o, name)
+
+    # sp == 0 香樟：主形态，冠幅最大，主干道两侧基本都是它
+    th = (3.05 + rnd() * 0.65) * s
+    r = (2.45 + rnd() * 0.55) * s
+    o.append(cyl(f"{name}_t", 0.21 * s, th, x, y, 0, M['trunk'], 7))
     o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.58, m, 1.0, 1.0, 0.70, 10, 7))
     o.append(sphere(f"{name}_c2", r * 0.70, x + r * 0.56, y - r * 0.18, th + r * 1.16, m, 1.0, 0.94, 0.76, 9, 6))
     o.append(sphere(f"{name}_c3", r * 0.60, x - r * 0.52, y + r * 0.24, th + r * 1.30, m, 1.0, 0.92, 0.74, 9, 6))
@@ -1984,8 +2064,12 @@ def plaza_south():
     # 校训石：白色石板，两侧夹深色基座
     o.append(box("ps_stele", 1.30, 0.34, 3.10, BX, -(SZ + 0.1), 1.55, M['white']))
     o.append(box("ps_steleb", 2.10, 0.90, 0.24, BX, -(SZ + 0.1), 0.12, M['stoneLt']))
-    o.append(label("ps_stelet", "明德敬业", 1.05, BX, -(SZ - 0.09), 1.90, M['gold'], 'S'))
-    o.append(label("ps_stelet2", "正己立人", 1.05, BX, -(SZ + 0.29), 1.90, M['gold'], 'N'))
+    # 两块字各贴碑的一面：北面的朝北、南面的朝南。原来写反了——字法线朝里，
+    # 嵌进碑体，渲染出来是从背面透过去的一排镜像字
+    # 字号 1.05 时四个字宽 4.2 米，而碑只有 1.3 米宽——字整排浮在碑外面。
+    # 收到 0.28：四字刚好 1.1 米，落在碑面上
+    o.append(label("ps_stelet", "明德敬业", 0.28, BX, -(SZ - 0.09), 1.90, M['gold'], 'N'))
+    o.append(label("ps_stelet2", "正己立人", 0.28, BX, -(SZ + 0.29), 1.90, M['gold'], 'S'))
 
     # ---- 第二段：主圆坛（深色旱溪圆心）
     CM = 122.0
