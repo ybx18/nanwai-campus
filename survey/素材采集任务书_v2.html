@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素材采集任务书 v2</title>
+<style>
+  :root{
+    --ink:#16181c; --ink2:#41474f; --ink3:#767d87; --line:#e2e5e9;
+    --bg:#fbfbfc; --card:#fff; --accent:#0a5cd6; --warn:#a8460b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:64px 28px 120px}
+
+  header{border-bottom:1px solid var(--line);padding-bottom:34px;margin-bottom:44px}
+  header .kicker{font-size:12.5px;color:var(--ink3);letter-spacing:.04em;margin-bottom:14px}
+  header h1{font-size:34px;line-height:1.32;margin:0 0 16px;font-weight:600;letter-spacing:-.01em}
+  header p{margin:0;color:var(--ink2);max-width:60ch}
+
+  h2{font-size:21px;font-weight:600;margin:58px 0 6px;letter-spacing:-.005em}
+  h2 .no{color:var(--ink3);font-weight:500;margin-right:10px;font-variant-numeric:tabular-nums}
+  h2 + .lead{color:var(--ink3);font-size:13.5px;margin:0 0 22px}
+  h3{font-size:15px;font-weight:600;margin:30px 0 10px}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 16px;padding-left:22px}
+  li{margin:5px 0}
+  a{color:var(--accent)}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0 22px;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;color:var(--ink2);font-size:12.5px;background:#f6f7f9}
+  td:first-child{white-space:nowrap;color:var(--ink)}
+  tbody tr:last-child td{border-bottom:1px solid var(--line)}
+
+  .note{background:#f4f6f9;border-radius:10px;padding:16px 18px;margin:18px 0;font-size:13.5px;color:var(--ink2)}
+  .note b{color:var(--ink)}
+  .stop{background:#fdf6f1;border-radius:10px;padding:16px 18px;margin:18px 0;font-size:13.5px;color:#6b3a1a}
+  .stop b{color:var(--warn)}
+
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    background:#f0f2f5;padding:2px 6px;border-radius:5px;color:#2b3038}
+  pre{background:#f6f7f9;border-radius:10px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.8}
+  pre code{background:none;padding:0}
+
+  .chk{list-style:none;padding-left:0}
+  .chk li{padding-left:28px;position:relative;margin:9px 0}
+  .chk li::before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;
+    border:1.5px solid #c3c9d1;border-radius:4px}
+
+  .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .pcard h4{margin:0 0 6px;font-size:14.5px;font-weight:600}
+  .pcard p{margin:0;font-size:13px;color:var(--ink3);line-height:1.7}
+
+  footer{margin-top:70px;padding-top:26px;border-top:1px solid var(--line);
+    color:var(--ink3);font-size:12.5px}
+
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0 0 20mm}
+    h2{break-before:page;margin-top:0}
+    h2#s0{break-before:auto}
+    table{break-inside:auto}
+    tr{break-inside:avoid}
+    .note,.stop,.pcard{break-inside:avoid}
+  }
+  @media (max-width:600px){
+    .wrap{padding:36px 18px 90px}
+    header h1{font-size:26px}
+    table{font-size:12.5px}
+    th,td{padding:8px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">南外九龙湖校园 3D 漫游　素材采集任务书</div>
+  <h1>把校园里真实的样子带回来</h1>
+  <p>现在的模型，楼是准的，但里面是空的——没有声音，没有人，进不去。这三份任务不是“帮忙做项目”，是把你每天看见、但别人拍不到的东西记录下来。你交回来的每一张照片、每一段录音，都会直接出现在线上那个网页里。</p>
+</header>
+
+<h2 id="s0"><span class="no">00</span>先说清楚怎么交</h2>
+<p class="lead">不管分到哪一组，交付方式都一样。</p>
+
+<div class="people">
+  <div class="pcard">
+    <h4>拍照组</h4>
+    <p>内景、物件特写、生活细节、声音、四个时段。</p>
+  </div>
+  <div class="pcard">
+    <h4>无人机组</h4>
+    <p>正射影像、高程、屋顶俯拍、空镜视频。</p>
+  </div>
+  <div class="pcard">
+    <h4>AI 建模组</h4>
+    <p>把物件照片变成能放进网页的小模型。</p>
+  </div>
+</div>
+
+<h3>目录怎么建</h3>
+<p>共享文件夹里按下面建，一人一个目录，谁都别动别人的：</p>
+<pre><code>素材/
+├─ 01_拍照/
+│   ├─ 内景/        食堂_01.jpg  报告厅_01.jpg …
+│   ├─ 物件/        空调外机_正.jpg  空调外机_45度.jpg …
+│   ├─ 生活/        晾晒_01.jpg …
+│   ├─ 时段/        广场_早读.jpg  广场_正午.jpg …
+│   └─ 声音/        铃声.m4a  走廊课间.m4a …
+├─ 02_无人机/
+│   ├─ 正射原片/    DJI_0001.JPG …
+│   ├─ 屋顶/        食堂_顶.jpg …
+│   └─ 视频/        orbit_01.mp4 …
+└─ 03_模型/
+    ├─ 原始/        ac_unit_raw.glb …
+    └─ 成品/        ac_unit_a.glb …</code></pre>
+
+<h3>三条不许</h3>
+<ul>
+  <li><b>不许裁图、不许加滤镜、不许美颜。</b>我要的是原始像素，糊一点没关系，P 过的就没法用了。</li>
+  <li><b>不许压到微信再发。</b>微信会压成 1/10，等于白拍。用文件传输、网盘或数据线。</li>
+  <li><b>不许把别人正脸拍进去。</b>拍到人，要么他同意，要么等他走开，要么只拍背影。这条没有例外。</li>
+</ul>
+
+<h2><span class="no">01</span>拍照组</h2>
+<p class="lead">目标是把“楼里是什么样、校园里有什么”补上。手机就够，不需要相机。</p>
+
+<h3>1.1 内景 8 圈（最重要）</h3>
+<p>走到这个空间的中间，手机竖着拿，举到眼睛高度，原地慢慢转一整圈，边走边拍，每张和上一张重叠一半左右，一圈大约 12 张。不要停下来构图，匀速转就行。</p>
+<table>
+  <thead><tr><th>地点</th><th>站哪儿</th><th>张数</th></tr></thead>
+  <tbody>
+    <tr><td>食堂</td><td>一楼大厅中间，靠打饭窗口那侧</td><td>12</td></tr>
+    <tr><td>报告厅</td><td>舞台前，面向座席</td><td>12</td></tr>
+    <tr><td>图书馆</td><td>借阅台前</td><td>12</td></tr>
+    <tr><td>宿舍</td><td>自己寝室门内，朝里</td><td>12</td></tr>
+    <tr><td>体育馆</td><td>场地中央</td><td>12</td></tr>
+    <tr><td>教学楼教室</td><td>讲台位置，朝学生席</td><td>12</td></tr>
+    <tr><td>实验楼门厅</td><td>门内正中</td><td>12</td></tr>
+    <tr><td>综合楼走廊</td><td>走廊中段</td><td>12</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>手机怎么设：</b>用 1x 主摄，别用 0.5x 超广角（边缘会变形，拼不起来）。关掉自动 HDR、关掉人像模式。曝光用手指点一下墙，长按锁定，整圈都用这个曝光。<br>
+  <b>为什么拍这么多：</b>我要把它们拼成一张可以左右拖动看的全景图，接缝靠重叠，重叠不够就拼不上。
+</div>
+
+<h3>1.2 物件特写（AI 建模组的原料）</h3>
+<p>这是整份任务书里最容易做砸的一环。要求只有一句：<b>一个东西占满画面，背景越干净越好。</b>不要拍一整个场景再让我裁。</p>
+<table>
+  <thead><tr><th>物件</th><th>要几张</th><th>怎么拍</th></tr></thead>
+  <tbody>
+    <tr><td>空调外机</td><td>2</td><td>正面一张、斜 45 度一张，背景是白墙</td></tr>
+    <tr><td>路灯</td><td>1</td><td>蹲下往上拍，让灯罩压在天空上</td></tr>
+    <tr><td>垃圾桶</td><td>2</td><td>正面、侧面，背景是地面</td></tr>
+    <tr><td>长椅</td><td>1</td><td>斜 45 度，拍全，别切掉腿</td></tr>
+    <tr><td>自行车</td><td>1</td><td>正侧面，单独一辆最好</td></tr>
+    <tr><td>篮球架</td><td>1</td><td>退远一点，让整个架子在天空里</td></tr>
+    <tr><td>香樟树</td><td>3</td><td>单独一棵、完整树冠、天空背景</td></tr>
+    <tr><td>宣传栏</td><td>1</td><td>正面，尽量正对</td></tr>
+    <tr><td>消防栓</td><td>1</td><td>正面，地面背景</td></tr>
+  </tbody>
+</table>
+<div class="stop">
+  <b>拍错的样子：</b>东西只占画面一小角、背后一堆人、逆光拍成黑影、用手挡住一半、开了美颜把边缘磨掉。这五种交回来都得重拍，所以一次拍对。
+</div>
+
+<h3>1.3 生活细节</h3>
+<p>这一类不要求清楚，要求“真”。随手拍就行，一天能拍几十张。</p>
+<ul>
+  <li>阳台晾着的衣服（远景，别拍清是谁的）</li>
+  <li>课桌上堆的书、桌角的杯子和笔袋</li>
+  <li>黑板上的板书、值日表、倒计时牌</li>
+  <li>走廊窗台上的水杯、雨伞架</li>
+  <li>车棚里成排的车</li>
+  <li>小卖部货架、食堂菜单牌</li>
+  <li>公告栏的通知、横幅</li>
+</ul>
+
+<h3>1.4 声音（30 秒就够，但必须是原声）</h3>
+<p>用手机自带录音机，靠近声源但别贴着（离 1 米左右），用身体挡住风。录的时候别说话。</p>
+<table>
+  <thead><tr><th>录什么</th><th>时长</th><th>什么时候</th></tr></thead>
+  <tbody>
+    <tr><td>上下课铃声</td><td>完整一遍</td><td>随便一节课的下课</td></tr>
+    <tr><td>课间走廊</td><td>2 分钟</td><td>下课铃响后马上</td></tr>
+    <tr><td>食堂</td><td>1 分钟</td><td>中午排队时</td></tr>
+    <tr><td>操场跑操</td><td>1 分钟</td><td>大课间</td></tr>
+    <tr><td>雨声</td><td>2 分钟</td><td>下雨时，站在屋檐下</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>为什么这条最值钱：</b>现在网页里的铃声是我用三个正弦波合成的，一听就是电子音。换成你们学校真实的那段，代入感立刻不一样——比再修一万个面都管用。
+</div>
+
+<h3>1.5 四个时段，同一个机位</h3>
+<p>校前广场中轴，站在同一个点，朝校门方向，拍四张。早读前、正午、黄昏、晚自习。四张要对得上，我拿来校准光照和色温。</p>
+
+<h2><span class="no">02</span>无人机组</h2>
+<p class="lead">这一组不做模型重建。倾斜摄影生成的校园，立面是糊的、文件几百兆，网页里跑不动。无人机在这里的作用是<b>测绘</b>——给出精确的平面和高度。</p>
+
+<h3>2.1 正射影像（首要任务）</h3>
+<p>整块用地一张正射图。现在模型里所有坐标都是我对着航拍视频肉眼估的，误差 3 到 5 米。有了这张图，误差能压到 0.3 米以内。</p>
+<table>
+  <thead><tr><th>项目</th><th>参数</th></tr></thead>
+  <tbody>
+    <tr><td>航高</td><td>120 米（法规上限，不要超）</td></tr>
+    <tr><td>云台</td><td>垂直向下</td></tr>
+    <tr><td>航向重叠</td><td>80%</td></tr>
+    <tr><td>旁向重叠</td><td>70%</td></tr>
+    <tr><td>时间</td><td>上午 9 点到 10 点，或者阴天。避开正午和傍晚的长影子</td></tr>
+    <tr><td>地面标尺</td><td>在操场和广场各摆一根拉开的 10 米卷尺，拍进画面。这是比例尺，没有它拼出来的图不能量尺寸</td></tr>
+    <tr><td>交付</td><td>原始照片全部给我，拼接我来做</td></tr>
+  </tbody>
+</table>
+
+<h3>2.2 屋顶垂直俯拍</h3>
+<p>每栋楼单独飞一趟，云台垂直向下，高度 60 到 80 米，让整块屋顶刚好占满画面。12 栋楼，加上食堂屋顶的设备区。这些照片会直接贴到模型屋顶上。</p>
+
+<h3>2.3 空镜视频</h3>
+<p>4K、30 帧，累计 20 分钟以上，分三种镜头：绕校园中心环绕三圈、从校门沿中轴拉升、贴地穿行主干道。用来做宣传片和“真实 vs 模型”的对照。</p>
+
+<h3>2.4 合规与安全（必须逐条确认）</h3>
+<ul class="chk">
+  <li>已经拿到学校同意，知道谁批的、批到什么时候</li>
+  <li>确认所在位置不在机场净空保护区（九龙湖不在，但要自己查一遍当天的临时管制）</li>
+  <li>飞行时段避开上课，不飞在人群正上方</li>
+  <li>不贴着教室窗户飞，不俯拍宿舍内部</li>
+  <li>返航电量留 30% 余量，不赌</li>
+  <li>炸机、失控、被劝离，第一时间在群里说，不要瞒</li>
+</ul>
+<div class="stop">
+  <b>安全问题一旦出事，整个项目就停了。</b>宁可少飞一趟，不要抢那五分钟。
+</div>
+
+<h2><span class="no">03</span>AI 建模组</h2>
+<p class="lead">你们不建模，你们做“翻译”：把拍照组拍回来的照片，变成能塞进网页的小模型。</p>
+
+<h3>3.1 只做小东西，不做楼</h3>
+<p>现在 AI 从单张图生成建筑，出来的是歪墙、错位的窗、糊掉的门。但生成一两个平米的东西非常好用，而且这些东西在校园里重复出现——做一个空调外机，模型里能撒三百个。</p>
+
+<h3>3.2 流程</h3>
+<ol>
+  <li>从 <code>01_拍照/物件/</code> 取照片，一张就够，两张更好</li>
+  <li>丢进工具生成：混元 3D、TRELLIS、Meshy、Tripo 都行，哪个顺手用哪个</li>
+  <li>导出 GLB，减面到 500 面以内，贴图 512×512</li>
+  <li>压到 100KB 以内（Draco 压缩或直接减面）</li>
+  <li>命名 <code>ac_unit_a.glb</code>、<code>bench_a.glb</code>，放进 <code>03_模型/成品/</code></li>
+  <li>在交付表里填一行</li>
+</ol>
+
+<h3>3.3 验收只有一条</h3>
+<div class="note">
+  把这个模型缩到 <b>200 像素高</b>，看一眼。<br>
+  还认得出是什么——过。<br>
+  认不出——退回，重拍照片再生成，不是重新生成同一张。
+</div>
+
+<h3>3.4 什么算不合格</h3>
+<table>
+  <thead><tr><th>现象</th><th>原因</th><th>怎么办</th></tr></thead>
+  <tbody>
+    <tr><td>表面糊成一片</td><td>原照片本身糊 / 逆光</td><td>退回拍照组重拍</td></tr>
+    <tr><td>破面、缺一块</td><td>原照片背景太杂，AI 分不清主体</td><td>换一张背景干净的</td></tr>
+    <tr><td>比例不对，扁了或拉长</td><td>原照片是斜着拍的</td><td>要用正面那张</td></tr>
+    <tr><td>贴图把背景也带进来了</td><td>背景没抠干净</td><td>先在工具里去掉背景再生成</td></tr>
+  </tbody>
+</table>
+
+<h3>3.5 交付表</h3>
+<table>
+  <thead><tr><th>文件名</th><th>是什么</th><th>来源照片</th><th>面数</th><th>大小</th><th>200px 认得出</th></tr></thead>
+  <tbody>
+    <tr><td>ac_unit_a.glb</td><td>空调外机</td><td>空调外机_正.jpg</td><td>420</td><td>68 KB</td><td>是</td></tr>
+    <tr><td>bench_a.glb</td><td>长椅</td><td>长椅_45度.jpg</td><td>380</td><td>52 KB</td><td>是</td></tr>
+    <tr><td colspan="6" style="color:#8a919b">往下接着填</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">04</span>什么时候要</h2>
+<table>
+  <thead><tr><th>时间</th><th>拍照组</th><th>无人机组</th><th>AI 建模组</th></tr></thead>
+  <tbody>
+    <tr><td>第一周</td><td>声音 5 段 + 内景 3 处</td><td>正射航线飞完，原片给我</td><td>先拿 3 个物件试手，交 3 个</td></tr>
+    <tr><td>第二周</td><td>剩下 5 处内景 + 物件全部</td><td>屋顶 12 栋 + 空镜</td><td>物件模型做完，交交付表</td></tr>
+    <tr><td>第三周</td><td>生活细节补齐</td><td>补飞缺的</td><td>按验收意见返工</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  跟不上就直说。这份任务的分量比看上去重，一周里挤不出时间很正常，早说我能把任务拆小，比最后交半成品好。
+</div>
+
+<h2><span class="no">05</span>你交的东西会变成什么</h2>
+<ul>
+  <li>内景照片 → 点建筑卡片上的「内景照片」，全屏左右翻着看</li>
+  <li>真实铃声 → 换掉网页里合成的电子铃，全校时间到点响的就是这段</li>
+  <li>走廊人声 → 走近教学楼时环境音变厚，站在广场上听不见</li>
+  <li>正射图 → 整张总平面重算，所有楼的位置和尺寸对齐到真实坐标</li>
+  <li>屋顶照片 → 贴到模型屋顶上，俯拍不再是纯色块</li>
+  <li>物件模型 → 撒进校园，空调外机成排、长椅沿路、自行车停在车棚</li>
+</ul>
+<p>每次发布，我会在群里发一条“这次上线了什么”，带链接和前后对比图。你做的那个东西在哪一版里出现，你能看见。</p>
+
+<footer>
+  南外九龙湖校园 3D 漫游 · 素材采集任务书 v2　2026-12-05<br>
+  机位参考图见同目录《拍摄机位图_原图标注.png》，模型现状见线上页面。
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,15 +1,23 @@
 {
-  "version": "v1",
-  "updated": "2026-12-04 19:34",
+  "version": "v1.2",
+  "updated": "2026-12-05 03:38",
   "project": "南外九龙湖校园漫游",
   "sourceOfTruth": "campus/layout/layout.py",
   "onlineUrl": "https://nanwai-campus.app.workbuddy.host/?sharecode=G44W72ZOKW",
   "files": {
-    "index.html": "917467af47c1d30b0525b192728c003aff523cd1a58d22380c336f85acbc7a53",
-    "campus.glb": "ae6dcea82d0edc319ff3623dd8dde2b8cc4a7a408fa910cf2426537360de8750",
+    "index.html": "0c1c97f051133118b0a703ae176dc60046ac28fd352b51bf5f9f2ed5b059926a",
+    "campus.glb": "17993bbefef7dcd1988b4c8cb071e2db8fbb7642caaf727cb5b0484dd528129e",
     "campus_meta.json": "e566a852b33023b9456e880ef8a41851a1bf76d79510b93ddaccea725aa0f815",
-    "layout.py": "6140c0ff9678e57dfe3048307b18ebca76fa3c9e41142b263e6a29335e9da23d",
-    "build_v4.py": "d689bb5e9d56971e8d7dd4a47c9be64469d5ff84d173d230ce51c42a1a141a2"
+    "layout.py": "05a6a9f568c67ae9d4ff303d1fce7b7c073243526287eb2710f1220a10eddcff",
+    "build_v4.py": "effa35055941993c67d8b7e008da266db7ec96f643b9187a8a9a6d02f0876e76"
   },
-  "note": "协作包内文件与线上发布版本一致。任何改动必须升版本并重算校验和。"
+  "note": "协作包内文件与线上发布版本一致。任何改动必须升版本并重算校验和。",
+  "changes": [
+    "环境音：风声、树叶、远处人声、鸟鸣虫鸣、脚步，全部程序化合成，随区域/时段/高度变化",
+    "内景相册：建筑卡片可全屏翻看实拍内景照片",
+    "五种树形替换单一球冠，尺度放大到接近真实行道树",
+    "宿舍屋顶加集热板、风帽、检修钢梯；阳台挂晾晒",
+    "夜间路灯光柱改为贴地光斑；修正校训石两面字方向",
+    "移动端默认中画质，窗光片数减半"
+  ]
 }
