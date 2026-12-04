@@ -111,7 +111,7 @@ edgeone pages deploy . -n nanwai-campus -e production -a global --json
 
 仓库地址：<https://gitea.1536acef.top/silence/campus>
 
-主分支 `main` 是线上版本，**任何人都不要直接往 `main` 推**。所有改动走分支加 Pull Request，哪怕只改一行文案。原因很简单：这个项目已经出现过一次“两个人各改一处，合并后互相覆盖”的事故。
+主分支 `main` 是线上版本。仓库维护者可以直接推送；**组员不要直推 `main`**，所有改动走分支加 Pull Request，哪怕只改一行文案。原因很简单：这个项目已经出现过一次“两个人各改一处，合并后互相覆盖”的事故。
 
 ### 一、先拿到代码
 
