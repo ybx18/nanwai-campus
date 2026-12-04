@@ -72,7 +72,7 @@ M = {
     'glass':    mat('glass',    (0.155, 0.203, 0.240), 0.09, 0.58),
     'glassLt':  mat('glassLt',  (0.330, 0.430, 0.490), 0.07, 0.42),
     'glassGrn': mat('glassGrn', (0.150, 0.265, 0.245), 0.07, 0.62),
-    'blueRoof': mat('blueRoof', (0.132, 0.196, 0.286), 0.50, 0.30),
+    'blueRoof': mat('blueRoof', (0.096, 0.204, 0.404), 0.44, 0.26),
     'roof':     mat('roof',     (0.115, 0.132, 0.150), 0.62, 0.15),
     'roofLt':   mat('roofLt',   (0.660, 0.672, 0.678), 0.55, 0.18),
     'tile':     mat('tile',     (0.132, 0.168, 0.176), 0.72, 0.06),
@@ -597,7 +597,7 @@ def pv_flat(objs, nm, w, d, x, y, z, tilt=0.20, rowgap=2.5):
                             px, py, z + 0.17, M['steelDk']))
 
 
-def ac_units(objs, nm, x, y, w, d, side, floors, fh, every=2):
+def ac_units(objs, nm, x, y, w, d, side, floors, fh, every=2, dense=False):
     """空调机位：外挑挂板 + 机体，整体在墙面之外"""
     cx, cy, L, nx, ny, horiz = _face(x, y, w, d, side)
     n = max(1, int(L / 4.0))
@@ -605,7 +605,7 @@ def ac_units(objs, nm, x, y, w, d, side, floors, fh, every=2):
         if f % every:
             continue
         for i in range(n):
-            if (i + f) % 2:
+            if (not dense) and (i + f) % 2:
                 continue
             t = -L / 2 + L * (i + 0.5) / n
             z = f * fh + 0.95
@@ -656,7 +656,7 @@ def teaching(nm, bid, w, d, floors, x, y, fh=4.20, name_cn='', entry='S',
     ac_units(o, nm, x, y, w, d, 'N' if entry == 'S' else 'S', floors, fh)
     downpipes(o, nm, x, y, w, d, h)
     o.append(box(nm + "_cor", w + 0.62, d + 0.62, 0.34, x, y, h + 0.05, M['trim']))
-    rh = min(2.5, d * 0.12 + 0.9)
+    rh = min(6.8, d * 0.30 + 1.2)
     roof_gable(o, nm, w, d, x, y, h + 0.22, rh, roof_m or M['blueRoof'], 0.85, 'x')
     if pv:
         solar(o, nm, w, d, x, y, h + 0.22, rh, 0.85, 3, 5)
@@ -800,6 +800,8 @@ def dorm(nm, bid, w, d, floors, x, y, fh=3.15, name_cn='宿舍楼'):
             o.append(box(f"{nm}_bp{f}{i}", 0.34, 0.34, fh, x - w * 0.20 + w * 0.40 * i,
                          y - d / 2 - 1.10, z + fh / 2, M['wall']))
     # 楼梯间凸出（北侧）
+    ac_units(o, nm, x, y, w, d, 'S', floors, fh, every=1, dense=True)
+    ac_units(o, nm, x, y, w, d, 'N', floors, fh, every=2)
     o.append(box(nm + "_stair", 4.4, 1.4, h + 3.6, x + w * 0.22, y + d / 2 + 0.7, (h + 3.6) / 2, M['wall']))
     o.append(box(nm + "_stairg", 2.4, 0.10, h * 0.72, x + w * 0.22, y + d / 2 + 1.42, h * 0.36 + 1.2, M['glass']))
     o.append(box(nm + "_cor", w + 0.55, d + 0.55, 0.34, x, y, h + 0.02, M['trim']))
@@ -982,7 +984,7 @@ def wing(o, nm, w, d, floors, fh, x, y, roof_m=None, pv=True):
         o.append(box(f"{nm}_cl{f}", w + 0.24, d + 0.24, 0.18, x, y, f * fh, M['trim']))
     o.append(box(nm + "_cor", w + 0.52, d + 0.52, 0.30, x, y, h + 0.04, M['trim']))
     if roof_m:
-        rh = min(2.7, min(w, d) * 0.16 + 0.7)
+        rh = min(7.4, min(w, d) * 0.34 + 0.9)
         roof_gable(o, nm, w, d, x, y, h + 0.20, rh, roof_m, 0.62, 'x' if w >= d else 'y')
         if pv and w >= 16:
             solar(o, nm, w, d, x, y, h + 0.20, rh, 0.62, 2, max(2, int(w / 9)))
@@ -1127,9 +1129,17 @@ def gate(y):
     TX = 26.6
     o.append(box("gtt", 5.0, 5.0, 16.0, TX, y, 8.0, M['stone']))
     o.append(box("gtt_b", 5.6, 5.6, 1.1, TX, y, 0.55, M['stoneLt']))
-    o.append(box("gtt_c", 5.8, 5.8, 0.55, TX, y, 16.25, M['stoneLt']))
-    o.append(box("gtt_top", 4.4, 4.4, 0.35, TX, y, 16.68, M['trim']))
-    o.append(box("gtt_gl", 6.2, 6.2, 1.9, TX, y, 14.6, M['glass']))
+    o.append(box("gtt_c", 5.6, 5.6, 0.40, TX, y, 16.10, M['stoneLt']))
+    o.append(box("gtt_top", 4.6, 4.6, 0.30, TX, y, 16.45, M['trim']))
+    # 顶部百叶段：塔身内缩，四面立竖向薄板（实景 100s 是灰色石材塔 + 百叶开口）
+    o.append(box("gtt_lv", 4.4, 4.4, 2.2, TX, y, 13.55, M['dark']))
+    for side in (-1, 1):
+        for i in range(9):
+            t = -1.9 + 3.8 * i / 8.0
+            o.append(box(f"gtt_lvS{i}{side}", 0.16, 0.10, 2.1,
+                         TX + t, y + side * 2.22, 13.55, M['stoneLt']))
+            o.append(box(f"gtt_lvE{i}{side}", 0.10, 0.16, 2.1,
+                         TX + side * 2.22, y + t, 13.55, M['stoneLt']))
     for nm, ox, oy, face in (("S", 0, -2.52, 'S'), ("N", 0, 2.52, 'N'),
                              ("W", -2.52, 0, 'W'), ("E", 2.52, 0, 'E')):
         # 钟面必须是"竖着的圆盘"：cyl 默认轴沿 Z（躺平），要绕 X/Y 转 90°
@@ -2012,11 +2022,14 @@ def court_one(cx, cy, w, d, kind='basket'):
     o = []
     o.append(box("co_g", w + 3.0, d + 3.0, 0.10, cx, cy, 0.05, M['grassDk']))
     if kind == 'green':
-        o.append(box("co_s", w, d, 0.12, cx, cy, 0.06, M['turf']))
-        o.append(box("co_i", w - 4.0, d - 3.0, 0.015, cx, cy, 0.128, M['turfDk']))
+        base, inner = M['turf'], M['turfDk']
+    elif kind == 'courtside':
+        # 航拍 036s / 120s：跑道外侧六片是红色硅 PU 场地 + 青绿围网
+        base, inner = M['courtR'], M['courtR']
     else:
-        o.append(box("co_s", w, d, 0.12, cx, cy, 0.06, M['courtB']))
-        o.append(box("co_i", w - 4.0, d - 3.0, 0.015, cx, cy, 0.128, M['courtR']))
+        base, inner = M['turf'], M['courtR']
+    o.append(box("co_s", w, d, 0.12, cx, cy, 0.06, base))
+    o.append(box("co_i", w - 4.0, d - 3.0, 0.015, cx, cy, 0.128, inner))
     o.append(box("co_m", 0.10, d - 3.0, 0.015, cx, cy, 0.132, M['white']))
     o.append(ring_pts("co_c", capsule(cx, cy, 0.2, min(w, d) * 0.16),
                       capsule(cx, cy, 0.2, min(w, d) * 0.15), 0.128, 0.138, M['white']))
@@ -2034,41 +2047,25 @@ def court_one(cx, cy, w, d, kind='basket'):
 
 
 def flag_deck(cx, cy):
-    """升旗台：铺装台 + 台基 + 两根旗杆 + 旗。
+    """三杆旗座：一小块方形台面 + 三根白旗杆。
 
-    位置（航拍 035s / 036s / 122s 实测）：运动场**东侧、跑道外沿**，
-    夹在两组各三片球场中间，台前是通道，台子直接贴着跑道边。
-    不是场地里面、也不是看台前——这一版改正。
+    航拍 036s / 120s：跑道直道外侧、两组球场正中间，只有一块 4.6 米见方的台，
+    台面暗红，三根白色旗杆（中间高、两侧低），没有台阶也没有护栏。
     全校只此一处旗杆，广场上没有。"""
     o = []
-    W, D, H = 20.0, 9.0, 0.30          # 台身：长边平行跑道
-    # 台前硬铺装（通道），比台身再大一圈
-    o.append(box("fd_apron", W + 10.0, D + 7.0, 0.10, cx, cy - 1.0, 0.05, M['pave']))
+    W = D = 4.6
+    H = 0.30
+    o.append(box("fd_apron", W + 7.0, D + 7.0, 0.10, cx, cy, 0.05, M['pave']))
     o.append(box("fd_base", W, D, H, cx, cy, H / 2, M['stoneLt']))
-    o.append(box("fd_top", W - 0.6, D - 0.6, 0.04, cx, cy, H + 0.02, M['stoneLt']))
-    # 台基（旗手站位），靠跑道一侧（+y）
-    o.append(box("fd_podium", 4.6, 3.0, 0.46, cx, cy + 2.0, H + 0.23, M['stoneLt']))
-    for i in range(3):
-        o.append(box(f"fd_pd{i}", 4.6, 0.30, 0.46 * (3 - i) / 3.0,
-                     cx, cy + 2.0 + 1.5 + 0.15 + i * 0.30, H + 0.23 * (3 - i) / 3.0, M['stoneLt']))
-    # 两根旗杆：国旗 + 校旗，立在台基上
-    for k, (ox, ph, fm, fw, fh, fz) in enumerate((
-            (-1.05, 12.6, M['red'], 1.90, 1.25, 11.40),
-            (1.05, 10.4, M['flagYel'], 1.55, 1.00, 9.30))):
-        o.append(cyl(f"fd_pole{k}", 0.10, ph, cx + ox, cy + 2.0, H + 0.46, M['steel'], 10))
-        o.append(sphere(f"fd_cap{k}", 0.15, cx + ox, cy + 2.0, H + 0.46 + ph, M['gold'], 1, 1, 1, 10, 8))
-        # 旗面法线沿 y：从跑道和校园两边看都是整面，不是一条线
-        o.append(box(f"fd_flag{k}", fw, 0.05, fh, cx + ox + fw / 2 + 0.08, cy + 2.0, fz, fm))
-    # 台面矮护栏：三面（靠跑道一侧敞开）
-    for i in range(9):
-        px = cx - W / 2 + 0.5 + i * (W - 1.0) / 8.0
-        o.append(box(f"fd_ra{i}", 0.07, 0.07, 0.62, px, cy - D / 2 + 0.25, H + 0.31, M['steelDk']))
-    for k, hh in enumerate((0.58, 0.28)):
-        o.append(box(f"fd_rb{k}", W - 0.8, 0.05, 0.05, cx, cy - D / 2 + 0.25, H + 0.03 + hh, M['steelDk']))
-    for sx in (-1, 1):
-        for k, hh in enumerate((0.58, 0.28)):
-            o.append(box(f"fd_rbs{sx}{k}", 0.05, D - 1.4, 0.05,
-                         cx + sx * (W / 2 - 0.25), cy - 0.3, H + 0.03 + hh, M['steelDk']))
+    o.append(box("fd_top", W - 0.24, D - 0.24, 0.06, cx, cy, H + 0.03, M['courtR']))
+    for k, (ox, ph, fm) in enumerate((
+            (0.0, 12.5, M['red']),
+            (-1.35, 10.4, M['red']),
+            (1.35, 10.4, M['flagYel']))):
+        o.append(cyl(f"fd_pole{k}", 0.09, ph, cx + ox, cy, H, M['white'], 10))
+        o.append(sphere(f"fd_cap{k}", 0.13, cx + ox, cy, H + ph, M['gold'], 1, 1, 1, 10, 8))
+        o.append(box(f"fd_flag{k}", 1.70, 0.05, 1.10,
+                     cx + ox + 0.88, cy, H + ph - 0.85, fm))
     return join(o, "FLAGDECK")
 
 
