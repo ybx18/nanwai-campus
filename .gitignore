@@ -1,0 +1,62 @@
+# 本地调试、试验、备份目录（下划线开头的都是过程产物）
+_acc*/
+_aerial_edit/
+_bak/
+_chk/
+_fix/
+_grade/
+_look*/
+_opt/
+_plan/
+_scout*/
+_ui/
+_verify/
+__pycache__/
+*.pyc
+_*.png
+_*.js
+_*.html
+*.blend
+*.blend1
+
+# 大体积文件：视频、压缩包
+*.mp4
+*.zip
+
+# 按需重新生成，不入库
+map/
+video/
+layout/*.png
+_aerial_bili/frames/
+_aerial_bili/annotated/
+_aerial_bili/sheets/
+_aerial_bili/aerial.mp4
+campus-promo/shots/
+campus-promo/.hyperframes/
+campus-promo/.*transaction*
+deliverables/models/
+deliverables/web_backup_*/
+deliverables/航拍修订截图/
+
+# 前端历史备份与部署缓存
+dist/_index_bak*.html
+dist/.edgeone/
+dist/.workbuddy/
+dist/*.genie
+dist/check.html
+dist/verify.html
+
+# 系统与依赖
+.DS_Store
+Thumbs.db
+node_modules/
+
+# 根目录过程截图与历史模型产物（dist/ 里那份才是运行用的）
+/*.png
+/*.jpg
+/*.glb
+/*.html
+/vendor/
+design-demos/
+campus-promo/audio/3strikes.mp3
+campus-promo/audio/bed.m4a

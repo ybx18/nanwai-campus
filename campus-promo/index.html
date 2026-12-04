@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>南外九龙湖校区 · 校园 3D 漫游</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:400;font-display:block;src:url('./assets/fonts/noto-sans-sc-400.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:500;font-display:block;src:url('./assets/fonts/noto-sans-sc-500.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:600;font-display:block;src:url('./assets/fonts/noto-sans-sc-600.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:700;font-display:block;src:url('./assets/fonts/noto-sans-sc-700.woff2') format('woff2');}
+      :root {
+        --ground: #08090b;
+        --ink: #f4efe6;
+        --dim: rgba(244, 239, 230, 0.52);
+        --faint: rgba(244, 239, 230, 0.3);
+        --accent: #e8b172;
+        --font: "Noto Sans SC", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden;
+        background: var(--ground); font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+
+      .clip { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .sc { position: absolute; inset: 0; opacity: 0; }
+
+      /* 画面：全幅铺满 + 遮罩渐变，保证字幕始终读得清 */
+      .frame { position: absolute; inset: 0; overflow: hidden; }
+      .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .veil {
+        position: absolute; inset: 0;
+        background: linear-gradient(to top, rgba(4, 6, 8, 0.97) 0%, rgba(4, 6, 8, 0.82) 20%, rgba(4, 6, 8, 0.34) 44%, rgba(4, 6, 8, 0.04) 68%, rgba(4, 6, 8, 0.22) 100%);
+      }
+      .veil-top {
+        position: absolute; inset: 0;
+        background: linear-gradient(to bottom, rgba(6, 8, 10, 0.62) 0%, rgba(6, 8, 10, 0) 32%);
+      }
+
+      .cap {
+        position: absolute; left: 96px; bottom: 92px;
+        font-size: 38px; font-weight: 500; line-height: 1.5;
+        color: rgba(248, 244, 236, 0.96); letter-spacing: 0.01em; text-shadow: 0 2px 18px rgba(0,0,0,.55);
+      }
+      .cap b { color: var(--accent); font-weight: 600; }
+
+      .kicker {
+        position: absolute; left: 96px; top: 88px;
+        font-size: 21px; letter-spacing: 0.26em; color: rgba(244, 239, 230, 0.42);
+        font-weight: 400;
+      }
+
+      /* 一：钩子 */
+      #s1 .sc { background: radial-gradient(120% 90% at 50% 42%, #14161a 0%, #08090b 68%); }
+      #s1 .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #s1 .crest { width: 118px; height: 114px; opacity: 0.9; margin-bottom: 54px; }
+      #s1 .l1, #s1 .l2 { font-size: 92px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; color: var(--ink); }
+      #s1 .l2 { color: var(--accent); }
+
+      /* 二：平面图 */
+      #s2 .sc { background: #08090b; }
+      #s2 .plane { position: absolute; left: 50%; top: 45%; width: 900px; margin-left: -450px; margin-top: -450px; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+      #s2 .plane img { width: 100%; display: block; filter: saturate(0.86) contrast(1.04); }
+      #s2 .scan {
+        position: absolute; left: 0; width: 100%; height: 190px; top: -190px; will-change: transform;
+        background: linear-gradient(to bottom, rgba(232, 177, 114, 0) 0%, rgba(232, 177, 114, 0.22) 62%, rgba(255, 240, 220, 0.75) 100%);
+        mix-blend-mode: screen;
+      }
+      #s2 .cap2 { position: absolute; left: 0; right: 0; text-align: center; bottom: 96px; font-size: 34px; color: rgba(248, 244, 236, 0.94); }
+
+      /* 三：鸟瞰 */
+      #s3 .title { position: absolute; left: 96px; bottom: 250px; font-size: 76px; font-weight: 700; color: #fff; letter-spacing: -0.01em; line-height: 1.28; }
+      #s3 .sub { position: absolute; left: 100px; bottom: 190px; font-size: 28px; color: rgba(255, 255, 255, 0.66); letter-spacing: 0.04em; }
+
+      /* 地图上的光标 */
+      #cur {
+        position: absolute; left: 1000px; top: 700px; width: 30px; height: 30px;
+        margin: -15px 0 0 -15px; border-radius: 50%;
+        border: 2px solid rgba(255,255,255,0.9);
+        background: rgba(255,255,255,0.16);
+        box-shadow: 0 0 0 6px rgba(255,255,255,0.10), 0 4px 18px rgba(0,0,0,0.45);
+        opacity: 0;
+      }
+      #ripple {
+        position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+        border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); opacity: 0;
+      }
+
+      #s8 .sc { background: #08090b; }
+      #s8 .pan { position: absolute; inset: 0; transform-origin: 88.9% 19.7%; }
+
+      /* 四宫格 */
+      #s9 .grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; padding: 10px; }
+      #s9 .cell { position: relative; overflow: hidden; opacity: 0; }
+      #s9 .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #s9 .cell span { position: absolute; left: 26px; bottom: 20px; font-size: 30px; color: rgba(255, 255, 255, 0.9); letter-spacing: 0.3em; }
+      #s9 .band { position: absolute; left: 0; right: 0; top: 0; height: 220px; background: linear-gradient(to bottom, rgba(4, 6, 8, 0.92), rgba(4, 6, 8, 0.55) 46%, rgba(4, 6, 8, 0)); }
+      #s9 .gt { position: absolute; left: 96px; top: 62px; font-size: 40px; font-weight: 600; color: #fff; }
+
+      /* 数字 */
+      #s10 .sc { background: radial-gradient(110% 80% at 50% 30%, #13161b 0%, #08090b 70%); }
+      #s10 .row { position: absolute; left: 120px; right: 120px; top: 300px; display: flex; justify-content: space-between; }
+      #s10 .item { width: 380px; padding-left: 26px; border-left: 1px solid rgba(244, 239, 230, 0.16); opacity: 0; }
+      #s10 .num { font-size: 128px; font-weight: 700; color: var(--accent); line-height: 1; letter-spacing: -0.02em; }
+      #s10 .unit { font-size: 34px; font-weight: 500; color: rgba(244, 239, 230, 0.8); margin-left: 6px; }
+      #s10 .lab { margin-top: 18px; font-size: 29px; color: var(--dim); letter-spacing: 0.04em; }
+      #s10 .tail { position: absolute; left: 120px; bottom: 150px; font-size: 40px; color: rgba(244, 239, 230, 0.9); }
+      #s10 .top { position: absolute; left: 120px; top: 150px; font-size: 21px; letter-spacing: 0.26em; color: var(--faint); }
+
+      /* 落款 */
+      #s11 .sc { background: radial-gradient(90% 70% at 34% 30%, #181a20 0%, #08090b 72%); }
+      #s11 .glow { position: absolute; left: -120px; top: -120px; width: 900px; height: 900px;
+        background: radial-gradient(circle, rgba(232, 177, 114, 0.16) 0%, rgba(232, 177, 114, 0) 66%); }
+      #s11 .crest { position: absolute; left: 120px; top: 196px; width: 92px; opacity: 0.92; }
+      #s11 .org { position: absolute; left: 236px; top: 214px; font-size: 26px; letter-spacing: 0.1em; color: rgba(244, 239, 230, 0.62); }
+      #s11 .org2 { position: absolute; left: 236px; top: 254px; font-size: 20px; letter-spacing: 0.16em; color: rgba(244, 239, 230, 0.34); }
+      #s11 .a { position: absolute; left: 122px; top: 446px; font-size: 28px; letter-spacing: 0.34em; color: var(--accent); }
+      #s11 .b { position: absolute; left: 120px; top: 508px; font-size: 78px; font-weight: 700; color: #fff; line-height: 1.26; letter-spacing: -0.01em; }
+      #s11 .c { position: absolute; left: 122px; top: 714px; font-size: 26px; color: rgba(244, 239, 230, 0.62); letter-spacing: 0.02em; line-height: 1.6; }
+      #s11 .c2 { font-size: 19px; color: rgba(244, 239, 230, 0.36); letter-spacing: 0.02em; }
+      #s11 .qrwrap { position: absolute; right: 132px; top: 430px; text-align: center; opacity: 0; }
+      #s11 .qrcard { width: 300px; height: 300px; background: #f7f2e9; border-radius: 12px; padding: 20px; }
+      #s11 .qrcard img { width: 100%; height: 100%; display: block; }
+      #s11 .qrt { margin-top: 22px; font-size: 28px; color: rgba(244, 239, 230, 0.78); letter-spacing: 0.08em; }
+      #s11 .qru { margin-top: 10px; font-size: 19px; color: rgba(244, 239, 230, 0.34); letter-spacing: 0.02em; }
+    </style>
+  </head>
+  <body>
+    <div id="stage" data-composition-id="main" data-start="0" data-duration="63.5" data-width="1920" data-height="1080">
+
+      <!-- 1 · 钩子 0 → 4.2 -->
+      <div class="clip" id="s1" data-start="0" data-duration="4.2" data-track-index="0" style="z-index:1">
+        <div class="sc">
+          <div class="inner">
+            <img class="crest" src="./assets/crest.png" alt="" />
+            <div class="l1">把整个学校</div>
+            <div class="l2">装进手机里</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 · 平面图 3.85 → 8.6 -->
+      <div class="clip" id="s2" data-start="3.85" data-duration="4.75" data-track-index="1" style="z-index:2">
+        <div class="sc">
+          <div class="plane">
+            <img src="./assets/plan.png" alt="" />
+            <div class="scan"></div>
+          </div>
+          <div class="cap2">最开始，我们手上只有一张平面图</div>
+        </div>
+      </div>
+
+      <!-- 3 · 鸟瞰 8.25 → 13.4 -->
+      <div class="clip" id="s3" data-start="8.25" data-duration="5.15" data-track-index="2" style="z-index:3">
+        <div class="sc">
+          <div class="frame"><img id="img-aerial" src="./shots/02_aerial_day.png" alt="" /></div>
+          <div class="veil"></div>
+          <div class="title"><div>然后，我们把它</div><div>重新盖了一遍</div></div>
+          <div class="sub">十二栋楼，一栋一栋对位置</div>
+        </div>
+      </div>
+
+      <!-- 4 · 校门晨光 13.05 → 18.0 -->
+      <div class="clip" id="s4" data-start="13.05" data-duration="4.95" data-track-index="3" style="z-index:4">
+        <div class="sc">
+          <div class="frame"><img id="img-gate" src="./shots/03_gate_t0.png" alt="" /></div>
+          <div class="veil"></div>
+          <div class="cap">从东门进来，先是一片<b>校前广场</b></div>
+        </div>
+      </div>
+
+      <!-- 5 · 广场白天 17.65 → 22.0 -->
+      <div class="clip" id="s5" data-start="17.65" data-duration="4.35" data-track-index="4" style="z-index:5">
+        <div class="sc">
+          <div class="frame"><img id="img-plaza" src="./shots/04_plaza_day.png" alt="" /></div>
+          <div class="veil"></div>
+          <div class="cap"><b>四栋教学楼</b>沿南墙一字排开</div>
+        </div>
+      </div>
+
+      <!-- 6 · 跑道黄昏 21.65 → 26.4 -->
+      <div class="clip" id="s6" data-start="21.65" data-duration="4.75" data-track-index="5" style="z-index:6">
+        <div class="sc">
+          <div class="frame"><img id="img-track" src="./shots/05_track_dusk.png" alt="" /></div>
+          <div class="veil"></div>
+          <div class="cap"><b>四百米跑道</b>，一圈按真实尺寸</div>
+        </div>
+      </div>
+
+      <div class="clip" id="s6b" data-start="26.05" data-duration="3.6" data-track-index="6" style="z-index:7">
+        <div class="sc">
+          <div class="frame"><img id="img-flag" src="./shots/08_flag_dusk.png" alt="" /></div>
+          <div class="veil"></div>
+          <div class="cap">场地的北头是<b>升旗台</b>，全校就这一根旗杆</div>
+        </div>
+      </div>
+
+      <!-- 7 · 夜景 26.05 → 31.0 -->
+      <div class="clip" id="s7" data-start="29.65" data-duration="4.95" data-track-index="6" style="z-index:7">
+        <div class="sc">
+          <div class="frame"><img id="img-night" src="./shots/03_gate_t3.png" alt="" /></div>
+          <div class="veil"></div>
+          <div class="cap">晚自习结束，窗子<b>一盏一盏</b>亮起来</div>
+        </div>
+      </div>
+
+      <!-- 8 · 地图 30.65 → 35.2 -->
+      <div class="clip" id="s8" data-start="34.25" data-duration="4.55" data-track-index="7" style="z-index:8">
+        <div class="sc">
+          <div class="frame"><div class="pan" id="hudpan"><img id="img-hud" src="./shots/08_hud_map.png" alt="" /><div id="cur"></div><div id="ripple"></div></div></div>
+          <div class="veil"></div>
+          <div class="cap">地图上点一下，<b>直接到那儿</b></div>
+        </div>
+      </div>
+
+      <!-- 9 · 四宫格 34.85 → 39.0 -->
+      <div class="clip" id="s9" data-start="38.45" data-duration="4.15" data-track-index="8" style="z-index:9">
+        <div class="sc">
+          <div class="grid">
+            <div class="cell"><img src="./shots/03_gate_t0.png" alt="" /><span>晨</span></div>
+            <div class="cell"><img src="./shots/03_gate_t1.png" alt="" /><span>日</span></div>
+            <div class="cell"><img src="./shots/03_gate_t2.png" alt="" /><span>昏</span></div>
+            <div class="cell"><img src="./shots/03_gate_t3.png" alt="" /><span>夜</span></div>
+          </div>
+          <div class="band"></div>
+          <div class="gt">同一个机位，四种光</div>
+        </div>
+      </div>
+
+      <!-- 10 · 数字 38.65 → 44.2 -->
+      <div class="clip" id="s10" data-start="42.25" data-duration="5.55" data-track-index="9" style="z-index:10">
+        <div class="sc">
+          <div class="top">做出来的东西</div>
+          <div class="row">
+            <div class="item"><div><span class="num">12</span><span class="unit">栋</span></div><div class="lab">教学楼与功能楼</div></div>
+            <div class="item"><div><span class="num">400</span><span class="unit">米</span></div><div class="lab">跑道一圈</div></div>
+            <div class="item"><div><span class="num">8</span><span class="unit">个</span></div><div class="lab">校园打卡点</div></div>
+            <div class="item"><div><span class="num">0</span><span class="unit">安装</span></div><div class="lab">手机浏览器打开就走</div></div>
+          </div>
+          <div class="tail">没有服务器，没有安装包</div>
+        </div>
+      </div>
+
+      <!-- 11 · 落款 43.85 → 56.0 -->
+      <div class="clip" id="s11" data-start="47.45" data-duration="16.05" data-track-index="10" style="z-index:11">
+        <div class="sc">
+          <div class="glow"></div>
+          <img class="crest" src="./assets/crest.png" alt="" />
+          <div class="org">南昌市外国语学校</div>
+          <div class="org2">九龙湖校区</div>
+          <div class="a">江西省首个</div>
+          <div class="b"><div>由中学生自己搭建的</div><div>高中校园 3D 漫游</div></div>
+          <div class="c"><div>一个高一学生，和一堆 AI 对话做出来的</div><div class="c2">据我们检索，此前没有见到同类的公开作品</div></div>
+          <div class="qrwrap">
+            <div class="qrcard"><img src="./assets/qr.png" alt="" /></div>
+            <div class="qrt">扫码进来走走</div>
+            <div class="qru">nanwai-campus.app.workbuddy.host</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* ---------- 1 钩子 ---------- */
+      tl.fromTo("#s1 .sc", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+      tl.fromTo("#s1 .crest", { opacity: 0.34, scale: 0.94 }, { opacity: 0.92, scale: 1, duration: 1.3, ease: "power2.out" }, 0);
+      tl.fromTo("#s1 .l1", { opacity: 0.001 }, { opacity: 0.001, duration: 1.3 }, 0);
+      tl.fromTo("#s1 .l1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, 1.35);
+      tl.fromTo("#s1 .l2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, 1.62);
+      tl.to("#s1 .crest", { opacity: 0, duration: 0.5, ease: "power1.in" }, 3.5);
+      tl.to("#s1 .l1", { opacity: 0, y: -18, duration: 0.55, ease: "power2.in" }, 3.55);
+      tl.to("#s1 .l2", { opacity: 0, y: -18, duration: 0.55, ease: "power2.in" }, 3.62);
+
+      /* ---------- 2 平面图 ---------- */
+      tl.fromTo("#s2 .sc", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 3.85);
+      tl.fromTo("#s2 .plane", { scale: 0.94, y: 14 }, { scale: 1, y: 0, duration: 3.6, ease: "power2.out" }, 3.9);
+      tl.fromTo("#s2 .scan", { y: 0 }, { y: 780, duration: 1.5, ease: "power1.inOut" }, 6.35);
+      tl.fromTo("#s2 .cap2", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.7, ease: "power2.out" }, 4.55);
+      tl.to("#s2 .cap2", { opacity: 0, duration: 0.4 }, 7.9);
+      tl.to("#s2 .plane", { opacity: 0, duration: 0.5, ease: "power1.in" }, 8);
+
+      /* ---------- 3 鸟瞰 ---------- */
+      tl.fromTo("#s3 .sc", { opacity: 0 }, { opacity: 1, duration: 0.42, ease: "power2.out" }, 8.25);
+      tl.fromTo("#img-aerial", { scale: 1.16, y: 16 }, { scale: 1.0, y: 0, duration: 5.6, ease: "power1.out" }, 8.25);
+      tl.fromTo("#s3 .title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 8.5);
+      tl.fromTo("#s3 .sub", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 9.25);
+      tl.to("#s3 .title", { opacity: 0, y: -24, duration: 0.5, ease: "power2.in" }, 12.7);
+      tl.to("#s3 .sub", { opacity: 0, duration: 0.45 }, 12.75);
+
+      /* ---------- 4 校门 ---------- */
+      tl.fromTo("#s4 .sc", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 13.05);
+      tl.fromTo("#img-gate", { scale: 1.05, y: 10 }, { scale: 1.16, y: -16, duration: 5.2, ease: "power1.inOut" }, 13.05);
+      tl.fromTo("#s4 .cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 13.5);
+      tl.to("#s4 .cap", { opacity: 0, duration: 0.4 }, 17.3);
+
+      /* ---------- 5 广场 ---------- */
+      tl.fromTo("#s5 .sc", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 17.65);
+      tl.fromTo("#img-plaza", { scale: 1.12, x: 26 }, { scale: 1.03, x: -22, duration: 4.6, ease: "power1.out" }, 17.65);
+      tl.fromTo("#s5 .cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 18.1);
+      tl.to("#s5 .cap", { opacity: 0, duration: 0.4 }, 21.3);
+
+      /* ---------- 6 跑道 ---------- */
+      tl.fromTo("#s6 .sc", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 21.65);
+      tl.fromTo("#img-track", { scale: 1.04, x: 30 }, { scale: 1.14, x: -26, duration: 5.0, ease: "power1.inOut" }, 21.65);
+      tl.fromTo("#s6 .cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 22.1);
+      tl.to("#s6 .cap", { opacity: 0, duration: 0.4 }, 25.7);
+
+      /* ---------- 6b 升旗台 ---------- */
+      tl.fromTo("#s6b .sc", { opacity: 0 }, { opacity: 1, duration: 0.42, ease: "power2.out" }, 26.05);
+      tl.fromTo("#img-flag", { scale: 1.12, y: 10 }, { scale: 1.0, y: -6, duration: 3.5, ease: "power1.out" }, 26.05);
+      tl.fromTo("#s6b .cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 26.5);
+      tl.to("#s6b .cap", { opacity: 0, duration: 0.35 }, 29.25);
+
+      /* ---------- 7 夜景 ---------- */
+      tl.fromTo("#s7 .sc", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 29.65);
+      tl.fromTo("#img-night", { scale: 1.0, y: 0 }, { scale: 1.1, y: -14, duration: 5.2, ease: "power1.out" }, 29.65);
+      tl.fromTo("#s7 .cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 30.15);
+      tl.to("#s7 .cap", { opacity: 0, duration: 0.4 }, 33.9);
+
+      /* ---------- 8 地图 ---------- */
+      tl.fromTo("#s8 .sc", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 34.25);
+      tl.fromTo("#hudpan", { scale: 1.0 }, { scale: 1.1, duration: 4.7, ease: "power1.inOut" }, 34.3);
+      tl.fromTo("#s8 .cap", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 34.7);
+      tl.fromTo("#cur", { opacity: 0, x: 0, y: 0, scale: 1 },
+        { opacity: 1, duration: 0.35, ease: "power1.out" }, 34.85);
+      tl.to("#cur", { x: 706, y: -487, duration: 1.5, ease: "power2.inOut" }, 35.2);
+      tl.to("#ripple", { x: 706, y: -487, duration: 1.5, ease: "power2.inOut" }, 35.2);
+      tl.fromTo("#ripple", { opacity: 0.9, scale: 0.6 }, { opacity: 0, scale: 2.6, duration: 0.7, ease: "power2.out" }, 36.8);
+      tl.to("#cur", { scale: 0.82, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, 36.8);
+      tl.to("#cur", { opacity: 0, duration: 0.4, ease: "power1.in" }, 37.8);
+      tl.to("#s8 .cap", { opacity: 0, duration: 0.4 }, 38.1);
+
+      /* ---------- 9 四宫格 ---------- */
+      tl.fromTo("#s9 .sc", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 38.45);
+      tl.fromTo("#s9 .cell", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out", stagger: 0.09 }, 38.6);
+      tl.fromTo("#s9 .gt", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 38.7);
+      tl.to("#s9 .gt", { opacity: 0, duration: 0.35 }, 42.1);
+
+      /* ---------- 10 数字 ---------- */
+      tl.fromTo("#s10 .sc", { opacity: 0 }, { opacity: 1, duration: 0.42, ease: "power2.out" }, 42.25);
+      tl.fromTo("#s10 .top", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 42.5);
+      tl.fromTo("#s10 .item", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.13 }, 42.75);
+      tl.fromTo("#s10 .tail", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 44.5);
+      tl.to("#s10 .item", { opacity: 0, y: -16, duration: 0.45, stagger: 0.04 }, 47);
+      tl.to("#s10 .top", { opacity: 0, duration: 0.35 }, 47.05);
+      tl.to("#s10 .tail", { opacity: 0, duration: 0.35 }, 47.05);
+
+      /* ---------- 11 落款 ---------- */
+      tl.fromTo("#s11 .sc", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 47.45);
+      tl.fromTo("#s11 .crest", { opacity: 0, y: 12 }, { opacity: 0.92, y: 0, duration: 0.7, ease: "power2.out" }, 47.7);
+      tl.fromTo("#s11 .org", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 47.85);
+      tl.fromTo("#s11 .org2", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 48);
+      tl.fromTo("#s11 .a", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.9, ease: "power2.out" }, 48.3);
+      tl.fromTo("#s11 .b", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 48.8);
+      tl.fromTo("#s11 .c", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 49.7);
+      tl.fromTo("#s11 .qrwrap", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 50.2);
+      tl.to("#s11 .sc", { opacity: 1, duration: 0.01 }, 58.6);
+      tl.fromTo("#s11 .sc", { scale: 1 }, { scale: 1.025, duration: 14.4, ease: "sine.inOut" }, 47.45);
+      tl.to("#s11 .glow", { opacity: 0.7, duration: 8, ease: "sine.inOut" }, 49.1);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
