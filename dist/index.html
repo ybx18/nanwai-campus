@@ -1776,7 +1776,7 @@ function buildWinLights(){
 }
 function stepWinLights(dt){
   if(!winBuilt) buildWinLights();
-  const target = timeIdx===3 ? 0.95 : (timeIdx===2 ? 0.42 : 0);
+  const target = timeIdx===3 ? 0.95 : (timeIdx===2 ? 0.18 : 0);
   for(const m of winMats) m.opacity += (target-m.opacity)*Math.min(1,dt*1.1);
 }
 function stepCampus(dt){
@@ -1919,7 +1919,7 @@ const dEl={
   bar:document.querySelector('#dronebar i')
 };
 function droneHUD(){
-  const alt=Math.max(0, player.pos.y-EYE);
+  const alt=Math.max(0, camera.position.y-EYE);
   const spd=Math.hypot(player.vel.x, player.vel.z);
   const hd=Math.hypot(player.pos.x-drone.home.x, player.pos.z-drone.home.z);
   dEl.alt.textContent=alt.toFixed(1)+' m';
