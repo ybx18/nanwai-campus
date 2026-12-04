@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>现场拍摄与实测任务书</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 12mm; }
+  :root {
+    --ink: #1b1d1c;
+    --ink2: #4a4f4c;
+    --ink3: #828883;
+    --rule: #d7d9d3;
+    --rule2: #eaebe6;
+    --bg: #f4f5f1;
+    --accent: #24463c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+    color: var(--ink);
+    font-size: 10.5pt;
+    line-height: 1.72;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 182mm;
+    margin: 0 auto;
+    padding: 0 0 6mm;
+  }
+  .page + .page { padding-top: 4mm; }
+  @media print {
+    .page { page-break-after: always; margin: 0; }
+    .page:last-child { page-break-after: auto; }
+    .noprint { display: none; }
+  }
+
+  /* 页眉 */
+  .head { border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 14px; }
+  .head .kicker { font-size: 8.5pt; color: var(--ink3); letter-spacing: .04em; }
+  .head h1 { font-size: 21pt; margin: 2px 0 4px; letter-spacing: -0.01em; line-height: 1.25; }
+  .head .sub { font-size: 10pt; color: var(--ink2); }
+  .meta { margin-top: 8px; font-size: 8.8pt; color: var(--ink3); }
+  .meta span { margin-right: 14px; }
+  .meta b { color: var(--ink2); font-weight: 600; }
+
+  h2 {
+    font-size: 12.5pt; margin: 22px 0 8px; padding-top: 7px;
+    border-top: 1px solid var(--rule); font-weight: 700;
+  }
+  h2 .num { color: var(--ink3); font-weight: 400; margin-right: 8px; font-size: 11pt; }
+  h3 { font-size: 10.5pt; margin: 14px 0 5px; font-weight: 700; }
+  p { margin: 0 0 7px; }
+  .lead { color: var(--ink2); }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin: 6px 0 10px; }
+  th, td { text-align: left; padding: 5px 7px; vertical-align: top; border-bottom: 1px solid var(--rule2); }
+  thead th { background: var(--bg); border-bottom: 1px solid var(--rule); font-weight: 700; color: var(--ink); font-size: 9pt; }
+  tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
+  td.c, th.c { text-align: center; }
+  .tag { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .dim { color: var(--ink3); }
+  .fill { color: var(--ink3); font-size: 9pt; }
+
+  table.grid th, table.grid td { border: 1px solid #c9ccc4; height: 9mm; padding: 3px 6px; }
+  table.grid thead th { background: #eceee7; }
+  .nowrap { white-space: nowrap; }
+
+  /* 重点条 */
+  .why { background: #fafbf8; border: 1px solid var(--rule2); padding: 10px 14px 8px; margin: 8px 0 4px; }
+  .why ol { margin: 4px 0 2px; }
+  .why li { margin-bottom: 5px; }
+  .why b { font-weight: 700; }
+
+  .note { font-size: 9pt; color: var(--ink2); border-left: 2px solid var(--rule); padding-left: 10px; margin: 8px 0; }
+
+  .figure { margin: 6px 0 2px; }
+  .figure img { width: 100%; display: block; border: 1px solid var(--rule2); }
+  .cap { font-size: 8.6pt; color: var(--ink3); margin-top: 5px; }
+
+  .copy { border: 1px solid var(--rule); background: #fafbf8; padding: 12px 15px; font-size: 9.6pt; line-height: 1.78; }
+  .copy .lbl { font-size: 8.6pt; color: var(--ink3); margin-bottom: 6px; }
+
+  .two { column-count: 2; column-gap: 12mm; }
+  .two li { break-inside: avoid; }
+  .foot { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 6px; font-size: 8.4pt; color: var(--ink3); }
+</style>
+</head>
+<body>
+
+<!-- ============ 第 1 页 ============ -->
+<section class="page">
+  <div class="head">
+    <div class="kicker">南昌市外国语学校九龙湖校区 · 三维校园校核</div>
+    <h1>现场拍摄与实测任务书</h1>
+    <div class="sub">给拍摄人员的作业清单：拍什么、站在哪、朝哪拍、现场量什么</div>
+    <div class="meta">
+      <span>编制 <b>2026-11-29</b></span>
+      <span>版本 <b>v1</b></span>
+      <span>预计工时 <b>2 人 × 半天</b></span>
+      <span>交付 <b>原图 + 轨迹文件 + 记录表</b></span>
+    </div>
+  </div>
+
+  <p class="lead">我们正在按招生平面图重建这个校区的三维模型。图纸是斜投影的，很多尺寸和形态只能靠现场照片与实测来定。下面这份清单，只要按编号拍完，模型就能从"大致像"做到"经得起对照"。</p>
+
+  <h2><span class="num">一</span>这次要用照片确认的六件事</h2>
+  <div class="why">
+    <ol>
+      <li><b>场地的真实尺寸和围墙形状。</b>现在按 276 米 × 340 米估算，跑道的占比和图纸对不上，怀疑 276 米那一边偏窄。这是最要紧的一项。</li>
+      <li><b>正门到底在哪一面墙上、有多宽。</b>图纸和现有模型的判断并不一致，必须现场确认，这是决定整张总平面的第一件事。</li>
+      <li><b>报告厅和体育馆是不是连成一体。</b>图纸上像一条连续的板楼，模型里是分开的两栋，间距约 150 米。</li>
+      <li><b>每栋楼的层数和层高。</b>模型里的 4 至 5 层是按窗格数猜的，需要正立面照片来数。</li>
+      <li><b>屋面形式、外墙颜色、窗户类型。</b>平顶还是坡顶、面砖还是涂料、带形窗还是独立窗，决定模型的质感。</li>
+      <li><b>图纸上没有、实际存在的东西。</b>比如看台、连廊、门卫房、车棚、设备房。</li>
+    </ol>
+  </div>
+
+  <h2><span class="num">二</span>拍摄要求</h2>
+  <table>
+    <thead><tr><th style="width:52px">项目</th><th>要求</th></tr></thead>
+    <tbody>
+      <tr><td class="tag">设备</td><td>手机主摄即可。默认用 1 倍，不要用数码变焦；拍不全时才切到 0.5 倍超广角，且手机必须端平，不要上仰。</td></tr>
+      <tr><td class="tag">画幅</td><td>横拍为主（4:3）。每栋楼补一张竖拍，用于看高度比例。打开相机网格线，保持水平。</td></tr>
+      <tr><td class="tag">构图</td><td>每栋楼都要拍"整栋"：屋顶、两侧墙角、地面入口全进画面。退到能拍全为止，宁可远一点。</td></tr>
+      <tr><td class="tag">机位高度</td><td>手机端在胸口高度（约 1.4 米），不要举高俯拍，也不要蹲下仰拍。正视立面才有尺寸参考价值。</td></tr>
+      <tr><td class="tag">关闭</td><td>美颜、滤镜、人像模式、HDR 合成（若有"原相机"选项请打开）。不要后期裁切、不要加字。</td></tr>
+      <tr><td class="tag">光线</td><td>同一面立面尽量在同一时段拍完，正对阳光拍（顺光），不要逆光；正午顶光时段地面阴影短，拍立面反而不利。阴天比大晴天更好，能看清材质。</td></tr>
+      <tr><td class="tag">比例尺</td><td>每栋楼入口再补拍一张"带人"的照片：一人站在门边，全身入画、不挡门牌。人的身高是最好的标尺。</td></tr>
+      <tr><td class="tag">连拍</td><td>同一机位连拍 3 张（正常、略亮、略暗），回来我再挑。只交原图，不要用微信压缩转发。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">如果时间只够拍一半：<b>01、03、04、05、08、16</b> 这六组优先，它们能定下场地轮廓、大门位置、报告厅与体育馆的关系。其余可以次日补。</div>
+</section>
+
+<!-- ============ 第 2 页 ============ -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="num">三</span>机位图</h2>
+  <p class="lead">编号直接标在学校给的招生平面图上。08A 至 08D 是跑道外沿的四个角，16A 至 16D 是围墙的四个转角，其余编号对应下一页的机位清单。</p>
+  <div class="figure">
+    <img src="拍摄机位图_原图标注.jpg" alt="机位图">
+    <div class="cap">校区不大，按编号就近串联即可，不必照固定路线走。标注位置是从图纸读出的，现场与图纸不一致时以现场为准，按"用途"一栏判断补拍什么。</div>
+  </div>
+</section>
+
+<!-- ============ 第 3 页 ============ -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="num">四</span>机位清单</h2>
+  <p class="lead">共 19 组、约 26 张。每行最后一列是这张照片的用途，如果现场情况和描述不符，按用途那栏判断该怎么补拍。</p>
+  <table>
+    <thead>
+      <tr>
+        <th class="c" style="width:38px">编号</th>
+        <th style="width:118px">站在哪里</th>
+        <th style="width:64px">朝哪拍</th>
+        <th>必须拍到的内容</th>
+        <th style="width:118px">用来确认什么</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="c tag">01</td><td>校门外约 20 米的路面上</td><td>朝校门</td><td>门楼全貌、门卫房、校名牌、门两侧与围墙的接口、门前道路</td><td>大门位置、形式、总宽</td></tr>
+      <tr><td class="c tag">02</td><td>进门后 10 米</td><td>回身朝校门</td><td>门洞内侧面、门禁或道闸、门内侧铺装</td><td>门洞净宽、进出方向</td></tr>
+      <tr><td class="c tag">03</td><td>广场轴线上</td><td>朝里（朝报告厅）</td><td>花坛全貌含轮廓与植物、报告厅整体、广场铺装与两侧灯杆</td><td>进门到报告厅的序列</td></tr>
+      <tr><td class="c tag">04</td><td>报告厅正立面前 15 至 20 米</td><td>正对立面</td><td>整栋含屋顶、台阶、雨棚、门牌、幕墙分格</td><td>层数、层高、立面细节</td></tr>
+      <tr><td class="c tag">05</td><td>报告厅与体育馆之间的空地</td><td>两个方向各一张</td><td>两栋之间的空档或连廊、各自的山墙、地面做法</td><td>两栋是否连成一体</td></tr>
+      <tr><td class="c tag">06</td><td>体育馆正立面前 15 至 20 米</td><td>正对立面</td><td>整栋含屋顶、入口雨棚、看台外露部分</td><td>形态与层数</td></tr>
+      <tr><td class="c tag">07</td><td>实验楼正立面前 15 至 20 米</td><td>正对立面</td><td>整栋含屋顶、入口、楼名牌</td><td>形态与层数</td></tr>
+      <tr><td class="c tag">08A</td><td>跑道外沿一个角</td><td>朝场地中央</td><td>跑道全貌、弯道、围网、看台方向</td><td rowspan="4">跑道真实形状与尺寸<br>（四角各一张，用来反推长宽）</td></tr>
+      <tr><td class="c tag">08B</td><td>跑道外沿一个角</td><td>朝场地中央</td><td>同上</td></tr>
+      <tr><td class="c tag">08C</td><td>跑道外沿一个角</td><td>朝场地中央</td><td>同上</td></tr>
+      <tr><td class="c tag">08D</td><td>跑道外沿一个角</td><td>朝场地中央</td><td>同上</td></tr>
+      <tr><td class="c tag">09</td><td>看台正前方 10 米</td><td>朝看台</td><td>看台台阶、顶棚、主席台、栏杆、台阶级数</td><td>补建看台模型</td></tr>
+      <tr><td class="c tag">10</td><td>食堂正立面前 20 米</td><td>正对立面</td><td>整栋、入口、屋顶设备与烟道</td><td>形态与层数</td></tr>
+      <tr><td class="c tag">11A</td><td>5 号、2 号教学楼正立面前</td><td>正对立面</td><td>各拍整栋，必须拍到楼号牌</td><td rowspan="4">楼号核对<br>与层数</td></tr>
+      <tr><td class="c tag">11B</td><td>4 号教学楼正立面前</td><td>正对立面</td><td>整栋含屋顶，拍到楼号牌</td></tr>
+      <tr><td class="c tag">11C</td><td>3 号教学楼正立面前</td><td>正对立面</td><td>整栋含屋顶，拍到楼号牌</td></tr>
+      <tr><td class="c tag">11D</td><td>7 号教学楼正立面前</td><td>正对立面</td><td>整栋含屋顶，拍到楼号牌</td></tr>
+      <tr><td class="c tag">12</td><td>综合楼正立面前 20 米</td><td>正对立面</td><td>整栋、入口门厅、楼名牌</td><td>形态与层数</td></tr>
+      <tr><td class="c tag">13A</td><td>女生宿舍正立面前 20 米</td><td>正对立面</td><td>整栋、阳台、空调机位、晾晒杆</td><td>立面细节</td></tr>
+      <tr><td class="c tag">13B</td><td>男生宿舍正立面前 20 米</td><td>正对立面</td><td>整栋、阳台、空调机位</td><td>立面细节</td></tr>
+      <tr><td class="c tag">14</td><td>教师值班用房正面</td><td>正对立面</td><td>整栋、单元门、楼层数</td><td>形态</td></tr>
+      <tr><td class="c tag">15</td><td>室外球场边</td><td>朝场地</td><td>全场、围网、灯杆、地面材质与划线</td><td>场地尺寸与片数</td></tr>
+      <tr><td class="c tag">16A</td><td>围墙转角之一</td><td>朝墙角</td><td>两面墙的交角、墙高、墙外可辨识的参照物</td><td rowspan="4">场地的真实形状与四角坐标</td></tr>
+      <tr><td class="c tag">16B</td><td>围墙转角之一</td><td>朝墙角</td><td>同上</td></tr>
+      <tr><td class="c tag">16C</td><td>围墙转角之一</td><td>朝墙角</td><td>同上</td></tr>
+      <tr><td class="c tag">16D</td><td>围墙转角之一</td><td>朝墙角</td><td>同上</td></tr>
+      <tr><td class="c tag">17</td><td>景观池边</td><td>朝水面</td><td>池岸与驳岸做法、有无桥或亭、周边绿化</td><td>水景形态</td></tr>
+    </tbody>
+  </table>
+  <p class="dim" style="font-size:9pt">如果现场有图纸上没有的建筑、连廊、车棚、设备房，请随手多拍一张，不必编号，单独放一个文件夹叫"计划外"。</p>
+</section>
+
+<!-- ============ 第 4 页 ============ -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="num">五</span>现场实测</h2>
+
+  <h3>5.1 两段轨迹（最重要，务必做）</h3>
+  <table>
+    <thead><tr><th class="c" style="width:44px">编号</th><th style="width:96px">做什么</th><th>怎么做</th></tr></thead>
+    <tbody>
+      <tr><td class="c tag">M1</td><td>绕围墙走一圈</td><td>用高德地图的"足迹"或两步路、Keep 等任一能导出轨迹的应用，起点终点选同一处，<b>贴着围墙内侧</b>走一整圈。走到四个墙角时各停十几秒再继续，方便我取点。导出 GPX 或 KML 文件。</td></tr>
+      <tr><td class="c tag">M2</td><td>绕跑道走一圈</td><td>沿跑道最外圈的白色边线内侧走一圈，同样导出轨迹。这段用于校准跑道的真实长度。</td></tr>
+    </tbody>
+  </table>
+  <div class="note">轨迹比照片更管用。有了这两段轨迹，场地的长宽、形状、跑道的朝向就能一次性定死，不用再靠估。</div>
+
+  <h3>5.2 尺量（卷尺、激光测距仪或手机测距皆可，量不到就填"未测"）</h3>
+  <table>
+    <thead><tr><th class="c" style="width:44px">编号</th><th style="width:150px">量什么</th><th style="width:90px">单位</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td class="c tag">D1</td><td>跑道直道长度（一条）</td><td>米</td><td>沿最内侧分道线量</td></tr>
+      <tr><td class="c tag">D2</td><td>跑道弯道半径</td><td>米</td><td>量不到就跳过，用轨迹反推</td></tr>
+      <tr><td class="c tag">D3</td><td>跑道总宽（含缓冲）</td><td>米</td><td>直道处横向量</td></tr>
+      <tr><td class="c tag">D4</td><td>正门净宽（门洞）</td><td>米</td><td>两侧门垛之间</td></tr>
+      <tr><td class="c tag">D5</td><td>门卫房长 × 宽</td><td>米</td><td>若有</td></tr>
+      <tr><td class="c tag">D6</td><td>报告厅与体育馆之间的空档</td><td>米</td><td>两栋最近处；若相连填 0</td></tr>
+      <tr><td class="c tag">D7</td><td>报告厅 长 × 宽</td><td>米</td><td>沿外墙量</td></tr>
+      <tr><td class="c tag">D8</td><td>体育馆 长 × 宽</td><td>米</td><td>沿外墙量</td></tr>
+      <tr><td class="c tag">D9</td><td>食堂 长 × 宽</td><td>米</td><td>沿外墙量</td></tr>
+      <tr><td class="c tag">D10</td><td>综合楼 长 × 宽</td><td>米</td><td>沿外墙量</td></tr>
+      <tr><td class="c tag">D11</td><td>任选两栋教学楼之间的间距</td><td>米</td><td>注明是哪两栋</td></tr>
+      <tr><td class="c tag">D12</td><td>围墙高度</td><td>米</td><td>量三段取平均</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 建筑记录表（每栋楼对着一张照片填，现场手填即可）</h3>
+  <table class="grid">
+    <thead>
+      <tr>
+        <th style="width:88px">建筑</th>
+        <th class="c" style="width:44px">层数</th>
+        <th style="width:74px">屋顶形式</th>
+        <th style="width:74px">屋顶颜色</th>
+        <th style="width:88px">外墙材质颜色</th>
+        <th style="width:82px">窗户类型</th>
+        <th>备注（雨棚、台阶、附属物）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>报告厅</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>体育馆</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>实验楼</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>食堂</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>综合楼</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>2 号教学楼</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>3 号教学楼</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>4 号教学楼</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>5 号教学楼</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>7 号教学楼</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>女生宿舍</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>男生宿舍</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>教师值班用房</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="fill">屋顶形式填：平顶 / 单坡 / 双坡 / 四坡 / 其他。窗户类型填：独立窗 / 带形窗 / 幕墙 / 其他。</p>
+  <p class="fill">注意：图纸上的教学楼只标出 2、3、4、7 四个楼号，表里的"5 号"是按校区习惯补的，现场请把每栋楼的楼号牌都拍下来，以实物为准。</p>
+</section>
+
+<!-- ============ 第 5 页 ============ -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="num">六</span>命名与交付</h2>
+  <table>
+    <thead><tr><th style="width:74px">项目</th><th>要求</th></tr></thead>
+    <tbody>
+      <tr><td class="tag">命名</td><td><b>编号_位置.jpg</b>，例如 <b>01_正门外.jpg</b>、<b>08A_跑道角.jpg</b>、<b>11C_3号教学楼.jpg</b>。子项保留字母，不要改名。<span class="dim">编号与清单一一对应，我收到就能直接归档。</span></td></tr>
+      <tr><td class="tag">原图</td><td>只交原图，不要压缩、不要裁切、不要加水印。微信发送时勾选"原图"，或直接传网盘。</td></tr>
+      <tr><td class="tag">轨迹</td><td>M1、M2 两个 GPX 或 KML 文件单独发，文件名写 <b>M1_围墙.gpx</b>、<b>M2_跑道.gpx</b>。</td></tr>
+      <tr><td class="tag">记录表</td><td>5.3 那张表拍张照发我即可，手写清楚就行。</td></tr>
+      <tr><td class="tag">异常</td><td>某个机位进不去（施工、上锁、有活动），拍一张现场情况说明原因，<b>不要跳过不报</b>。</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">七</span>时间安排</h2>
+  <table>
+    <thead><tr><th class="nowrap" style="width:104px">时段</th><th class="nowrap" style="width:132px">内容</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>08:30 至 09:30</td><td>01 至 04</td><td>门口与广场，上午顺光；顺便把 M1 起点记下</td></tr>
+      <tr><td>09:30 至 10:30</td><td>05 至 07、08、09</td><td>报告厅、体育馆、实验楼与跑道，跑道四角各停一下</td></tr>
+      <tr><td>10:30 至 11:30</td><td>10 至 15、17</td><td>宿舍、球场、食堂、水景</td></tr>
+      <tr><td>午后或另约</td><td>11A 至 11D、16A 至 16D</td><td>教学楼按正面顺光的时段拍；围墙四个转角可顺路补</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">八</span>可以直接转发的一段话</h2>
+  <div class="copy">
+    <div class="lbl">复制下面这段发给拍摄人员</div>
+    下周找个晴天，帮我去校区拍一组照片，用来校准三维模型。<br>
+    一共 19 个机位、大约 26 张，都在附件《拍摄任务书》里编好号了，按编号走一遍就行，机位图也在里面。<br>
+    要求很简单：横拍、主摄 1 倍、端平、每栋楼拍全（含屋顶）、关掉美颜和滤镜、只发原图。挑顺光的方向拍，别逆光。<br>
+    另外有两件事比照片更重要：一是用手机地图沿着围墙内侧走一整圈、再沿跑道最外圈走一圈，把轨迹导出成 GPX 发我；二是 5.2、5.3 两张表随手填一下，层数、屋顶颜色、窗户样式。<br>
+    四角（16A 至 16D）别忘了，那几张决定整个场地的形状。
+  </div>
+
+  <div class="foot">
+    附：机位图（标注在招生平面图上，可单独打印）。标注位置从图纸读出，现场如与描述不符，按"用途"一栏判断该补拍什么。
+  </div>
+</section>
+
+</body>
+</html>
