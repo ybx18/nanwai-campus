@@ -224,7 +224,8 @@
   /* 摇杆 */
   #joy{position:fixed;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;z-index:20;display:none;
     background:rgba(252,252,254,.16);border:1px solid rgba(255,255,255,.34);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);touch-action:none}
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);touch-action:none;
+    pointer-events:none}   /* 浮层必须穿透，否则手指按在摇杆上 canvas 收不到 touch */
   #joy.on{display:block}
   #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
     background:rgba(252,252,254,.62);box-shadow:0 6px 18px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.9) inset}
@@ -232,13 +233,14 @@
      两个摇杆同屏，左上角标 L/R，一眼知道哪个管什么 */
   #joyR{position:fixed;right:22px;bottom:26px;width:124px;height:124px;border-radius:50%;z-index:20;display:none;
     background:rgba(252,252,254,.16);border:1px solid rgba(255,255,255,.34);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);touch-action:none}
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);touch-action:none;
+    pointer-events:none}
   #joyR.on{display:block}
   #knobR{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
     background:rgba(127,212,255,.66);box-shadow:0 6px 18px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.9) inset}
-  #joyL .jl,#joyR .jl{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;
+  #joy .jl,#joyR .jl{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;
     color:rgba(255,255,255,.72);letter-spacing:.12em;pointer-events:none}
-  #joyL .jl{top:7px} #joyR .jl{top:7px}
+  #joy .jl{top:7px} #joyR .jl{top:7px}
 
   /* 载入 / 封面 */
   #bar{position:fixed;left:0;top:0;height:2px;background:#7fb2d9;width:0;z-index:60;transition:width .25s}
@@ -517,7 +519,7 @@ body.ready #clock{opacity:1}
       <a id="retry" href="javascript:location.reload()">重新载入</a>
     </div>
     <a id="diaglink" href="./check.html">打不开？点这里检测环境</a>
-    <div id="keys"><span class="kpc">WASD 走　鼠标看　Shift 跑　V 飞(大疆模式)　? 全部按键</span><span class="ktouch">左边摇杆走　右边滑动看　飞行时左右双摇杆　右下角是工具</span></div>
+    <div id="keys"><span class="kpc">WASD 走　鼠标看　Shift 跑　V 飞(大疆模式)　? 全部按键</span><span class="ktouch">左边摇杆走　右边滑动看　飞行时左杆升降转向、右杆前后左右、上方滑屏调俯仰　右下角是工具</span></div>
   </div>
   <div id="credit">高一 9 班　游博显　制作</div>
 </div>
@@ -1003,7 +1005,7 @@ function paint(o){
   }
 }
 const SC = new URLSearchParams(location.search).get('sharecode') || '';
-const QS_ = '?v=6' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
+const QS_ = '?v=7' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
 
 const loader = new GLTFLoader();
 // 模型做了 Draco 压缩（11MB → 1.2MB），老手机/老电脑才拉得动
@@ -1200,7 +1202,10 @@ if(isTouch){
   joy.classList.add('on');
   canvas.addEventListener('touchstart', e=>{
     for(const t of e.changedTouches){
-      if(t.clientX < innerWidth*0.42){
+      if(flying && t.clientY < innerHeight*0.30 && lookTouchId===null){
+        // 大疆云台俯仰：飞行时屏幕上方单独划一块，上下滑调镜头俯仰
+        lookTouchId=t.identifier; lastX=t.clientX; lastY=t.clientY;
+      } else if(t.clientX < innerWidth*0.42){
         if(joyId===null){ joyId=t.identifier; joyStart={x:t.clientX,y:t.clientY}; joyVec.active=true; }
       } else if(flying){
         // 飞行：右半屏是第二根摇杆，不再转视角
@@ -1222,7 +1227,8 @@ if(isTouch){
         joyRVec.x=dx*k/lim; joyRVec.y=dy*k/lim;
         knobR.style.transform=`translate(${dx*k}px,${dy*k}px)`;
       } else if(t.identifier===lookTouchId){
-        player.yaw -= (t.clientX-lastX)*0.0042;
+        // 飞行时上方滑动是云台俯仰，机头转向交给左杆，两者不冲突
+        if(!flying) player.yaw -= (t.clientX-lastX)*0.0042;
         player.pitch -= (t.clientY-lastY)*0.0038;
         player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
         lastX=t.clientX; lastY=t.clientY;
@@ -2154,7 +2160,7 @@ function droneTakeoff(){
   player.pos.y=Math.max(player.pos.y, EYE+9);
   dEl.pad.classList.add('on'); dEl.ret.classList.add('on');
   droneHUD();
-  toast('大疆模式：左杆/A D 转机头升降，右杆/W S 前后，方向键左右，R 返航');
+  toast('大疆模式：左杆升降转向、右杆前后左右、上滑调俯仰；电脑 A D 转头 Q E 升降 W S 前后');
 }
 function droneLand(){
   if(!flying || drone.landing) return;
