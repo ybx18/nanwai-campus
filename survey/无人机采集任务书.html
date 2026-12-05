@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>无人机采集任务书</title>
+<style>
+  :root{
+    --ink:#16181c; --ink2:#41474f; --ink3:#767d87; --line:#dfe3e8;
+    --bg:#fbfbfc; --accent:#0a5cd6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:60px 28px 120px}
+
+  header{border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:12px}
+  header .kicker{font-size:12.5px;color:var(--ink3);letter-spacing:.04em;margin-bottom:14px}
+  header h1{font-size:34px;line-height:1.32;margin:0 0 16px;font-weight:600;letter-spacing:-.01em}
+  header p{margin:0;color:var(--ink2);max-width:64ch}
+
+  h2{font-size:20px;font-weight:600;margin:54px 0 8px;letter-spacing:-.005em}
+  h2 .no{color:var(--ink3);font-weight:500;margin-right:10px;font-variant-numeric:tabular-nums}
+  h2 + .lead{color:var(--ink3);font-size:13.5px;margin:0 0 20px}
+  h3{font-size:15px;font-weight:600;margin:28px 0 8px}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 16px;padding-left:22px}
+  li{margin:5px 0}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0 22px;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;color:var(--ink2);font-size:12.5px;background:#f5f7f9}
+  td.k{white-space:nowrap;color:var(--ink);font-weight:500}
+  tr:last-child td{border-bottom:1px solid var(--line)}
+
+  .note{background:#f3f5f8;border-radius:9px;padding:15px 18px;margin:18px 0;font-size:13.5px;color:var(--ink2)}
+  .note b{color:var(--ink)}
+  .stop{background:#fcf3ed;border-radius:9px;padding:15px 18px;margin:18px 0;font-size:13.5px;color:#6b3a1a}
+  .stop b{color:#9c3f0c}
+  .key{font-size:15px;line-height:1.8;padding:16px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    background:#eff1f4;padding:2px 6px;border-radius:5px;color:#2b3038}
+  pre{background:#f6f7f9;border-radius:9px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.8}
+  pre code{background:none;padding:0}
+
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);
+    color:var(--ink3);font-size:12.5px}
+
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0 0 18mm}
+    h2{break-before:page;margin-top:0}
+    h2#s0{break-before:auto}
+    tr{break-inside:avoid}
+    .note,.stop{break-inside:avoid}
+  }
+  @media (max-width:600px){
+    .wrap{padding:34px 18px 80px}
+    header h1{font-size:26px}
+    table{font-size:12.5px}
+    th,td{padding:8px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">南外九龙湖校园 3D 漫游　核心采集任务</div>
+  <h1>无人机采集任务书</h1>
+  <p>现在模型里所有坐标，都是我对着航拍视频用肉眼估的，误差三到五米。楼高是「层数乘 4.5」算出来的整数。这些靠 AI 补不了，靠照片也猜不准——只有从天上量一遍。无人机这一组拿回来的数据，会直接决定整个模型的精度上限。</p>
+</header>
+
+<p class="key">一句话给负责人：你要交的不是「一些航拍素材」，是<b>一张能量尺寸的正射图、一张能算楼高的高程图、十二张屋顶俯拍、三片小场景的高精度重建</b>。前两样决定模型对不对，后两样决定模型像不像。</p>
+
+<h2 id="s0"><span class="no">01</span>出发前先把这几件事定下来</h2>
+<p class="lead">飞之前没定好的，到了现场补不回来。</p>
+
+<table>
+  <thead><tr><th>项目</th><th>要求</th><th>为什么</th></tr></thead>
+  <tbody>
+    <tr><td class="k">设备</td><td>带 RTK 的机器最好（Mavic 3E / 3T、Phantom 4 RTK）。没有 RTK 也能飞，但要在地面布像控点</td><td>有 RTK 才能不带控制点就量出真实尺寸，误差能到 5 厘米级</td></tr>
+    <tr><td class="k">电池</td><td>至少六块，最好八块。一块电池按实际飞行 20 分钟算，留 30% 返航</td><td>五个架次加起来要飞两三个小时，中途换电会打断航线，拼接时对不上</td></tr>
+    <tr><td class="k">存储</td><td>两张 128G 以上的高速卡，现场备一张空卡</td><td>倾斜摄影一个架次 800 张 RAW，卡满就只能重飞</td></tr>
+    <tr><td class="k">格式</td><td>RAW + JPG 同拍，照片必须保留 EXIF（GPS、高度、云台角度）</td><td>拼图软件靠 EXIF 定位，用微信传一遍 EXIF 就没了</td></tr>
+    <tr><td class="k">天气</td><td>阴天或上午 9 到 10 点。风力四级以下，能见度好</td><td>正午影子短但反差大，傍晚影子长会把建筑轮廓糊掉</td></tr>
+    <tr><td class="k">许可</td><td>学校书面同意；起飞前查当天有没有临时管制</td><td>九龙湖不在昌北机场净空区，但仍要自己查一遍</td></tr>
+    <tr><td class="k">起降点</td><td>校前广场靠围墙的空地，或运动场一角。远离人群和车</td><td>五个架次都用同一个起降点，返航点一致，数据好对齐</td></tr>
+  </tbody>
+</table>
+
+<h3>地面标尺，一定要带</h3>
+<p>找两把 10 米卷尺，拉开放在运动场跑道直道上，和校前广场铺装上，各拍一张照片，镜头垂直向下。如果用的是没有 RTK 的机器，还要再加五个像控点：用一米见方的黑白棋盘格标靶，分散放在校园四角和中间，每个点用 GPS 记下经纬度。</p>
+<div class="note"><b>标尺的作用：</b>拼出来的正射图如果没标尺，只能看不能量。有标尺，我才能校验「图上 10 米是不是真的 10 米」，也才能把整张图缩放到正确的比例。这是整个项目最便宜、最不能省的一步。</div>
+
+<h2><span class="no">02</span>五个架次，按这个顺序飞</h2>
+<p class="lead">前两个决定精度，中间两个决定质感，最后一个给人看。</p>
+
+<h3>架次 A　全场正射底图（最重要）</h3>
+<table>
+  <thead><tr><th>参数</th><th>设定</th></tr></thead>
+  <tbody>
+    <tr><td class="k">目的</td><td>出一张覆盖整块用地的正射影像，用来重算全部建筑坐标、道路走向、围墙边界</td></tr>
+    <tr><td class="k">航高</td><td>120 米（法规上限，不要超）</td></tr>
+    <tr><td class="k">云台</td><td>垂直向下（-90°）</td></tr>
+    <tr><td class="k">航线</td><td>南北向往返平行线，覆盖围墙外扩 50 米。不要只飞围墙以内</td></tr>
+    <tr><td class="k">重叠</td><td>航向 80%，旁向 70%。低了拼不上，高了只是多花时间</td></tr>
+    <tr><td class="k">速度</td><td>不超过 5 米每秒，悬停式转弯，不要边转边拍</td></tr>
+    <tr><td class="k">曝光</td><td>手动锁定，整架次不改。关掉自动 HDR 和人像模式</td></tr>
+    <tr><td class="k">预计</td><td>300 到 500 张，飞行 25 分钟</td></tr>
+    <tr><td class="k">交付</td><td>全部原片 + 拼接后的正射图（PNG 或 GeoTIFF）+ 地面标尺照片</td></tr>
+  </tbody>
+</table>
+<p>120 米高度下，照片地面分辨率大约 3.5 厘米一个像素，拼完的正射图能到 5 厘米。这意味着我现在所有用肉眼估的坐标，都可以一次对齐到真实位置。</p>
+
+<h3>架次 B　倾斜摄影与高程（决定楼高）</h3>
+<table>
+  <thead><tr><th>参数</th><th>设定</th></tr></thead>
+  <tbody>
+    <tr><td class="k">目的</td><td>出点云和高程模型，减去地面高程后得到每栋楼的真实高度、屋面坡度、女儿墙高度</td></tr>
+    <tr><td class="k">航高</td><td>100 米</td></tr>
+    <tr><td class="k">云台</td><td>正射一遍，再在四条边各飞一趟倾斜 45 到 60 度，镜头朝校园中心</td></tr>
+    <tr><td class="k">重叠</td><td>航向 85%，旁向 80%，比正射再高一点</td></tr>
+    <tr><td class="k">重点区域</td><td>教学楼坡屋顶、钟楼、升旗台、体育馆、两栋宿舍。这些地方多绕一圈</td></tr>
+    <tr><td class="k">预计</td><td>600 到 800 张</td></tr>
+    <tr><td class="k">交付</td><td>原片 + 点云（LAS 或 LAZ）+ 数字表面模型（DSM）</td></tr>
+  </tbody>
+</table>
+<div class="note"><b>DSM 和 DEM 别搞混：</b>DSM 是含建筑的表面高程，DEM 是裸地面高程。楼高等于两者相减。如果软件只给了 DSM，我会自己按校园地坪把基准减掉，但两份都有最好。</div>
+
+<h3>架次 C　十二栋楼的屋顶俯拍</h3>
+<p>每栋楼单独飞一趟，云台垂直向下，高度 60 到 80 米，让整块屋顶刚好占满画面，四个角都留一点地面。楼号按 <code>campus_v4_meta.json</code> 里的 12 个 id 命名。</p>
+<p>这些照片会直接贴到模型的屋顶上。现在屋顶是纯色块，航拍里能看见的光伏板排布、热水机组、检修通道，全靠这批照片补。</p>
+<pre><code>屋顶/
+  LAB_顶.jpg   T02_顶.jpg   T04_顶.jpg   T07_顶.jpg
+  T03_顶.jpg   CAN_顶.jpg   ZH_顶.jpg    GYM_顶.jpg
+  HALL_顶.jpg  TCH_顶.jpg   D01_顶.jpg   D02_顶.jpg</code></pre>
+
+<h3>架次 D　局部高精度重建（这三处单独做）</h3>
+<p>整个校园做倾斜摄影重建，出来的网格立面是糊的、文件几百兆、网页跑不动，这个不用试了。但<b>小范围重建</b>完全可行，而且效果很好。挑三个最有辨识度的地方，贴近飞一圈：</p>
+<table>
+  <thead><tr><th>目标</th><th>怎么飞</th><th>用来干什么</th></tr></thead>
+  <tbody>
+    <tr><td class="k">校门和钟楼</td><td>高度 35 到 50 米，绕门楼环绕两圈，云台 -25°，拍全过梁和钟面</td><td>替换现在简化过的门楼几何，万国旗和钟面细节全靠它</td></tr>
+    <tr><td class="k">升旗台</td><td>高度 25 米，绕台面一圈，垂直和倾斜各一组</td><td>现在三根旗杆是估的，重建后能拿到真实间距和高度</td></tr>
+    <tr><td class="k">景观池六角亭</td><td>高度 20 到 30 米，绕亭子一圈，云台 -30°</td><td>亭子的攒尖顶和曲桥靠模型很难做像，直接重建</td></tr>
+  </tbody>
+</table>
+<p>处理软件按手头条件选：有 DJI Terra 最省事；ContextCapture 质量最好但吃机器；OpenDroneMap 免费开源，配一台内存 16G 以上的电脑就够。</p>
+<div class="stop"><b>重建结果不要直接往网页里塞。</b>先导出 GLB，看面数和文件体积。超过 5 万面或 5MB 就减面，只留几何形状，贴图单独抽出来。这三个小场景是点睛用的，不能把整个页面拖垮。</div>
+
+<h3>架次 E　空镜视频</h3>
+<p>4K 30 帧，累计 20 分钟以上。四种镜头各来一组：</p>
+<ul>
+  <li>绕校园中心环绕三圈，一圈 90 秒，匀速</li>
+  <li>从校门沿中轴拉升到 120 米，一镜到底</li>
+  <li>贴地穿行主干道，高度 8 到 12 米，速度放慢</li>
+  <li>固定机位延时：同一位置拍清晨、正午、黄昏各 3 分钟</li>
+</ul>
+<p>这些镜头用于宣传片，也用来做「真实航拍 vs 模型」的对照帧——哪里不像，一眼就能看出来。</p>
+
+<h2><span class="no">03</span>参数速查</h2>
+<table>
+  <thead><tr><th>架次</th><th>高度</th><th>云台</th><th>重叠</th><th>张数</th><th>核心交付</th></tr></thead>
+  <tbody>
+    <tr><td class="k">A 正射</td><td>120 m</td><td>-90°</td><td>80 / 70</td><td>300–500</td><td>正射影像</td></tr>
+    <tr><td class="k">B 倾斜</td><td>100 m</td><td>-90° + 四向 -45°</td><td>85 / 80</td><td>600–800</td><td>点云 + DSM</td></tr>
+    <tr><td class="k">C 屋顶</td><td>60–80 m</td><td>-90°</td><td>单张</td><td>12+</td><td>屋顶俯拍</td></tr>
+    <tr><td class="k">D 重建</td><td>20–50 m</td><td>-25° ~ -30°</td><td>85 / 80</td><td>3 组环绕</td><td>三处小场景 GLB</td></tr>
+    <tr><td class="k">E 视频</td><td>8–120 m</td><td>变化</td><td>—</td><td>20 分钟</td><td>空镜素材</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">04</span>怎么交，什么算合格</h2>
+<p>共享文件夹里建 <code>02_无人机/</code>，下面分 <code>正射原片/</code>、<code>倾斜原片/</code>、<code>屋顶/</code>、<code>重建/</code>、<code>点云/</code>、<code>视频/</code>。原片不要裁、不要压、不要经过微信，用数据线或网盘。</p>
+
+<table>
+  <thead><tr><th>交付物</th><th>验收标准</th></tr></thead>
+  <tbody>
+    <tr><td class="k">正射影像</td><td>能盖住整块用地；用 10 米标尺量，误差不超过 20 厘米；建筑边缘不重影</td></tr>
+    <tr><td class="k">高程 / 点云</td><td>12 栋楼的高度都能读出来；坡屋顶能看到两个不同高程的面</td></tr>
+    <tr><td class="k">屋顶俯拍</td><td>12 栋各至少一张；光伏板的排数和方向看得清，不被树挡住</td></tr>
+    <tr><td class="k">三处重建</td><td>GLB 能打开，形状认得出，不是一团糊的面；面数记下来告诉我是多少</td></tr>
+    <tr><td class="k">EXIF</td><td>所有原片都保留 GPS 和高度信息。丢了这个，照片就只是照片，不是数据</td></tr>
+    <tr><td class="k">视频</td><td>4K，无抖动，无过曝；每段开头拍一下场记板或者用手比个架次编号</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">05</span>这些数据到了之后怎么用</h2>
+<table>
+  <thead><tr><th>你交的</th><th>我这边改什么</th></tr></thead>
+  <tbody>
+    <tr><td class="k">正射影像</td><td>整张总平面重算。现在十二栋楼的位置、围墙边界、球场间距全部对齐到真实坐标</td></tr>
+    <tr><td class="k">DSM 高程</td><td>每栋楼高度从「层数乘 4.5」换成实测值，屋面坡度按真实角度重建</td></tr>
+    <tr><td class="k">屋顶俯拍</td><td>贴到模型屋顶，俯拍不再是纯色块</td></tr>
+    <tr><td class="k">三处重建</td><td>替换校门、升旗台、六角亭的简化几何，这三处会明显比其他地方精细</td></tr>
+    <tr><td class="k">空镜视频</td><td>宣传片素材，以及逐帧对照找模型哪里不像</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="no">06</span>排期</h2>
+<table>
+  <thead><tr><th>阶段</th><th>做什么</th><th>交什么</th></tr></thead>
+  <tbody>
+    <tr><td class="k">第一周</td><td>确认许可、设备、天气窗口；试飞一次，测标尺和 EXIF</td><td>一张标尺照片 + 一张试飞正射，确认流程通</td></tr>
+    <tr><td class="k">第二周</td><td>架次 A 和 B，全场正射加倾斜</td><td>原片、正射图、点云</td></tr>
+    <tr><td class="k">第三周</td><td>架次 C 和 D，屋顶十二栋加三处重建</td><td>屋顶照片、三份 GLB</td></tr>
+    <tr><td class="k">第四周</td><td>架次 E 空镜，补飞缺的；配合模型核对</td><td>视频、补飞素材</td></tr>
+  </tbody>
+</table>
+<p>撞上考试就顺延，不要硬赶。飞行的下限是安全，不是进度。</p>
+
+<h2><span class="no">07</span>安全红线</h2>
+<ul>
+  <li>学校同意要先拿到，口头说过不算，最好留个书面的</li>
+  <li>避开上课时段，不飞在人群正上方，不贴着教室窗户飞</li>
+  <li>不俯拍宿舍内部，拍到人脸和车牌的素材单独放，先不要外传</li>
+  <li>返航电量留 30%，不要赌最后一块电池</li>
+  <li>炸机、失控、被劝离，第一时间在群里说，不要瞒</li>
+</ul>
+<div class="stop"><b>这条最重要：</b>飞行出了问题，整个项目会一起停。宁可少飞一个架次，也不要抢那五分钟。</div>
+
+<h2><span class="no">08</span>另外两组只做辅助</h2>
+<p class="lead">无人机拿得到的东西，不要再让人爬楼去拍。剩下两组只补无人机拍不到的。</p>
+<table>
+  <thead><tr><th>组</th><th>只做这些</th><th>交付</th></tr></thead>
+  <tbody>
+    <tr><td class="k">拍照</td><td>物件特写（空调外机、路灯、长椅、垃圾桶、自行车，纯背景多角度）、生活细节（晾晒、课桌、黑板、车棚）、声音（铃声、课间、食堂、跑操、雨声）、同机位四个时段</td><td>按 <code>01_拍照/</code> 分类，原图不压缩</td></tr>
+    <tr><td class="k">AI 建模</td><td>拿拍照组的物件照片生成小模型，减面到 500 面以内，单件小于 100KB。验收标准只有一条：缩到 200 像素高还认得出是什么</td><td>GLB 放进 <code>03_模型/成品/</code>，附交付表</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  南外九龙湖校园 3D 漫游　无人机采集任务书　2026-12-05<br>
+  模型楼栋编号见 <code>campus_v4_meta.json</code>，现有形态见线上页面。
+</footer>
+
+</div>
+</body>
+</html>
