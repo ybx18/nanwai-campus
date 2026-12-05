@@ -228,6 +228,17 @@
   #joy.on{display:block}
   #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
     background:rgba(252,252,254,.62);box-shadow:0 6px 18px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.9) inset}
+  /* 大疆模式：飞行时左手升降+偏航，右手前后+左右。
+     两个摇杆同屏，左上角标 L/R，一眼知道哪个管什么 */
+  #joyR{position:fixed;right:22px;bottom:26px;width:124px;height:124px;border-radius:50%;z-index:20;display:none;
+    background:rgba(252,252,254,.16);border:1px solid rgba(255,255,255,.34);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);touch-action:none}
+  #joyR.on{display:block}
+  #knobR{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
+    background:rgba(127,212,255,.66);box-shadow:0 6px 18px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.9) inset}
+  #joyL .jl,#joyR .jl{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;
+    color:rgba(255,255,255,.72);letter-spacing:.12em;pointer-events:none}
+  #joyL .jl{top:7px} #joyR .jl{top:7px}
 
   /* 载入 / 封面 */
   #bar{position:fixed;left:0;top:0;height:2px;background:#7fb2d9;width:0;z-index:60;transition:width .25s}
@@ -350,6 +361,10 @@
 #dronepad.on{opacity:1;transform:none}
 #dronepad .dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 #dronepad .dtag{font-size:10px;letter-spacing:.06em;color:#7fd4ff}
+#dronepad .dmode{font-size:9px;letter-spacing:.08em;color:#0a5cd6;background:#7fd4ff;
+  padding:1px 5px;border-radius:3px;font-weight:700}
+#dronepad .darrow{color:#7fd4ff;font-size:13px;width:14px;text-align:center}
+#dronepad .drow b +#darrow{margin-left:4px}
 #dronepad .drec{display:flex;align-items:center;gap:5px;font-size:10px;color:#ff8080}
 #dronepad .drec i{width:6px;height:6px;border-radius:50%;background:#ff5252;animation:dblink 1.2s infinite}
 @keyframes dblink{0%,60%{opacity:1}61%,100%{opacity:.15}}
@@ -394,10 +409,12 @@ body.ready #clock{opacity:1}
 <div id="hint"><b>拖动</b>环视　<b>WASD</b> 走动　<b>?</b> 全部按键</div>
 <div id="rethud"></div>
 <div id="dronepad">
-  <div class="dhead"><span class="dtag">UAV 九龙湖</span><span class="drec"><i></i>REC</span></div>
-  <div class="drow"><span>高度</span><b id="dalt">0.0 m</b></div>
+  <div class="dhead"><span class="dtag">DJ · 九龙湖</span><span class="dmode" id="dmode">CINE</span><span class="drec"><i></i>REC</span></div>
+  <div class="drow"><span>高度 H</span><b id="dalt">0.0 m</b></div>
   <div class="drow"><span>水平速度</span><b id="dspd">0.0 m/s</b></div>
-  <div class="drow"><span>返航距离</span><b id="dhome">0 m</b></div>
+  <div class="drow"><span>垂直速度</span><b id="dvspd">0.0 m/s</b></div>
+  <div class="drow"><span>返航距离</span><b id="dhome">0 m</b><span class="darrow" id="darrow">↑</span></div>
+  <div class="drow"><span>卫星 GPS</span><b id="dgps">12</b></div>
   <div class="drow"><span>电量</span><b id="dbat">100%</b></div>
   <div id="dronebar"><i></i></div>
 </div>
@@ -424,7 +441,8 @@ body.ready #clock{opacity:1}
 </div>
 <button id="moreb" aria-label="工具"><span class="plus"></span></button>
 
-<div id="joy"><div id="knob"></div></div>
+<div id="joy"><span class="jl">L · 升降/转向</span><div id="knob"></div></div>
+<div id="joyR"><span class="jl">R · 前后/左右</span><div id="knobR"></div></div>
 
 <div id="card">
   <button id="cardclose" aria-label="关闭">×</button>
@@ -446,8 +464,12 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>环视</div><div><kbd>鼠标</kbd></div></div>
   <div class="krow"><div>跑起来</div><div><kbd>Shift</kbd></div></div>
   <div class="krow"><div>回到校前广场</div><div><kbd>R</kbd></div></div>
-  <div class="krow"><div>飞起来看</div><div><kbd>V</kbd></div></div>
-  <div class="krow"><div>飞的时候升降</div><div><kbd>Q E</kbd> <span>或空格 / Ctrl</span></div></div>
+  <div class="krow"><div>飞起来看（大疆模式）</div><div><kbd>V</kbd></div></div>
+  <div class="krow"><div>转机头（左杆左右）</div><div><kbd>A D</kbd></div></div>
+  <div class="krow"><div>升降（左杆上下）</div><div><kbd>Q E</kbd> <span>或空格 / Ctrl</span></div></div>
+  <div class="krow"><div>前后（右杆上下）</div><div><kbd>W S</kbd></div></div>
+  <div class="krow"><div>左右平移（右杆左右）</div><div><kbd>← →</kbd></div></div>
+  <div class="krow"><div>自动返航降落</div><div><kbd>R</kbd></div></div>
   <div class="krow"><div>换成早晨、黄昏、夜里</div><div><kbd>T</kbd></div></div>
   <div class="krow"><div>一键俯瞰全校区</div><div><kbd>F</kbd></div></div>
   <div class="krow"><div>拿走界面，只看景</div><div><kbd>H</kbd></div></div>
@@ -495,7 +517,7 @@ body.ready #clock{opacity:1}
       <a id="retry" href="javascript:location.reload()">重新载入</a>
     </div>
     <a id="diaglink" href="./check.html">打不开？点这里检测环境</a>
-    <div id="keys"><span class="kpc">WASD 走　鼠标看　Shift 跑　V 飞　? 全部按键</span><span class="ktouch">左边摇杆走　右边滑动看　右下角是工具</span></div>
+    <div id="keys"><span class="kpc">WASD 走　鼠标看　Shift 跑　V 飞(大疆模式)　? 全部按键</span><span class="ktouch">左边摇杆走　右边滑动看　飞行时左右双摇杆　右下角是工具</span></div>
   </div>
   <div id="credit">高一 9 班　游博显　制作</div>
 </div>
@@ -981,7 +1003,7 @@ function paint(o){
   }
 }
 const SC = new URLSearchParams(location.search).get('sharecode') || '';
-const QS_ = '?v=5' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
+const QS_ = '?v=6' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
 
 const loader = new GLTFLoader();
 // 模型做了 Draco 压缩（11MB → 1.2MB），老手机/老电脑才拉得动
@@ -1118,8 +1140,21 @@ addEventListener('keyup', e=>{ keys[e.code]=false; });
 const canvas=renderer.domElement;
 let lastX=0, lastY=0, lookTouchId=null, dragging=false;
 const joy=document.getElementById('joy'), knob=document.getElementById('knob');
-const joyVec={x:0,y:0,active:false};
+const joyR=document.getElementById('joyR'), knobR=document.getElementById('knobR');
+const joyVec={x:0,y:0,active:false};        // 左杆：走路的移动 / 飞行时 x=偏航 y=升降
+const joyRVec={x:0,y:0,active:false};       // 右杆：飞行时 x=左右平移 y=前后
 let joyId=null, joyStart={x:0,y:0};
+let joyRId=null, joyRStart={x:0,y:0};
+/* 大疆 Mode 2 的右杆只在飞行时出现。切模式时把两根杆归零，
+   否则会留着上一次的推力，一起飞就自己飘走 */
+function resetSticks(){
+  joyVec.x=joyVec.y=0; joyVec.active=false;
+  joyRVec.x=joyRVec.y=0; joyRVec.active=false;
+  joyId=null; joyRId=null;
+  knob.style.transform='translate(0,0)';
+  knobR.style.transform='translate(0,0)';
+  joyR.classList.toggle('on', flying && isTouch);
+}
 
 let mouseMoved=0, lockedOnDown=false;
 canvas.addEventListener('mousedown', e=>{
@@ -1167,6 +1202,9 @@ if(isTouch){
     for(const t of e.changedTouches){
       if(t.clientX < innerWidth*0.42){
         if(joyId===null){ joyId=t.identifier; joyStart={x:t.clientX,y:t.clientY}; joyVec.active=true; }
+      } else if(flying){
+        // 飞行：右半屏是第二根摇杆，不再转视角
+        if(joyRId===null){ joyRId=t.identifier; joyRStart={x:t.clientX,y:t.clientY}; joyRVec.active=true; }
       } else if(lookTouchId===null){ lookTouchId=t.identifier; lastX=t.clientX; lastY=t.clientY; }
     }
     e.preventDefault();
@@ -1178,6 +1216,11 @@ if(isTouch){
         const m=Math.hypot(dx,dy)||1, lim=46, k=Math.min(m,lim)/m;
         joyVec.x=dx*k/lim; joyVec.y=dy*k/lim;
         knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
+      } else if(t.identifier===joyRId){
+        const dx=t.clientX-joyRStart.x, dy=t.clientY-joyRStart.y;
+        const m=Math.hypot(dx,dy)||1, lim=46, k=Math.min(m,lim)/m;
+        joyRVec.x=dx*k/lim; joyRVec.y=dy*k/lim;
+        knobR.style.transform=`translate(${dx*k}px,${dy*k}px)`;
       } else if(t.identifier===lookTouchId){
         player.yaw -= (t.clientX-lastX)*0.0042;
         player.pitch -= (t.clientY-lastY)*0.0038;
@@ -1190,6 +1233,7 @@ if(isTouch){
   const endTouch=e=>{
     for(const t of e.changedTouches){
       if(t.identifier===joyId){ joyId=null; joyVec.x=joyVec.y=0; joyVec.active=false; knob.style.transform='translate(0,0)'; }
+      if(t.identifier===joyRId){ joyRId=null; joyRVec.x=joyRVec.y=0; joyRVec.active=false; knobR.style.transform='translate(0,0)'; }
       if(t.identifier===lookTouchId) lookTouchId=null;
     }
   };
@@ -2047,6 +2091,7 @@ document.getElementById('view').onclick=()=>setThird(!thirdPerson);
 /* ---------------- 飞行模式 ---------------- */
 function setFlying(v){
   flying=v;
+  resetSticks();
   document.getElementById('mfly').innerHTML = v ? '退出无人机 <i>V</i>' : '无人机模式 <i>V</i>';
   document.getElementById('mfly').classList.toggle('act-on', v);
   if(v){
@@ -2075,16 +2120,30 @@ const dEl={
   alt:document.getElementById('dalt'),
   spd:document.getElementById('dspd'),
   home:document.getElementById('dhome'),
+  vspd:document.getElementById('dvspd'),
+  arrow:document.getElementById('darrow'),
+  gps:document.getElementById('dgps'),
   bat:document.getElementById('dbat'),
   bar:document.querySelector('#dronebar i')
 };
+const DIR_ARROW=['↑','↗','→','↘','↓','↙','←','↖'];
+let hudVy=0;
 function droneHUD(){
   const alt=Math.max(0, camera.position.y-EYE);
   const spd=Math.hypot(player.vel.x, player.vel.z);
   const hd=Math.hypot(player.pos.x-drone.home.x, player.pos.z-drone.home.z);
+  hudVy += (player.vel.y-hudVy)*0.25;
+  // 返航点相对机头的方位：0=正前，顺时针八向
+  const dx=drone.home.x-player.pos.x, dz=drone.home.z-player.pos.z;
+  const world=Math.atan2(-dx,-dz);
+  const rel=world-player.yaw;
+  const idx=((Math.round(rel/(Math.PI/4))%8)+8)%8;
   dEl.alt.textContent=alt.toFixed(1)+' m';
   dEl.spd.textContent=spd.toFixed(1)+' m/s';
+  dEl.vspd.textContent=(hudVy>=0?'+':'')+hudVy.toFixed(1)+' m/s';
   dEl.home.textContent=Math.round(hd)+' m';
+  dEl.arrow.textContent=DIR_ARROW[idx];
+  dEl.gps.textContent=String(12+Math.floor((TICKN/180)%5));
   dEl.bat.textContent=Math.round(drone.bat)+'%';
   dEl.bar.style.width=Math.max(0,drone.bat)+'%';
   dEl.pad.classList.toggle('low', drone.bat<20);
@@ -2095,7 +2154,7 @@ function droneTakeoff(){
   player.pos.y=Math.max(player.pos.y, EYE+9);
   dEl.pad.classList.add('on'); dEl.ret.classList.add('on');
   droneHUD();
-  toast('无人机起飞：WASD 平飞，Q/E 升降，Shift 加速，R 返航');
+  toast('大疆模式：左杆/A D 转机头升降，右杆/W S 前后，方向键左右，R 返航');
 }
 function droneLand(){
   if(!flying || drone.landing) return;
@@ -2457,11 +2516,29 @@ function frame(dt){
         if(Math.hypot(player.pos.x-drone.home.x, player.pos.z-drone.home.z)<1.2
            && player.pos.y-EYE<2.0){ drone.landing=false; setFlying(false); }
       }else{
+        /* 大疆 Mode 2：左杆=升降+偏航(转机头)，右杆=前后+左右平移。
+           机头转向是角速度，不进移动向量——这样转头不会带着机身飘。 */
+        const yawRate=1.5;
+        if(keys.KeyA) player.yaw += yawRate*dt;
+        if(keys.KeyD) player.yaw -= yawRate*dt;
+        if(joyVec.active) player.yaw -= joyVec.x*yawRate*dt;
+
+        // 用转向后的机头重算前/右方向
+        const fw=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
+        const rt=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+        const flyWish=new THREE.Vector3();
+        if(keys.KeyW) flyWish.add(fw);
+        if(keys.KeyS) flyWish.sub(fw);
+        if(keys.ArrowRight) flyWish.add(rt);
+        if(keys.ArrowLeft)  flyWish.sub(rt);
+        if(joyRVec.active){ flyWish.addScaledVector(rt,joyRVec.x); flyWish.addScaledVector(fw,-joyRVec.y); }
         const sp=(keys.ShiftLeft||keys.ShiftRight? 34 : 15);
-        if(wish.lengthSq()>0) wish.normalize().multiplyScalar(sp);
-        if(keys.KeyE||keys.Space) wish.y += sp;
-        if(keys.KeyQ||keys.ControlLeft) wish.y -= sp;
-        player.vel.lerp(wish, 1-Math.exp(-8*dt));
+        if(flyWish.lengthSq()>0) flyWish.normalize().multiplyScalar(sp);
+        // 升降走左杆纵向 / Q E（上推为上升）
+        if(keys.KeyE||keys.Space) flyWish.y += sp;
+        if(keys.KeyQ||keys.ControlLeft) flyWish.y -= sp;
+        if(joyVec.active) flyWish.y += -joyVec.y*sp;
+        player.vel.lerp(flyWish, 1-Math.exp(-8*dt));
         player.pos.addScaledVector(player.vel, dt);
         player.pos.y = Math.max(1.2, Math.min(170, player.pos.y));
         player.pos.x = Math.max(-390, Math.min(390, player.pos.x));
