@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """【已废弃 · 勿作为数据源】校园总平面数据（单位：米）
 
+【2026-12-05 更正】下方原注释说坐标源是 build_v3.py，已过时。
+当前坐标源是 layout/layout.py，建模脚本是 build_v4.py。
+若要改总平面，请改 layout/layout.py，然后重跑 build_v4.py。
+
+以下为历史原文（列出的是旧版 v3 里的常量名，仅供追溯）：
 真正的坐标来源是 build_v3.py：
     TRK_C / TRK_L / TRK_R      运动场
     CRT_C / CRT_W / CRT_D      室外球场

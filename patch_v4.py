@@ -1,5 +1,13 @@
 # -*- coding: utf-8 -*-
-"""从 build_v3.py 生成 build_v4.py：替换场地基础设施 + 按图还原建筑落位"""
+"""【一次性脚本 · 已完成 · 勿重跑】从 build_v3.py 生成 build_v4.py
+
+此脚本在 2026-11-29 把 v3 改造成 v4 时跑过一次，任务已完成。
+它读取旧的 build_v3.py 并覆盖写 build_v4.py——现在再跑会拿旧版
+代码把当前的 build_v4.py（含航拍修订、树形、屋顶设备等）全部冲掉。
+
+要改模型，直接改 build_v4.py 和 layout/layout.py，不要用这个脚本。
+路径也是硬编码的绝对路径，换个机器必然失败。
+"""
 import re, sys
 sys.stdout.reconfigure(encoding='utf-8')
 

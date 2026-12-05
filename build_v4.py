@@ -1,7 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-南昌市外国语学校 九龙湖校区（高中部）· 第三代参数化重建
-Blender 4.5 无头运行： blender -b --python build_v3.py
+南昌市外国语学校 九龙湖校区（高中部）· 当前建模脚本（第四代）
+Blender 4.5 无头运行： blender -b -noaudio --python build_v4.py
+
+注意：本文件由 build_v3.py 演进而来，早期注释里残留的 "build_v3.py"
+命令是笔误。当前唯一在用的建模脚本是本文件，坐标源在 layout/layout.py。
+历史版本 build_campus.py / build_v2.py / build_v3.py / build_v3_backup.py
+仅作存档，不要再改它们。
 
 设计原则（与 v2 的根本区别）
 ------------------------------------------------------------------
