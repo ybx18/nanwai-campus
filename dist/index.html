@@ -175,33 +175,6 @@
   #cardclose{position:absolute;right:15px;top:14px;width:24px;height:24px;border-radius:50%;
     background:rgba(17,19,22,.06);border:none;cursor:pointer;color:#5c636b;
     font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
-  #cardPix{margin-top:13px;width:100%;padding:9px;border-radius:12px;font-family:inherit;
-    border:1px solid rgba(17,19,22,.09);background:rgba(17,19,22,.04);color:#2b3038;
-    font-size:12.5px;cursor:pointer;display:none}
-  #cardPix.on{display:block}
-  #cardPix:hover{background:rgba(17,19,22,.075)}
-
-  /* 内景相册：黑场沉浸，左右翻，Esc 退出 */
-  #album{position:fixed;inset:0;z-index:44;display:none;background:#08090b;
-    opacity:0;transition:opacity .26s}
-  #album.on{display:block;opacity:1}
-  #album .astage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 74px}
-  #album img{max-width:100%;max-height:100%;object-fit:contain;opacity:0;
-    transition:opacity .3s;box-shadow:0 30px 90px rgba(0,0,0,.65)}
-  #album img.rdy{opacity:1}
-  #album .anav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;
-    border-radius:50%;border:none;background:rgba(255,255,255,.11);color:#fff;font-size:20px;
-    cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);line-height:1}
-  #album .anav:hover{background:rgba(255,255,255,.2)}
-  #album #aprev{left:16px} #album #anext{right:16px}
-  #album .acap{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:#e6ebf1;
-    font-size:13px;letter-spacing:.02em}
-  #album .acnt{position:absolute;left:20px;top:18px;color:#8b96a4;font-size:11px;
-    font-variant-numeric:tabular-nums;letter-spacing:.04em}
-  #album #aclose{position:absolute;right:16px;top:13px;width:32px;height:32px;border-radius:50%;
-    border:none;background:rgba(255,255,255,.11);color:#fff;font-size:17px;cursor:pointer;
-    line-height:1;display:flex;align-items:center;justify-content:center}
-
   /* 弹层 */
   .panel{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;
     background:rgba(10,12,16,.35);backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px)}
@@ -458,17 +431,7 @@ body.ready #clock{opacity:1}
   <h4 id="cardTitle">—</h4>
   <div class="en" id="cardEn"></div>
   <p id="cardBody"></p>
-  <button id="cardPix">内景照片</button>
   <div class="tags" id="cardTags"></div>
-</div>
-
-<div id="album">
-  <button id="aclose" aria-label="关闭">×</button>
-  <span class="acnt" id="acnt"></span>
-  <div class="astage"><img id="aimg" alt=""></div>
-  <button class="anav" id="aprev" aria-label="上一张">‹</button>
-  <button class="anav" id="anext" aria-label="下一张">›</button>
-  <div class="acap" id="acap"></div>
 </div>
 
 <div class="panel" id="tp"><div class="pbox">
@@ -1137,7 +1100,6 @@ const SITE_INFO = {
 const keys={};
 addEventListener('keydown', e=>{
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-  if(ALB.on) return;                 // 相册开着时，WASD 不要再推动角色
   keys[e.code]=true;
   if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); toast('已回到校前广场'); } }
   if(e.code==='KeyV') setFlying(!flying);
@@ -1557,66 +1519,10 @@ function showCard(info){
   const tg=document.getElementById('cardTags');
   tg.innerHTML='';
   (info.tags||[]).forEach(t=>{ const s=document.createElement('span'); s.className='tag'; s.textContent=t; tg.appendChild(s); });
-  const px=document.getElementById('cardPix');
-  if(info.pix && info.pix.length){
-    px.classList.add('on');
-    px.textContent='内景照片 '+info.pix.length+' 张';
-    px.onclick=()=>{ closeCard(); openAlbum(info.pix, info.name); };
-  }else px.classList.remove('on');
   cardEl.classList.add('on');
 }
 function closeCard(){ cardEl.classList.remove('on'); }
 document.getElementById('cardclose').onclick=closeCard;
-
-/* ---------------- 内景相册 ----------------
-   楼里长什么样，建模做不出来，照片反而更真——一张食堂窗口的实拍，
-   比多切两千个三角面有用。给组员的约定：
-     照片放进 assets/inside/<楼栋id>/ ，命名 01.jpg 02.jpg …
-     然后在下面对应 INFO 条目的 pix 里加一行 {src, cap}。
-   没写 pix 的楼，卡片上不会出现按钮，也就不可能出现破图。 */
-const ALB={list:[],i:0,on:false,title:''};
-function openAlbum(list, title){
-  if(!list||!list.length) return;
-  ALB.list=list; ALB.i=0; ALB.title=title||''; ALB.on=true;
-  if(document.pointerLockElement){ try{ document.exitPointerLock(); }catch(e){} }
-  document.getElementById('album').classList.add('on');
-  showAlbum();
-}
-function showAlbum(){
-  const a=ALB.list[ALB.i]; if(!a) return;
-  const im=document.getElementById('aimg');
-  im.classList.remove('rdy');
-  im.onload =()=>im.classList.add('rdy');
-  im.onerror=()=>im.classList.remove('rdy');
-  im.src=a.src;
-  document.getElementById('acap').textContent=a.cap||'';
-  document.getElementById('acnt').textContent=
-    (ALB.i+1)+' / '+ALB.list.length+(ALB.title?'　'+ALB.title:'');
-  const many=ALB.list.length>1;
-  document.getElementById('aprev').style.display=many?'':'none';
-  document.getElementById('anext').style.display=many?'':'none';
-}
-function albumStep(d){
-  if(!ALB.list.length) return;
-  ALB.i=(ALB.i+d+ALB.list.length)%ALB.list.length;
-  showAlbum();
-}
-function closeAlbum(){
-  ALB.on=false;
-  document.getElementById('album').classList.remove('on');
-  if(started && !isTouch && canvas.requestPointerLock){
-    try{ const r=canvas.requestPointerLock(); if(r&&r.catch) r.catch(()=>{}); }catch(e){}
-  }
-}
-document.getElementById('aclose').onclick=closeAlbum;
-document.getElementById('aprev').onclick=()=>albumStep(-1);
-document.getElementById('anext').onclick=()=>albumStep(1);
-addEventListener('keydown', e=>{
-  if(!ALB.on) return;
-  if(e.code==='ArrowLeft'){ albumStep(-1); e.preventDefault(); }
-  else if(e.code==='ArrowRight'){ albumStep(1); e.preventDefault(); }
-  else if(e.code==='Escape') closeAlbum();
-});
 
 /* ---------------- 轻提示 ---------------- */
 let toastT=0;
@@ -2505,11 +2411,6 @@ window.__dbg={
                    cur:{wind:+AMB.cur.wind.toFixed(3), leaf:+AMB.cur.leaf.toFixed(3),
                         crowd:+AMB.cur.crowd.toFixed(3)}}; },
   audioOn(v){ if(AMB.on!==v) audioToggle(); return AMB.on; },
-  album(id){ const info=INFO[id]||SITE_INFO[id];
-             if(info&&info.pix&&info.pix.length){ openAlbum(info.pix, info.name); return info.pix.length; }
-             return 0; },
-  albumDemo(){ openAlbum([{src:'assets/hero.jpg',cap:'相册机制自检'}],'自检'); return ALB.on; },
-  albumStep, albumClose:closeAlbum, get albumOn(){ return ALB.on; },
   bell,
   cardOf(id){ const info=INFO[id]||SITE_INFO[id]||SITE_INFO[SITE_KEY[id]]; if(info) showCard(info); return info?info.name:null; },
   places(){ return allPlaces().map(v=>v.n); },
