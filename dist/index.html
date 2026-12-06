@@ -575,6 +575,7 @@ import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from './vendor/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
+import { MeshBVH } from './vendor/three-mesh-bvh.module.js';
 
 // 只按主输入设备判断：带触屏的笔记本 pointer 是 fine，不能被误判成手机而禁用鼠标
 const isTouch = matchMedia('(pointer:coarse)').matches;
@@ -879,6 +880,7 @@ const SPAWN = new THREE.Vector3(135, 1.7, 52);
 const player = { pos: SPAWN.clone(), yaw: Math.PI/2, pitch: 0, vel: new THREE.Vector3() };
 const EYE = 1.7, RADIUS = 0.45, WALK = 4.6, RUN = 9.4;
 const blockers = [];
+const BVH_LIST = [];
 let started = false, freeCam = false, flying = false, droneTick = 0;
 
 /* ---------------- 程序化纹理 ---------------- */
@@ -1047,8 +1049,27 @@ draco.setDecoderPath('./vendor/draco/');
 loader.setDRACOLoader(draco);
 loader.load('campus.glb' + QS_, gltf=>{
   const root = gltf.scene;
+  const COLLIDE_NAMES = new Set(['SIZHOU','T02','HALLS','COR4','T05','COR6',
+    'TIANYAN','COR8','HALL','GYM','ZIZHEN','CAN','TCH','STAGE','D01','D02','SEC',
+    'GATE','GATE_SIDE','FLOWERBED']);
   root.traverse(o=>{
     if(o.isMesh){
+      {
+        // 建筑可能是「父节点=楼名，子节点=各个 mesh」的层级，向上找三层
+        let hit = null, n2 = o;
+        for(let k=0; k<3 && n2; k++){
+          if(COLLIDE_NAMES.has(n2.name)){ hit = n2.name; break; }
+          n2 = n2.parent;
+        }
+        if(hit){
+          try{
+            o.updateWorldMatrix(true, false);
+            const g2 = o.geometry.clone();
+            g2.applyMatrix4(o.matrixWorld);
+            BVH_LIST.push({ id:hit, bvh:new MeshBVH(g2) });
+          }catch(e){ console.warn('BVH 构建失败 '+hit, e); }
+        }
+      }
       paint(o);
       if(((o.material&&o.material.name)||'').toLowerCase()==='water'){
         o.userData.water=true; o.material.side=THREE.DoubleSide;
@@ -1057,7 +1078,7 @@ loader.load('campus.glb' + QS_, gltf=>{
     if(o.userData && o.userData.buildingId){
       const nm = o.name || '';
       if(nm.startsWith('D_') || nm.startsWith('GATE') || /^COR8/i.test(nm)) return;   // 装饰体量、门楼、透空连廊不参与碰撞（合并网格的包围盒会把通道堵死）
-      blockers.push({ id:o.userData.buildingId, box:new THREE.Box3().setFromObject(o) });
+      // 建筑碰撞改由 resolvePoly 按俯视轮廓多边形处理，不再进 AABB 列表
       // 建筑底部接触阴影
       {
         const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new THREE.Vector3()), ct=bb.getCenter(new THREE.Vector3());
@@ -1069,31 +1090,15 @@ loader.load('campus.glb' + QS_, gltf=>{
       }
     }
   });
-  if(!blockers.length){
-    root.traverse(o=>{
-      if(o.isMesh){
-        const nm = o.name || '';
-        if(/^gt_/i.test(nm)) return;
-        // 长廊C8 是带顶透空连廊：只有细柱和顶棚，整体包围盒会把中轴通道堵死，
-        // 导致从广场无法走到大礼堂。柱子太细不影响走路，整体不参与碰撞。
-        if(/^COR8/i.test(nm)) return;
-        const b=new THREE.Box3().setFromObject(o);
-        if(b.max.y-b.min.y>5) blockers.push({ id:null, box:b });
-      }
-    });
-  }
-  // 门楼门柱/过梁按包围盒挡住门洞，剔除东墙门楼区（x 108..119, z 23..81）的无主碰撞盒
-  for(let i=blockers.length-1;i>=0;i--){
-    const bx=blockers[i].box;
-    if(blockers[i].id===null && bx.min.x>=108 && bx.max.x<=119 &&
-       bx.min.z>=23 && bx.max.z<=81) blockers.splice(i,1);
-  }
+  // 建筑走轮廓多边形碰撞后，原先「高于 5 米均算墙」的兜底会把楼体重新塞回 AABB，
+  // 连带把天井、门洞一起填实，故移除；门楼区的剔除补丁也一并去掉。
   // 围墙碰撞（v5 场地 x -142.5..123.4 / z -173.5..173.7）
-  // 东墙 x≈123 在 z=52 处留 12m 门洞；南墙 z≈174 在 x=-40 处留正门洞。
+  // 学校只有东门和北门，都在东墙：z=52 主门（12m 洞）、z=-96 侧门（10m 洞）。
+  // 南墙补实，不再留口子。
   for(const [x0,x1,z0,z1] of [
-    [-143,-141, -175,175],                              // 西墙
-    [ 122,124, -175,46], [ 122,124, 58,175],            // 东墙（东门 z=52 留洞）
-    [-143,-46, 173,175], [-34,124, 173,175]             // 南墙（正门 x=-40 留洞）
+    [-143,-141, -175,175],                                          // 西墙
+    [ 122,124, -175,-101], [ 122,124, -91,46], [ 122,124, 58,175],   // 东墙，两处门洞
+    [-143,124, 173,175]                                             // 南墙
   ]){
     blockers.push({ id:null, box:new THREE.Box3(
       new THREE.Vector3(x0,0,z0), new THREE.Vector3(x1,3.2,z1)) });
@@ -1315,7 +1320,157 @@ if(isTouch){
 }
 
 /* ---------------- 碰撞 ---------------- */
+function _segDist(px,pz,ax,az,bx,bz){
+  const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz;
+  let t = L2>0 ? ((px-ax)*dx+(pz-az)*dz)/L2 : 0;
+  t = t<0?0:(t>1?1:t);
+  const cx=ax+t*dx, cz=az+t*dz;
+  return {d:Math.hypot(px-cx,pz-cz), cx, cz};
+}
+function _inPoly(px,pz,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i][0], zi=poly[i][1], xj=poly[j][0], zj=poly[j][1];
+    if(((zi>pz)!==(zj>pz)) && (px < (xj-xi)*(pz-zi)/(zj-zi)+xi)) inside=!inside;
+  }
+  return inside;
+}
+// 沿多边形轮廓等距落柱（与 build.py 的 cylinder_posts 同一套规则：每 6 米一根）
+function resolvePosts(p, poly){
+  const POST_HALF = 0.21, NEED = POST_HALF + RADIUS;
+  for(let i=0, j=poly.length-1; i<poly.length; j=i++){
+    const x0=poly[j][0], z0=poly[j][1], x1=poly[i][0], z1=poly[i][1];
+    const L=Math.hypot(x1-x0, z1-z0);
+    if(L<0.2) continue;
+    const n=Math.max(1, Math.floor(L/6));
+    for(let q=0;q<n;q++){
+      const t=(q+0.5)/n;
+      const cx=x0+(x1-x0)*t, cz=z0+(z1-z0)*t;
+      const dx=p.x-cx, dz=p.z-cz, d=Math.hypot(dx,dz);
+      if(d>=NEED) continue;
+      if(d<1e-6){ p.x=cx+NEED; }
+      else { p.x=cx+dx/d*NEED; p.z=cz+dz/d*NEED; }
+    }
+  }
+}
+// 三角形碰撞：直接对模型网格建 BVH，玩家当半径 RADIUS 的圆柱在高度 1 米处判定
+const _sp = {c:null}, _cp = null, _tmpN = null;
+let _vSphere, _vBox, _vSize, _vCP, _vN;
+function _initBVHVars(){
+  if(_vSphere) return;
+  _vSphere = new THREE.Vector3();
+  _vBox = new THREE.Box3();
+  _vSize = new THREE.Vector3(RADIUS*2, 3.4, RADIUS*2);
+  _vCP = new THREE.Vector3();
+  _vN = new THREE.Vector3();
+}
+function resolveMeshes(p){
+  if(!BVH_LIST.length) return;
+  _initBVHVars();
+  for(let pass=0; pass<2; pass++){
+    let moved = false;
+    for(const item of BVH_LIST){
+      _vSphere.set(p.x, 1.0, p.z);
+      _vBox.setFromCenterAndSize(_vSphere, _vSize);
+      let bd = RADIUS, bx = 0, bz = 0, found = false, nFallback = null;
+      item.bvh.shapecast({
+        intersectsBounds: b => b.intersectsBox(_vBox),
+        intersectsTriangle: tri => {
+          tri.getNormal(_vN);
+          if(Math.abs(_vN.y) > 0.6) return false;      // 地板、天花板、顶棚不算墙
+          tri.closestPointToPoint(_vSphere, _vCP);
+          const dx = p.x - _vCP.x, dz = p.z - _vCP.z;
+          const d = Math.hypot(dx, dz);
+          if(d < bd){
+            bd = d; bx = dx; bz = dz; found = true;
+            nFallback = {x:_vN.x, z:_vN.z};
+          }
+          return false;
+        }
+      });
+      if(!found || bd >= RADIUS) continue;
+      if(bd > 1e-3){
+        p.x += bx / bd * (RADIUS - bd);
+        p.z += bz / bd * (RADIUS - bd);
+      } else if(nFallback){
+        // 已经陷进墙里：沿三角形法线的水平分量推出去
+        const L = Math.hypot(nFallback.x, nFallback.z) || 1;
+        p.x += nFallback.x / L * RADIUS;
+        p.z += nFallback.z / L * RADIUS;
+      }
+      moved = true;
+    }
+    if(!moved) break;
+  }
+}
+// 建筑碰撞：圆 vs 俯视轮廓多边形。凹多边形天然适用，天井、庭院不用再手工拆块。
+function resolvePoly(p){
+  if(!META || !META.buildings) return;
+  for(const b of META.buildings){
+    const poly=b.poly;
+    if(!poly || poly.length<3) continue;
+    // 连廊是透空结构，只有 0.42 见方的柱子和顶棚，按实体轮廓算会堵死通道，
+    // 改为按同样的落柱规则（沿轮廓每 6 米一根）逐柱做圆碰撞
+    if(/^COR/i.test(b.id || '')){ resolvePosts(p, poly); continue; }
+    let mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9;
+    for(const q of poly){
+      if(q[0]<mnx)mnx=q[0]; if(q[0]>mxx)mxx=q[0];
+      if(q[1]<mnz)mnz=q[1]; if(q[1]>mxz)mxz=q[1];
+    }
+    if(p.x<mnx-RADIUS || p.x>mxx+RADIUS || p.z<mnz-RADIUS || p.z>mxz+RADIUS) continue;
+    for(let iter=0; iter<3; iter++){
+      let best=1e9, cx=0, cz=0;
+      for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+        const r=_segDist(p.x,p.z, poly[j][0],poly[j][1], poly[i][0],poly[i][1]);
+        if(r.d<best){ best=r.d; cx=r.cx; cz=r.cz; }
+      }
+      const inside=_inPoly(p.x,p.z,poly);
+      if(!inside && best>=RADIUS) break;
+      let dx=p.x-cx, dz=p.z-cz, L=Math.hypot(dx,dz);
+      if(L<1e-6){ dx=1; dz=0; L=1; }
+      dx/=L; dz/=L;
+      if(inside){ p.x=cx-dx*RADIUS; p.z=cz-dz*RADIUS; }
+      else { p.x=cx+dx*RADIUS; p.z=cz+dz*RADIUS; }
+    }
+  }
+}
+// 场地实体：花坛与景观池。这些不是建筑，glb 里没有 buildingId，
+// 但也不能让人直接踩进花坛和水里。
+const SOLID_CIRCLES = [];   // 花坛改由模型三角形碰撞
+const SOLID_ELLIPSE = {x:24.9, z:-55.4, a:20.0, b:13.0};   // 景观池
+function resolveSolids(p){
+  for(const c of SOLID_CIRCLES){
+    const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz), need=c.r+RADIUS;
+    if(d>=need) continue;
+    if(d<1e-6){ p.x=c.x+need; p.z=c.z; }
+    else { p.x=c.x+dx/d*need; p.z=c.z+dz/d*need; }
+  }
+  const e=SOLID_ELLIPSE;
+  // 按「到边界的距离」判定，而不是「是否在椭圆内」：
+  // 玩家有 RADIUS 的体宽，站在边界上时身体已经进去了，必须一起推。
+  // 推出位置固定为「边界点 + 该处法线 × RADIUS」，沿池边连续变化，不会一帧进一帧出。
+  {
+    const u=(p.x-e.x)/e.a, v=(p.z-e.z)/e.b;
+    const L=Math.hypot(u,v);
+    const ux = L<1e-6 ? 1 : u/L;
+    const uz = L<1e-6 ? 0 : v/L;
+    const bx = e.x + ux*e.a;
+    const bz = e.z + uz*e.b;
+    const dist = Math.hypot(p.x-bx, p.z-bz);
+    const inside = L < 1;
+    const signed = inside ? -dist : dist;
+    if(signed < RADIUS){
+      let nx=(bx-e.x)/(e.a*e.a), nz=(bz-e.z)/(e.b*e.b);
+      const nl=Math.hypot(nx,nz)||1;
+      p.x = bx + nx/nl*RADIUS;
+      p.z = bz + nz/nl*RADIUS;
+    }
+  }
+}
 function resolve(p){
+  resolveMeshes(p);
+  resolvePoly(p);
+  resolveSolids(p);
   for(const b of blockers){
     const bx=b.box;
     if(p.y+1.4 < bx.min.y || p.y > bx.max.y+0.4) continue;
@@ -2497,6 +2652,7 @@ const clock=new THREE.Clock();
 let TICKN=0;
 window.__dbg={
   scene, get camera(){return camera;}, player, THREE, renderer, blockers,
+  get bvhList(){ return BVH_LIST; },
   gradeMat, grade(i){ applyGrade(i); }, get gradeRT(){ return gradeRT; },
   topView(h){
     freeCam = true;

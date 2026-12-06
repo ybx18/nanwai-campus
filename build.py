@@ -1725,6 +1725,28 @@ def gate_east(x, z):
     return ob
 
 
+def gate_side(x, z):
+    """宿舍区旁的侧门：两根方柱 + 门楣 + 铁栅门，没有钟楼、旗阵和大屋檐。"""
+    from mathutils import Matrix
+    W, PW, PH = 9.0, 0.8, 3.8
+    parts = []
+    for px in (-W/2 + PW/2, W/2 - PW/2):
+        parts.append(box('SP', PW, PW, PH, px, 0, PH/2, M['stoneLt']))
+    parts.append(box('SB', W, PW*0.9, 0.6, 0, 0, PH+0.3, M['stoneLt']))
+    parts.append(box('SG', W-PW*2-0.4, 0.16, 2.3, 0, 0, 1.15, M['steelDk']))
+    ob = join(parts, 'GATE_SIDE')
+    if ob is None:
+        return None
+    ob.data.transform(Matrix.Rotation(math.pi/2, 4, 'Z'))
+    co = [v.co for v in ob.data.vertices]
+    cx = (min(v.x for v in co) + max(v.x for v in co)) / 2
+    cy = (min(v.y for v in co) + max(v.y for v in co)) / 2
+    ob.data.transform(Matrix.Translation((x - cx, -z - cy, 0)))
+    ob.location = (0, 0, 0)
+    print('  side gate@(%.1f,%.1f)' % (x, z))
+    return ob
+
+
 def gate_at(x, z, rot=0.0):
     """通用门楼放置：生成正门门楼，绕 Z 旋转 rot 后按包围盒中心对准 (x, z)。
        rot=0    沿 x 展开（南墙/北墙）
@@ -1955,11 +1977,9 @@ def main():
     SOUTH_Z = LY.SITE['z1']                # 南墙 z
     for g in LY.GATES:
         if g['name'] == '东门':
-            gate_east(EAST_X, g['z'])
+            gate_east(EAST_X, g['z'])                 # 主门，带钟楼和旗阵
         elif g['name'] == '北门':
-            gate_at(EAST_X, g['z'], math.pi / 2)      # 东墙北段
-        elif g['name'] == '正门':
-            gate_at(g['x'], SOUTH_Z, 0.0)             # 南墙，沿 x 展开
+            gate_side(EAST_X, g['z'])                 # 宿舍区旁侧门
 
     BUILDINGS.clear()
     for b in LY.BUILDINGS:
