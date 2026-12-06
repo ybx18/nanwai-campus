@@ -9,7 +9,8 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>南昌市外国语学校九龙湖校区　校园漫游</title>
 <style>
-  :root{
+@font-face{font-family:"Noto Sans SC Subset";src:url("./assets/fonts/NotoSansSC-Subset.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+    :root{
     --glass:rgba(252,252,254,.76);
     --glass-hi:rgba(252,252,254,.88);
     --ink:#111316;
@@ -21,7 +22,7 @@
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#0b0d10;
-    font-family:-apple-system,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-family:"Noto Sans SC Subset","Noto Sans SC","Source Han Sans SC","PingFang SC",system-ui,sans-serif;
     color:#eef2f6}
   canvas{display:block;touch-action:none}
   #gl{width:100%;height:100%}
@@ -213,6 +214,8 @@
   .prow:last-child{border-bottom:none}
   .prow b{font-weight:600;color:#15181c}
   .prow span{font-size:11.5px;color:#7b8189;text-align:right}
+  .psec{font-size:11px;letter-spacing:.08em;color:#9aa0a8;margin:14px 0 4px;font-weight:600}
+  #people .prow{padding:8px 0}
   .qrow{display:flex;gap:8px;margin-bottom:8px}
   .qrow button{flex:1;padding:12px 0;border-radius:14px;border:1px solid rgba(17,19,22,.05);
     background:rgba(17,19,22,.055);color:#15181c;font-size:13px;cursor:pointer;font-family:inherit;
@@ -495,7 +498,8 @@ body.ready #clock{opacity:1}
 <div class="panel" id="people"><div class="pbox">
   <h3>一起做这件事的人</h3>
   <p class="pintro">这个校区会一直做下去。以后每有人帮上忙，名字都会加进这份名单。</p>
-  <div id="peopleList"></div>
+  <div class="psec">共建</div><div id="peopleList"></div>
+  <div class="psec">参考资料与素材来源</div><div id="refsList"></div>
 </div></div>
 
 <div id="overlay">
@@ -577,18 +581,35 @@ let qLevel = isTouch ? 'mid' : 'high';
    长期维护：以后有人帮上忙，在这里加一行 { name, note } 即可。
    名字会同时出现在开始页底部和「共建名单」面板里。 */
 const CONTRIBUTORS = [
-  { name:'游博显', note:'高一 9 班　发起、建模和代码' }
+  { name:'游博显', note:'高一 9 班　发起、建模和代码' },
+  { name:'南昌市外国语学校学生会', note:'提供校园平面图（总平面坐标依据）' },
+  { name:'菜菜360', note:'B站航拍视频 UP 主，室外形态主依据' },
+  { name:'南昌市外国语学校', note:'B站官方号，「高中生的一天」视频作者' },
+  { name:'上口不姓李', note:'B站「2020 元旦汇演开场舞」视频作者' },
+  { name:'好慧的绿茶粉', note:'B站「滚烫的青春」视频作者' },
+  { name:'東方是什么冻鳗', note:'QQ 群指出字体版权问题，促成改用开源字体' },
+  { name:'1536_ASTR', note:'Gitea PR：归档 v1~v3 建模脚本（1536_ACEF）' }
+];
+const REFERENCES = [
+  { name:'天地图', note:'卫星影像测距，校园尺寸实测数据' },
+  { name:'招生鸟瞰图', note:'学校对外发布材料，总平面布局底图' },
+  { name:'试用同学', note:'问卷与群内反馈，帮助发现问题' }
 ];
 function renderPeople(){
   const cd = document.getElementById('credit');
   if(cd){
     const others = CONTRIBUTORS.slice(1);
-    cd.innerHTML = '高一 9 班　游博显　制作' +
-      (others.length ? '<br>共建　' + others.map(p=>p.name).join('　') : '');
+    const shown = others.slice(0,3).map(p=>p.name).join('　') + (others.length>3?' 等':'');
+    cd.innerHTML = '高一 9 班　游博显　制作' + (shown ? '<br>共建　' + shown : '');
   }
   const list = document.getElementById('peopleList');
   if(list){
     list.innerHTML = CONTRIBUTORS.map(p=>
+      '<div class="prow"><b>'+p.name+'</b><span>'+(p.note||'')+'</span></div>').join('');
+  }
+  const refs = document.getElementById('refsList');
+  if(refs){
+    refs.innerHTML = REFERENCES.map(p=>
       '<div class="prow"><b>'+p.name+'</b><span>'+(p.note||'')+'</span></div>').join('');
   }
 }
@@ -1005,7 +1026,7 @@ function paint(o){
   }
 }
 const SC = new URLSearchParams(location.search).get('sharecode') || '';
-const QS_ = '?v=9' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
+const QS_ = '?v=10' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
 
 const loader = new GLTFLoader();
 // 模型做了 Draco 压缩（11MB → 1.2MB），老手机/老电脑才拉得动

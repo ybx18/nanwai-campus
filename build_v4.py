@@ -125,9 +125,15 @@ M = {
     'dark':     mat('dark',     (0.105, 0.112, 0.120), 0.82),
 }
 
+# 字体：Noto Sans SC（思源黑体简体）子集，SIL Open Font License 1.1。
+# 不依赖微软雅黑/黑体/宋体——那些是系统专有字体，不能随项目分发。
+# 子集由 C:/Windows/Fonts/NotoSansSC-VF.ttf 固定到 wght=500 后生成，
+# 只含本项目用得到的 857 个字符，许可证见 assets/fonts/OFL.txt。
 FONT_CN = None
-for _f in ("C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/msyhbd.ttc",
-           "C:/Windows/Fonts/simhei.ttf", "C:/Windows/Fonts/simsun.ttc"):
+_FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts')
+for _f in (os.path.join(_FONT_DIR, 'NotoSansSC-Medium-subset.ttf'),
+           "C:/Windows/Fonts/NotoSansSC-VF.ttf",
+           "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"):
     try:
         FONT_CN = bpy.data.fonts.load(_f)
         print("font:", _f)
