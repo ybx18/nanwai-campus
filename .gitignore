@@ -43,7 +43,7 @@ dist/_index_bak*.html
 dist/.edgeone/
 dist/.workbuddy/
 dist/*.genie
-dist/check.html
+# dist/check.html 是故意发布的环境检测页，不忽略（见 README 部署章节）
 dist/verify.html
 
 # 系统与依赖

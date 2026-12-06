@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>环境检测　校园漫游</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#15181c;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;-webkit-text-size-adjust:100%}
+.wrap{max-width:960px;margin:0 auto;padding:30px 20px 60px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:.01em}
+.lead{font-size:13px;color:#6b7079;margin:0;line-height:1.8;max-width:620px}
+.devtag{font-size:12px;color:#8b9199;background:#fff;border:1px solid rgba(17,19,22,.07);
+  padding:6px 14px;border-radius:999px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid rgba(17,19,22,.07);border-radius:20px;
+  padding:22px 24px;box-shadow:0 1px 2px rgba(17,19,22,.03)}
+.card.wide{grid-column:1 / -1}
+.card h2{font-size:14px;font-weight:600;color:#8b9199;margin:0 0 12px;letter-spacing:.04em}
+.verdict{font-size:19px;font-weight:600;line-height:1.6;margin:0 0 8px;color:#15181c}
+.detail{font-size:13.5px;color:#5f656d;margin:0;line-height:1.85}
+.detail b{color:#15181c;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:18px;padding:9px 0;
+  border-bottom:1px solid rgba(17,19,22,.06);font-size:13px}
+.row:last-child{border-bottom:none}
+.row .k{color:#6b7079;flex:none}
+.row .v{text-align:right;word-break:break-all;color:#15181c}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.ok{background:rgba(27,122,75,.10);color:#1b7a4b}
+.pill.no{background:rgba(179,38,30,.10);color:#b3261e}
+.pill.mid{background:rgba(17,19,22,.06);color:#6b7079}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+button,a.btn{appearance:none;border:1px solid rgba(17,19,22,.08);background:#111316;color:#fff;
+  font-family:inherit;font-size:13px;font-weight:600;padding:11px 18px;border-radius:12px;
+  cursor:pointer;text-decoration:none;transition:transform .12s,background .16s}
+button:hover,a.btn:hover{background:#22262c}
+button:active,a.btn:active{transform:scale(.98)}
+a.btn.ghost{background:#fff;color:#15181c}
+a.btn.ghost:hover{background:#f4f6f8}
+.hint{font-size:12px;color:#9aa0a8;margin-top:16px;line-height:1.7}
+#copied{opacity:0;transition:opacity .25s;font-size:12px;color:#1b7a4b;margin-left:8px}
+#copied.on{opacity:1}
+@media (max-width:760px){
+  .wrap{padding:22px 14px 48px}
+  .grid{display:block}
+  .card{margin-bottom:14px;padding:18px;border-radius:16px}
+  .row{flex-direction:column;gap:2px}
+  .row .v{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>环境检测</h1>
+      <p class="lead">校园漫游一直停在「正在载入」、或者进去以后很卡，先看这里。手机和电脑都能用。</p>
+    </div>
+    <div class="devtag" id="devtag">正在识别设备…</div>
+  </div>
+
+  <div class="grid">
+    <div class="card wide">
+      <h2>结论</h2>
+      <p class="verdict" id="verdict">正在检测…</p>
+      <p class="detail" id="detail"></p>
+      <div class="actions">
+        <button type="button" id="copy">复制检测结果</button>
+        <a class="btn ghost" href="./">返回校园</a>
+      </div>
+      <div class="hint">把结果发给项目作者，就能直接看出是哪一项卡住了。<span id="copied">已复制</span></div>
+    </div>
+
+    <div class="card">
+      <h2>浏览器和设备</h2>
+      <div class="row"><span class="k">浏览器</span><span class="v" id="v-ua">—</span></div>
+      <div class="row"><span class="k">系统</span><span class="v" id="v-os">—</span></div>
+      <div class="row"><span class="k">屏幕</span><span class="v" id="v-screen">—</span></div>
+      <div class="row"><span class="k">页面来源</span><span class="v" id="v-origin">—</span></div>
+      <div class="row"><span class="k">网络</span><span class="v" id="v-net">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>能不能跑起来</h2>
+      <div class="row"><span class="k">网页模块语法</span><span class="v" id="v-module">检测中…</span></div>
+      <div class="row"><span class="k">模块实测</span><span class="v" id="v-importmap">检测中…</span></div>
+      <div class="row"><span class="k">三维绘图 WebGL</span><span class="v" id="v-webgl">检测中…</span></div>
+      <div class="row"><span class="k">最大纹理尺寸</span><span class="v" id="v-tex">检测中…</span></div>
+      <div class="row"><span class="k">显卡加速</span><span class="v" id="v-gpu">检测中…</span></div>
+      <div class="row"><span class="k">模型文件</span><span class="v" id="v-glb">检测中…</span></div>
+    </div>
+
+    <div class="card">
+      <h2>这台机器的余量</h2>
+      <div class="row"><span class="k">可用内存线索</span><span class="v" id="v-mem">—</span></div>
+      <div class="row"><span class="k">处理器线程</span><span class="v" id="v-core">—</span></div>
+      <div class="row"><span class="k">实际画面帧率</span><span class="v" id="v-fps">检测中…</span></div>
+      <div class="row"><span class="k">本地存储</span><span class="v" id="v-store">检测中…</span></div>
+    </div>
+
+    <div class="card">
+      <h2>电脑端常见故障</h2>
+      <div class="row"><span class="k">双击本地文件打开</span><span class="v" id="v-file">检测中…</span></div>
+      <div class="row"><span class="k">浏览器版本</span><span class="v" id="v-ver">—</span></div>
+      <div class="row"><span class="k">插件挡住资源</span><span class="v" id="v-block">检测中…</span></div>
+      <div class="row"><span class="k">当前标签在前台</span><span class="v" id="v-visible">检测中…</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 只用 ES5 写法，保证 iPhone 6s 那种老 Safari 和旧版 IE 之外的浏览器都能跑。
+   模块能不能跑，靠下面那个 module 脚本回写 window.__probeOK 来判断。 */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function pill(text, kind){
+    var s=document.createElement('span');
+    s.className='pill '+(kind||'mid');
+    s.appendChild(document.createTextNode(text));
+    return s;
+  }
+  function set(id, text, kind){
+    var el=$(id);
+    if(!el) return;
+    el.innerHTML='';
+    if(kind) el.appendChild(pill(text, kind));
+    else el.appendChild(document.createTextNode(text));
+  }
+  function ua(){ return navigator.userAgent||''; }
+  function isMobile(){
+    return /iPhone|iPad|iPod|Android|Mobile|Windows Phone/i.test(ua()) ||
+           (screen.width && screen.width<820 && 'ontouchstart' in window);
+  }
+  function os(){
+    var s=ua(), n='未知系统';
+    if(/iPhone|iPad|iPod/.test(s)){
+      var m=s.match(/OS (\d+)[_ ](\d+)/);
+      n='iOS '+(m?m[1]+'.'+m[2]:'版本未知');
+    } else if(/Android/.test(s)){
+      var a=s.match(/Android ([\d.]+)/);
+      n='Android '+(a?a[1]:'版本未知');
+    } else if(/Windows NT 10/.test(s)) n='Windows 10/11';
+    else if(/Windows NT 6\.3/.test(s)) n='Windows 8.1';
+    else if(/Windows NT 6\.1/.test(s)) n='Windows 7';
+    else if(/Mac OS X/.test(s)) n='macOS';
+    return n;
+  }
+  function browser(){
+    var s=ua(), n='未知浏览器';
+    if(/MicroMessenger/i.test(s)) n='微信内置浏览器';
+    else if(/Edg\//.test(s)) n='Edge';
+    else if(/OPR\//.test(s)) n='Opera';
+    else if(/Chrome\//.test(s) && !/CriOS/.test(s)) n='Chrome';
+    else if(/CriOS\//.test(s)) n='Chrome（iOS）';
+    else if(/Firefox\//.test(s)||/FxiOS\//.test(s)) n='Firefox';
+    else if(/Safari\//.test(s) && !/Chrome/.test(s)) n='Safari';
+    return n;
+  }
+  function ver(){
+    var s=ua(), p=[
+      [/Edg\/([\d.]+)/,'Edge'],[/Chrome\/([\d.]+)/,'Chrome'],[/CriOS\/([\d.]+)/,'Chrome iOS'],
+      [/Firefox\/([\d.]+)/,'Firefox'],[/FxiOS\/([\d.]+)/,'Firefox iOS'],[/Version\/([\d.]+)/,'Safari']
+    ];
+    for(var i=0;i<p.length;i++){ var m=s.match(p[i][0]); if(m) return p[i][1]+' '+m[1]; }
+    return '未知版本';
+  }
+  function webgl(){
+    var c=document.createElement('canvas'), gl=null, kind='', err='';
+    try{ gl=c.getContext('webgl2'); if(gl) kind='WebGL 2'; }catch(e){ err=String(e); }
+    if(!gl){ try{ gl=c.getContext('webgl')||c.getContext('experimental-webgl'); kind='WebGL 1'; }catch(e){} }
+    if(!gl) return {ok:false, text:'不可用'+(err?'（'+err.slice(0,40)+'）':''), max:0, soft:false};
+    var name='', max=0;
+    try{
+      var ext=gl.getExtension('WEBGL_debug_renderer_info');
+      if(ext) name=gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||'';
+      if(!name) name=gl.getParameter(gl.RENDERER)||'';
+      max=gl.getParameter(gl.MAX_TEXTURE_SIZE)||0;
+    }catch(e){}
+    var soft=/swiftshader|llvmpipe|software|basic render|mesa offscreen/i.test(name);
+    return {ok:true, text:kind+(name?'　'+name:''), max:max, soft:soft};
+  }
+
+  var report={}, u=ua(), w=webgl(), mobile=isMobile();
+  report.browser=browser(); report.os=os(); report.ver=ver();
+  report.ua=u; report.webgl=w.text; report.webglOK=w.ok;
+  report.mobile=mobile; report.soft=w.soft; report.maxTex=w.max;
+
+  $('devtag').textContent=(mobile?'移动设备':'电脑')+'　'+os();
+  $('v-ua').textContent=browser()+'　'+u.slice(0,100);
+  $('v-os').textContent=os();
+  $('v-screen').textContent=(screen.width||'?')+' × '+(screen.height||'?')+
+    '　像素比 '+(window.devicePixelRatio||1);
+  $('v-origin').textContent=location.protocol+'　'+(location.host||'本机文件');
+  $('v-ver').textContent=ver();
+
+  var conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  var net=conn ? (conn.effectiveType||conn.type||'已识别') : '浏览器未提供';
+  $('v-net').textContent=net; report.net=net;
+
+  var moduleOK=('noModule' in document.createElement('script'));
+  set('v-module', moduleOK?'支持':'不支持', moduleOK?'ok':'no');
+  report.moduleOK=moduleOK;
+  set('v-importmap','检测中…','mid');
+
+  set('v-webgl', w.text, w.ok?'ok':'no');
+  set('v-tex', w.max?(w.max+' × '+w.max):'未知', w.max>=4096?'ok':'mid');
+  set('v-gpu', !w.ok?'不可用':(w.soft?'软件渲染（没开显卡加速）':'显卡加速正常'),
+      !w.ok?'no':(w.soft?'no':'ok'));
+
+  var mem=navigator.deviceMemory?navigator.deviceMemory+' GB':'浏览器未提供';
+  $('v-mem').textContent=mem; report.memory=mem;
+  var cores=navigator.hardwareConcurrency||'未知';
+  $('v-core').textContent=cores+' 线程'; report.cores=cores;
+
+  // 本地存储：隐私模式或限制设置下会抛异常
+  var storeOK=true;
+  try{ window.localStorage.setItem('__ncfls_probe','1'); window.localStorage.removeItem('__ncfls_probe'); }
+  catch(e){ storeOK=false; }
+  set('v-store', storeOK?'可用':'被限制（隐私模式可能）', storeOK?'ok':'mid');
+  report.storeOK=storeOK;
+
+  var isFile=(location.protocol==='file:');
+  set('v-file', isFile?'是（会导致模型读不到）':'不是，通过网页地址打开', isFile?'no':'ok');
+  report.isFile=isFile;
+
+  set('v-visible', document.hidden?'不在前台':'在前台', document.hidden?'no':'ok');
+  report.hidden=!!document.hidden;
+
+  // 模块文件能不能取到：取不到多半是插件拦截或路径错
+  var blockOK=false;
+  try{
+    var x2=new XMLHttpRequest();
+    x2.open('HEAD','./vendor/three.module.js',true);
+    x2.timeout=6000;
+    x2.onreadystatechange=function(){
+      if(x2.readyState===4){
+        blockOK=(x2.status>=200 && x2.status<400) ||
+                (x2.status===0 && location.protocol==='file:');
+        set('v-block', blockOK?'没有拦截':'取不到（'+x2.status+'）', blockOK?'ok':'no');
+        report.blockOK=blockOK;
+      }
+    };
+    x2.onerror=function(){ set('v-block','取不到','no'); report.blockOK=false; };
+    x2.ontimeout=function(){ set('v-block','超时','no'); report.blockOK=false; };
+    x2.send();
+  }catch(e){ set('v-block','无法检测','mid'); report.blockOK=null; }
+
+  // 模型文件
+  var glbOK=false;
+  try{
+    var xhr=new XMLHttpRequest();
+    xhr.open('HEAD','./campus.glb',true);
+    xhr.timeout=6000;
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState===4){
+        glbOK=(xhr.status>=200 && xhr.status<400) || (xhr.status===0 && location.protocol==='file:');
+        set('v-glb',glbOK?'可以读到（'+xhr.status+'）':'读不到（'+xhr.status+'）',glbOK?'ok':'no');
+        report.glbOK=glbOK; report.glb=glbOK?'可以读到':'读不到';
+      }
+    };
+    xhr.onerror=function(){ set('v-glb','读不到','no'); report.glbOK=false; report.glb='读不到'; };
+    xhr.ontimeout=function(){ set('v-glb','读取超时','no'); report.glbOK=false; report.glb='读取超时'; };
+    xhr.send();
+  }catch(e){ set('v-glb','无法检测','mid'); report.glbOK=null; report.glb='无法检测'; }
+
+  // 实际帧率：用一部分屏幕尺寸画方块，1 秒计数。太小的画布测不出差别。
+  var fpsVal=null;
+  try{
+    var cv=document.createElement('canvas');
+    cv.width=Math.min(640, Math.max(240, (screen.width||400)*0.6));
+    cv.height=Math.min(400, Math.max(160, (screen.height||300)*0.4));
+    var ctx=cv.getContext('2d');
+    if(ctx){
+      var t0=Date.now(), n=0;
+      function spin(){
+        ctx.fillStyle='#1b2a3a'; ctx.fillRect(0,0,cv.width,cv.height);
+        for(var i=0;i<40;i++){
+          ctx.fillStyle=i%2?'#e8c37a':'#33465c';
+          ctx.fillRect(Math.random()*cv.width,Math.random()*cv.height,18,18);
+        }
+        n++;
+        if(Date.now()-t0<1000) requestAnimationFrame(spin);
+        else{
+          fpsVal=n;
+          var low=fpsVal<24;
+          set('v-fps',fpsVal+' 帧/秒'+(low?'（偏低）':''), low?'no':'ok');
+          report.fps=fpsVal;
+        }
+      }
+      requestAnimationFrame(spin);
+    }else set('v-fps','无法检测','mid');
+  }catch(e){ set('v-fps','无法检测','mid'); }
+
+  window.__probeReports=report;
+  function decide(){
+    if(window.__probeOK===undefined) window.__probeOK=false;
+    set('v-importmap', window.__probeOK?'通过':'未通过', window.__probeOK?'ok':'no');
+    verdict();
+  }
+  function verdict(){
+    var v=$('verdict'), d=$('detail'), detail='';
+    var tipMobile='如果用的是微信内置浏览器，点右上角用系统浏览器打开。';
+    var tipPC='在电脑浏览器里按 F12 打开控制台，看有没有红色报错，把报错一起发过来。';
+    if(window.__probeOK===false){
+      v.textContent='找到原因了：浏览器跑不动网页模块';
+      detail='<b>'+browser()+'／'+os()+'</b> 没能按模块方式加载代码，'+
+        '所以一直停在「正在载入」，并不是模型坏了。<br>'+
+        (mobile?tipMobile:tipPC)+'换一台新一点的设备通常也能解决。';
+      v.style.color='#b3261e';
+    } else if(!w.ok){
+      v.textContent='找到原因了：设备没有可用的三维绘图能力';
+      detail='浏览器拿不到 WebGL，页面画不出三维场景。<br>'+
+        (mobile?'换一台新一点的设备再试。':
+         '在浏览器设置里打开「硬件加速」，或更新显卡驱动后重启浏览器。');
+      v.style.color='#b3261e';
+    } else if(w.soft){
+      v.textContent='能跑，但显卡没起作用，会很卡';
+      detail='当前用的是<b>软件渲染</b>，三维画面靠 CPU 硬算，所以特别慢甚至像卡住。<br>'+
+        (mobile?'这台设备性能有限，进去后把画质切到「低」会好一些。':
+         '在浏览器设置里打开「硬件加速」并重启浏览器，或换用 Chrome / Edge。');
+      v.style.color='#b3261e';
+    } else if(isFile){
+      v.textContent='找到原因了：直接用本地文件打开了';
+      detail='双击打开的 index.html 属于 file:// 地址，浏览器不允许读取 <b>campus.glb</b>。<br>'+
+        '在项目目录执行 <code>python -m http.server 8000</code>，再打开 '+
+        '<code>http://localhost:8000</code> 就行。';
+      v.style.color='#b3261e';
+    } else if(report.glbOK===false){
+      v.textContent='代码能跑，但模型文件读不到';
+      detail='<b>campus.glb</b> 没读到，可能是网络不稳、链接过期或者被插件拦了。<br>'+
+        (mobile?'换个网络（比如从 Wi-Fi 切到流量）再试一次。':
+         '按 F12 看网络面板里 campus.glb 的状态码，把结果发过来。');
+      v.style.color='#b3261e';
+    } else if(report.blockOK===false){
+      v.textContent='代码文件被挡住了';
+      detail='浏览器取不到 <b>three.module.js</b>，广告拦截或安全插件可能拦了脚本。<br>'+
+        (mobile?tipMobile:'先关掉广告拦截插件，再刷新页面。');
+      v.style.color='#b3261e';
+    } else if(!moduleOK){
+      v.textContent='浏览器偏旧，可能无法运行';
+      detail='这台设备不支持网页模块语法。建议换用 Chrome、Edge 或更新系统。';
+      v.style.color='#b3261e';
+    } else if(fpsVal!==null && fpsVal<24){
+      v.textContent='能跑起来，但这台机器带不动高画质';
+      detail='实测只有 <b>'+fpsVal+' 帧/秒</b>。进去以后点右下角圆钮，把画质切到「中」或「低」，'+
+        '关掉其他标签页会好很多。';
+      v.style.color='#b3261e';
+    } else {
+      v.textContent='设备看起来没问题';
+      detail='浏览器、三维绘图和模型文件都正常。如果校园页还是卡住，'+
+        '把下面这份检测结果复制发过来，我照着查。';
+      v.style.color='#1b7a4b';
+    }
+    d.innerHTML=detail;
+    window.__probeVerdict=v.textContent;
+  }
+
+  // 3 秒统一判定模块机制；帧率检测可能稍慢，不阻塞结论
+  setTimeout(function(){ decide(); }, 3000);
+
+  $('copy').onclick=function(){
+    var r=window.__probeReports||{};
+    var lines=[
+      '校园漫游 · 环境检测',
+      '结论：'+(window.__probeVerdict||'检测中'),
+      '设备：'+(r.mobile?'移动设备':'电脑')+'　'+r.os,
+      '浏览器：'+r.browser+' '+r.ver,
+      '屏幕：'+(screen.width||'?')+'x'+(screen.height||'?')+' DPR '+(window.devicePixelRatio||1),
+      '来源：'+location.protocol+'　'+(location.host||'本机文件'),
+      '网络：'+r.net,
+      '模块语法：'+(r.moduleOK?'支持':'不支持'),
+      '模块实测：'+(window.__probeOK?'通过':'未通过'),
+      'WebGL：'+r.webgl,
+      '最大纹理：'+(r.maxTex||'未知'),
+      '显卡加速：'+(r.soft?'软件渲染':'正常'),
+      '帧率：'+(r.fps!==undefined?r.fps+' 帧/秒':'未测到'),
+      '内存线索：'+r.memory,
+      '线程：'+r.cores,
+      '本地存储：'+(r.storeOK?'可用':'被限制'),
+      '脚本文件：'+(r.blockOK===false?'取不到':'正常'),
+      '模型文件：'+r.glb,
+      'UA：'+u
+    ];
+    var text=lines.join('\n');
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select(); ta.focus();
+    var ok=false;
+    try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(!ok && window.prompt) window.prompt('长按复制下面这段：',text);
+    $('copied').className='on';
+    setTimeout(function(){ $('copied').className=''; }, 1800);
+  };
+})();
+</script>
+
+<script type="module">
+/* 确认浏览器真的能按模块方式 import。不行的浏览器会整个跳过，
+   window.__probeOK 就不会被写上，3 秒后判定为未通过。 */
+import { ok } from './vendor/probe.js';
+window.__probeOK = (ok === true);
+</script>
+</body>
+</html>
