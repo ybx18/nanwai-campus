@@ -1,6 +1,6 @@
 {
-  "version": "v2.3",
-  "updated": "2026-12-06 18:25",
+  "version": "v2.4",
+  "updated": "2026-12-06 18:38",
   "project": "南外九龙湖校园漫游",
   "sourceOfTruth": "campus/layout.py",
   "onlineUrl": "https://campus.huaruan.tech/",
@@ -11,7 +11,7 @@
   "hosting": "Cloudflare Pages 项目 nanwai-campus",
   "files": {
     "index.html": "b8f373db0b800546e20e70f6e253a33088747a225649a8ad5e122a1317baecfe",
-    "campus.glb": "400d2bf2fbf69e04820ca844650db3a8e17c4a3582f6e5e688bf1f0dc82c30a6",
+    "campus.glb": "e29c33d12f9c246945f1bdd4c086ea810c7c93455baf2ea9880879f52e10e858",
     "campus_meta.json": "5ec0d9213d2244ec8d4cfd953e458b41a6517c037fe95dc7b09eac362afe1b0c",
     "layout.py": "2d4912443f52872ed128e73794876f8fbab00b40ba8f9ad003949bf237112143",
     "build.py": "599619aec13ab1044e6be288f939fdb73bbe2cc89b0d97fec016fa3eaa62acfd",
@@ -20,6 +20,7 @@
   },
   "note": "协作包内文件与线上发布版本一致。任何改动必须升版本并重算校验和。",
   "changes": [
+    "大礼堂正门方向纠正为朝东：上版 v2.3 按航拍误判为朝北，用户指出应为朝东（正对校门/长廊）。改回启用项目原有的 hall_east()（入口做在 +x 面），B09 调用它、其余小礼堂仍用 hall() 朝南；顺手修 signboard() 对 E/W 面底板朝向（此前只有 S/N 分支，导致东面牌匾底板横伸成薄边）。重建 GLB 1088016→1087528 字节，东面截图正门/红柱/雨棚/深色牌匾金字齐全、文字正常。",
     "大礼堂正门位置按航拍修正：原 hall() 入口朝南（z=68）正对长廊南段，航拍 f_0008~0012 显示正门在北端山墙（z=34 侧）。build.py 的 hall() 增加 entry 参数（S/N），入口台阶/雨棚/红柱/玻璃门/牌匾按方向镜像；B09 光启大礼堂传 entry=N，小礼堂 HALLS 保持 S。Blender 重建，GLB 1.0876->1.0880MB，牌匾文字正常、北门可通行。",
     "修复长廊C8挡道：layout 里 kind=canopy 但 build.py 无对应分支，掉进 else 被建成 12.6m 实心墙，把中轴通道堵死、无法从广场走到大礼堂。新增 canopy 分支（立柱+顶棚+边缘梁，下方通透，对齐航拍 008s/010s 带顶连廊）；前端碰撞在白名单与 fallback 两处都排除 COR8 整体包围盒。实测走道 z=25~85 可通行，建筑模型 1.08->1.087MB",
     "build.py 补建 layout.GATES 里遗漏的正门(南墙-40,173)与北门(东墙112,-96)，三座门楼全覆盖，模型 860KB->1.08MB；注：第二操场经天地图核实为隔壁学校，未建",

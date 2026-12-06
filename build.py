@@ -693,10 +693,16 @@ def downpipes(objs, nm, x, y, w, d, h):
 
 
 def signboard(objs, nm, txt, x, y, z, wdt=7.5, face='S'):
-    """楼名标牌：深色底板 + 金字，底板比字大一圈"""
-    s = -1 if face == 'S' else 1
-    objs.append(box(f"{nm}_sb", wdt, 0.14, 1.10, x, y + s * 0.07, z, M['plaque']))
-    objs.append(label(f"{nm}_sbt", txt, 0.78, x, y + s * 0.16, z, M['gold'], face))
+    """楼名标牌：深色底板 + 金字，底板比字大一圈
+    S/N 面底板沿 x 铺、厚度朝 y；E/W 面底板沿 y 铺、厚度朝 x。"""
+    if face in ('E', 'W'):
+        s = 1 if face == 'E' else -1
+        objs.append(box(f"{nm}_sb", 0.14, wdt, 1.10, x + s * 0.07, y, z, M['plaque']))
+        objs.append(label(f"{nm}_sbt", txt, 0.78, x + s * 0.16, y, z, M['gold'], face))
+    else:
+        s = -1 if face == 'S' else 1
+        objs.append(box(f"{nm}_sb", wdt, 0.14, 1.10, x, y + s * 0.07, z, M['plaque']))
+        objs.append(label(f"{nm}_sbt", txt, 0.78, x, y + s * 0.16, z, M['gold'], face))
 
 
 # ============================================================ 建筑原型
@@ -996,8 +1002,8 @@ def gym(nm, bid, w, d, x, y, name_cn='体育馆'):
 
 def hall(nm, bid, w, d, x, y, name_cn='报告厅', flat=False, entry='S'):
     """大礼堂：白墙 + 二层通长玻璃 + 深灰双坡顶 + 红柱雨棚
-    entry: 'S' 入口朝南（z 大侧），'N' 入口朝北（z 小侧）。航拍显示光启大礼堂
-    正门在北端山墙，故 B09 传 'N'；其余礼堂沿用默认 'S'。"""
+    entry: 'S' 入口朝南（z 大侧），'N' 入口朝北（z 小侧）。
+    注意：光启大礼堂正门朝东，走 hall_east()，不走这里。"""
     o = []
     h = 15.0
     t = WALL_T
@@ -1877,8 +1883,12 @@ def build_one(b):
     elif k == 'gym':
         gym(nm, b['id'], w, d, x, y, cn)
     elif k == 'hall':
-        # 光启大礼堂正门按航拍在北端山墙（z 小侧），其余礼堂沿用朝南
-        hall(nm, b['id'], w, d, x, y, cn, flat=True, entry='N' if nm == 'HALL' else 'S')
+        # 光启大礼堂正门朝东（+x 面，正对校门方向），用专门的 hall_east()；
+        # 注意它第 6 个参数是世界 z（内部自己 y=-z），其余小礼堂沿用 hall() 朝南。
+        if nm == 'HALL':
+            hall_east(nm, b['id'], w, d, x, cz, cn)
+        else:
+            hall(nm, b['id'], w, d, x, y, cn, flat=True)
     elif k == 'corridor':
         f0 = b.get('from_floor', 1)
         fh = 4.20
