@@ -13,7 +13,7 @@
 
 当前在用的建模脚本是 `build_v4.py`，坐标源是 `layout/layout.py`。
 旧版 `build_campus.py` / `build_v2.py` / `build_v3.py` 已归档到 `legacy/`，不要改。
-线上网页：`https://nanwai-campus.app.workbuddy.host/?sharecode=G44W72ZOKW`
+线上网页：`https://campus.huaruan.tech/`
 
 **四条红线，每段提示词里都会写：**
 

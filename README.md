@@ -2,7 +2,7 @@
 
 南昌市外国语学校九龙湖校区的可漫游三维校园。浏览器里直接走，不用装任何东西：鼠标拖拽转视角，WASD 走路，地图上点一下就能传送到对应楼栋。
 
-在线体验：<https://nanwai-campus.app.workbuddy.host/?sharecode=G44W72ZOKW>
+在线体验：<https://campus.huaruan.tech/>（备用：<https://nanwai.huaruan.tech/>）
 
 ![运动区俯瞰](docs/screenshots/sport.jpg)
 
@@ -105,14 +105,20 @@ HYPERFRAMES_FFPROBE_PATH="C:/Program Files/Shotcut/ffprobe.exe" npx hyperframes 
 
 ## 部署
 
-线上地址 <https://nanwai-campus.app.workbuddy.host/?sharecode=G44W72ZOKW> 跑在 WorkBuddy 的站点托管上，发布目录就是 `dist/`。
+线上地址 <https://campus.huaruan.tech/>，备用 <https://nanwai.huaruan.tech/>。两个域名都指向 Cloudflare Pages 项目 `nanwai-campus`，发布目录是 `_deploy_clean/`（从 `dist/` 净化而来）。
 
-**发布是整目录上传、覆盖式替换。**这两点踩过坑：
+发布命令：
 
-- 只改本地 `dist/`，线上不会变，必须在 WorkBuddy 里对这个目录重新发布一次。
+```bash
+npx wrangler@latest pages deploy ./_deploy_clean --project-name=nanwai-campus
+```
+
+**直传部署不会删除旧文件**，这点踩过坑：
+
 - `dist/` 里如果留着旧页面副本（`_index_bak*.html`、`check.html`），会一起被公开，别人能直接打开旧版。发布前挪走。
+- 不要把 `.workbuddy/`、`.edgeone/` 这类部署元数据拷进发布目录。误传的敏感文件只能删掉 Pages 项目重建。
 
-另有一个同名的 EdgeOne Pages 项目（`nanwai-campus`），默认域名有访问限制，不是线上实际入口，别对着它验收。
+另有一个同名的 EdgeOne Pages 项目（`nanwai-campus`），默认域名有访问限制，自定义域名要等实名认证，不是线上实际入口，别对着它验收。
 
 ## 参与协作
 

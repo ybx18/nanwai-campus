@@ -1,9 +1,14 @@
 {
-  "version": "v1.6",
-  "updated": "2026-12-06 11:25",
+  "version": "v1.7",
+  "updated": "2026-12-06 12:32",
   "project": "南外九龙湖校园漫游",
   "sourceOfTruth": "campus/layout/layout.py",
-  "onlineUrl": "https://nanwai-campus.app.workbuddy.host/?sharecode=G44W72ZOKW",
+  "onlineUrl": "https://campus.huaruan.tech/",
+  "onlineUrls": [
+    "https://campus.huaruan.tech/",
+    "https://nanwai.huaruan.tech/"
+  ],
+  "hosting": "Cloudflare Pages 项目 nanwai-campus",
   "files": {
     "index.html": "7f6eaf2a632e8e1003e03f1a90afe39a2b5284da84ff98e91a0330ba426a6293",
     "campus.glb": "f747b65140ee4212391bf51f26ca94a55fbe156d3159ba39a15f2f6cd94c9a2a",
@@ -15,6 +20,7 @@
   },
   "note": "协作包内文件与线上发布版本一致。任何改动必须升版本并重算校验和。",
   "changes": [
+    "上线自定义域名：campus.huaruan.tech 与 nanwai.huaruan.tech 均指向 Cloudflare Pages，HTTP 200 且模型/字体/调试接口验收通过",
     "共建名单更正：B站视频作者移入参考资料；共建名单只保留中文名「東方是什么冻鳗」；新增「恰逢时。」（指出位置错误）",
     "共建名单扩充：学生会提供平面图、天地图、试用同学；面板拆成「共建」与「参考资料」两栏",
     "字体全部改为 Noto Sans SC 开源子集（OFL 1.1）：模型 857 字 / 网页 927 字，不再依赖微软雅黑、黑体、宋体、苹方",
