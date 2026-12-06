@@ -994,8 +994,10 @@ def gym(nm, bid, w, d, x, y, name_cn='体育馆'):
     return ob
 
 
-def hall(nm, bid, w, d, x, y, name_cn='报告厅', flat=False):
-    """大礼堂：白墙 + 二层通长玻璃 + 深灰双坡顶 + 红柱雨棚"""
+def hall(nm, bid, w, d, x, y, name_cn='报告厅', flat=False, entry='S'):
+    """大礼堂：白墙 + 二层通长玻璃 + 深灰双坡顶 + 红柱雨棚
+    entry: 'S' 入口朝南（z 大侧），'N' 入口朝北（z 小侧）。航拍显示光启大礼堂
+    正门在北端山墙，故 B09 传 'N'；其余礼堂沿用默认 'S'。"""
     o = []
     h = 15.0
     t = WALL_T
@@ -1018,17 +1020,19 @@ def hall(nm, bid, w, d, x, y, name_cn='报告厅', flat=False):
                          x - w * 0.42 + w * 0.84 * i / 6, y, h + 0.70, M['steelDk']))
     else:
         roof_gable(o, nm, w, d, x, y, h + 0.28, 5.6, M['roof'], 1.15, 'x')
-    # 入口：台阶 + 大雨棚 + 红柱
+    # 入口：台阶 + 大雨棚 + 红柱（s=-1 朝南 y-d/2，s=+1 朝北 y+d/2）
+    s = 1 if entry == 'N' else -1
+    ey = y + s * d / 2
     for i in range(5):
-        o.append(box(f"{nm}_st{i}", 20.0, 0.60, 0.20, x, y - d / 2 - 0.30 - i * 0.60, 0.10 + i * 0.20, M['stoneLt']))
-    o.append(box(nm + "_can", 22.0, 5.7, 0.36, x, y - d / 2 - 2.8, 5.2, M['trim']))
+        o.append(box(f"{nm}_st{i}", 20.0, 0.60, 0.20, x, ey + s * (0.30 + i * 0.60), 0.10 + i * 0.20, M['stoneLt']))
+    o.append(box(nm + "_can", 22.0, 5.7, 0.36, x, ey + s * 2.8, 5.2, M['trim']))
     for i in range(2):
-        o.append(box(f"{nm}_rp{i}", 0.60, 0.60, 11.0, x - 8.6 + 17.2 * i, y - d / 2 - 4.9, 5.5, M['red']))
-    o.append(box(nm + "_dg", 20.0, 0.12, 4.6, x, y - d / 2 - 0.04, 2.6, M['glassLt']))
+        o.append(box(f"{nm}_rp{i}", 0.60, 0.60, 11.0, x - 8.6 + 17.2 * i, ey + s * 4.9, 5.5, M['red']))
+    o.append(box(nm + "_dg", 20.0, 0.12, 4.6, x, ey + s * 0.04, 2.6, M['glassLt']))
     for i in range(7):
-        o.append(box(f"{nm}_dgm{i}", 0.14, 0.20, 4.6, x - 10.0 + 20.0 * i / 6, y - d / 2 - 0.10, 2.6, M['frameDk']))
+        o.append(box(f"{nm}_dgm{i}", 0.14, 0.20, 4.6, x - 10.0 + 20.0 * i / 6, ey + s * 0.10, 2.6, M['frameDk']))
     if name_cn:
-        signboard(o, nm, name_cn, x, y - d / 2 - 0.10, 7.55, 11.0, 'S')
+        signboard(o, nm, name_cn, x, ey + s * 0.10, 7.55, 11.0, 'N' if entry == 'N' else 'S')
     downpipes(o, nm, x, y, w, d, h)
     ob = join(o, nm)
     if ob:
@@ -1873,7 +1877,8 @@ def build_one(b):
     elif k == 'gym':
         gym(nm, b['id'], w, d, x, y, cn)
     elif k == 'hall':
-        hall(nm, b['id'], w, d, x, y, cn, flat=True)
+        # 光启大礼堂正门按航拍在北端山墙（z 小侧），其余礼堂沿用朝南
+        hall(nm, b['id'], w, d, x, y, cn, flat=True, entry='N' if nm == 'HALL' else 'S')
     elif k == 'corridor':
         f0 = b.get('from_floor', 1)
         fh = 4.20
