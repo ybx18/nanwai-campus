@@ -401,7 +401,7 @@ body.ready #clock{opacity:1}
 <div id="loadtxt">正在载入校园</div>
 
 <div class="hud" id="clock"><b id="clk">08:05</b><span><i></i><em id="cls" style="font-style:normal">第 1 节</em></span></div>
-<div class="hud" id="compass"><span class="dir" id="dir">北</span><span class="zone" id="zone">校门广场</span></div>
+<div class="hud" id="compass"><span class="dir" id="dir">北</span><span class="zone" id="zone">校园</span></div>
 <div id="searchwrap"><input id="search" type="text" placeholder="搜建筑或地点" autocomplete="off"><div id="sug"></div></div>
 
 <div class="hud" id="mapwrap"><canvas id="map" width="360" height="360"></canvas><div id="maptitle">点地图可前往</div></div>
@@ -534,8 +534,19 @@ body.ready #clock{opacity:1}
    把出口摆到用户面前。正式脚本跑起来后会把 window.__appBooted 置为 true。 */
 (function(){
   window.__appBooted=false;
+  /* 注意：module 的 import 是静态提升的，vendor 里那几个文件没下完，
+     下面 module 的第一行都轮不到执行，__appBooted 一直是 false。
+     所以这里的等待时间要给足，并且把已等秒数显示出来，让人知道没死。 */
+  var _t0 = Date.now();
+  var _tick = setInterval(function(){
+    if(window.__appBooted){ clearInterval(_tick); return; }
+    var el = Math.round((Date.now() - _t0) / 1000);
+    var t = document.getElementById('loadtxt');
+    if(t && el >= 3) t.textContent = '正在下载渲染引擎…已等 ' + el + ' 秒（网络慢时要一两分钟）';
+  }, 1000);
   setTimeout(function(){
     if(window.__appBooted) return;
+    clearInterval(_tick);
     var b=document.getElementById('enter');
     var t=document.getElementById('loadtxt');
     var f=document.getElementById('fail');
@@ -554,7 +565,7 @@ body.ready #clock{opacity:1}
       'background:rgba(252,252,254,.94);color:#0c0e11;font-size:13px;font-weight:600;'+
       'text-decoration:none;box-shadow:0 8px 26px rgba(0,0,0,.35)';
     if(f) f.appendChild(a);
-  }, 5000);
+  }, 180000);
 })();
 </script>
 <!-- 依赖已改为相对路径，不再需要 import maps，老浏览器可直接运行 -->
@@ -862,9 +873,9 @@ const amb = new THREE.AmbientLight(0xffffff, 0.15);
 scene.add(amb);
 
 /* ---------------- player ---------------- */
-// 校门在东墙 z=+100，校园向北是 -z；出生点放在校门外的校前广场，进门往北是综合楼
-// 正门在东墙（黄岗山路），出生点在校门外东侧，朝西看门楼
-const SPAWN = new THREE.Vector3(176, 1.7, 82);
+// 校园向北是 -z；东门在东墙 z=52（门洞 z 47..57），出生点放在门外黄岗山路上（x 上限 136），
+// 正对门楼、朝西（yaw=π/2），直走就能进门。原来放在 (176,82)——门北 30m 的墙外空地，往西必被东墙挡死。
+const SPAWN = new THREE.Vector3(135, 1.7, 52);
 const player = { pos: SPAWN.clone(), yaw: Math.PI/2, pitch: 0, vel: new THREE.Vector3() };
 const EYE = 1.7, RADIUS = 0.45, WALK = 4.6, RUN = 9.4;
 const blockers = [];
@@ -1045,7 +1056,7 @@ loader.load('campus.glb' + QS_, gltf=>{
     }
     if(o.userData && o.userData.buildingId){
       const nm = o.name || '';
-      if(nm.startsWith('D_')) return;   // 装饰体量（门洞上方连廊等）不参与碰撞
+      if(nm.startsWith('D_') || nm.startsWith('GATE') || /^COR8/i.test(nm)) return;   // 装饰体量、门楼、透空连廊不参与碰撞（合并网格的包围盒会把通道堵死）
       blockers.push({ id:o.userData.buildingId, box:new THREE.Box3().setFromObject(o) });
       // 建筑底部接触阴影
       {
@@ -1061,17 +1072,28 @@ loader.load('campus.glb' + QS_, gltf=>{
   if(!blockers.length){
     root.traverse(o=>{
       if(o.isMesh){
+        const nm = o.name || '';
+        if(/^gt_/i.test(nm)) return;
+        // 长廊C8 是带顶透空连廊：只有细柱和顶棚，整体包围盒会把中轴通道堵死，
+        // 导致从广场无法走到大礼堂。柱子太细不影响走路，整体不参与碰撞。
+        if(/^COR8/i.test(nm)) return;
         const b=new THREE.Box3().setFromObject(o);
         if(b.max.y-b.min.y>5) blockers.push({ id:null, box:b });
       }
     });
   }
-  // 围墙碰撞：合并后的围墙网格不方便逐段判断，这里直接用五段盒体补上，
-  // 门洞（|x|<25.5）留空，于是只能从校门进出。
+  // 门楼门柱/过梁按包围盒挡住门洞，剔除东墙门楼区（x 108..119, z 23..81）的无主碰撞盒
+  for(let i=blockers.length-1;i>=0;i--){
+    const bx=blockers[i].box;
+    if(blockers[i].id===null && bx.min.x>=108 && bx.max.x<=119 &&
+       bx.min.z>=23 && bx.max.z<=81) blockers.splice(i,1);
+  }
+  // 围墙碰撞（v5 场地 x -142.5..123.4 / z -173.5..173.7）
+  // 东墙 x≈123 在 z=52 处留 12m 门洞；南墙 z≈174 在 x=-40 处留正门洞。
   for(const [x0,x1,z0,z1] of [
-    [-139,-137, -170,170],
-    [ 137,139, 123.5,170], [ 137,139,-170,-72.5],
-    [-139,139,-171,-169], [-139,139,169,171]
+    [-143,-141, -175,175],                              // 西墙
+    [ 122,124, -175,46], [ 122,124, 58,175],            // 东墙（东门 z=52 留洞）
+    [-143,-46, 173,175], [-34,124, 173,175]             // 南墙（正门 x=-40 留洞）
   ]){
     blockers.push({ id:null, box:new THREE.Box3(
       new THREE.Vector3(x0,0,z0), new THREE.Vector3(x1,3.2,z1)) });
@@ -1105,49 +1127,64 @@ loader.load('campus.glb' + QS_, gltf=>{
 
 /* ---------------- 建筑资料卡 ---------------- */
 const INFO = {
-  LAB: { name:'实验楼', sub:'校园西北角，围合成院', tags:['五层','U 形围合','理化生实验室'],
-    body:'西北角最大的一栋，北翼加东西两翼围出一个院子，院子中间是圆形花坛。物理、化学、生物的实验室都在这栋，实验课要提前跟老师约时间。南面正中是门厅和台阶。' },
-  GYM: { name:'体育馆', sub:'实验楼东侧', tags:['大跨屋面','长方形','大面积窗'],
-    body:'紧挨实验楼东边，长方形大跨度体量，屋顶平、檐口干净，四面开大面积高窗。下雨天的体育课全挪进来，篮球、排球、羽毛球挤在一块。' },
+  SIZHOU: { name:'四洲楼', sub:'南侧沿围墙，长条', tags:['五层','蓝坡顶','沿街'],
+    body:'校园南侧沿围墙的一栋长条形教学楼，五层，进深很浅，横着铺开六十多米。' },
+  T05: { name:'5号教学楼', sub:'北侧东部，与 2 号楼同排', tags:['五层','蓝坡顶','北翼'],
+    body:'北侧教学区的东翼，五层，和 2 号楼左右对称，两栋都是匚字形，天井朝南面的院子开。' },
+  HALLS: { name:'光启小礼堂', sub:'北侧西部，两层', tags:['两层','礼堂'],
+    body:'一座两层的小型礼堂，体量比大礼堂小得多，方方正正。' },
+  COR4: { name:'连廊C4', sub:'北侧西端，连接体', tags:['三层','连廊'],
+    body:'几栋楼之间的连廊，三层高，下雨天不用下楼就能穿过去。' },
+  COR6: { name:'连廊C6', sub:'中部，底层架空', tags:['二三层','架空'],
+    body:'二三层是连廊，底层架空，柱子沿轮廓每六米一根落地，底下能走人。' },
+  TIANYAN: { name:'天演楼', sub:'北侧西部，五层', tags:['五层','蓝坡顶'],
+    body:'中部的一栋五层教学楼，和四洲楼平行排布。' },
+  COR8: { name:'长廊C8', sub:'中轴线上，长约七十米', tags:['长廊','上方遮蔽'],
+    body:'南北向贯穿校园中轴的长廊，七十多米长，上方有遮蔽结构，高度大约到三楼。' },
+  ZIZHEN: { name:'自珍楼', sub:'东侧，紧邻东门', tags:['五层','蓝坡顶'],
+    body:'校园东侧的一栋五层教学楼，东门就在它和 5 号楼之间。' },
+  STAGE: { name:'主席台', sub:'田径场西侧', tags:['单层','面向操场'],
+    body:'田径场西侧的主席台，正对跑道，运动会和升旗仪式都在这一侧。' },
+  SEC: { name:'保卫处', sub:'北侧，靠近北入口', tags:['两层','安防'],
+    body:'北侧的两层小楼，负责门卫和校园安防。' },
+
+  GYM: { name:'室内体育馆', sub:'田径场南边', tags:['大跨屋面','长方形','大面积窗'],
+    body:'田径场南侧，长方形大跨度体量，屋顶平、檐口干净，四面开大面积高窗。下雨天的体育课全挪进来，篮球、排球、羽毛球挤在一块。' },
   HALL: { name:'报告厅', sub:'体育馆正南，独立一栋', tags:['两层','灰色屋顶','集会讲座'],
     body:'一栋独立的长方形建筑，不跟体育馆连在一起，白色外墙配灰色屋顶。全校集会、讲座、文艺汇演都在这里，散场时人从台阶上漫下来。' },
-  T02: { name:'2号教学楼', sub:'西侧中上部，实验楼南', tags:['五层','蓝坡顶','中院西翼'],
-    body:'西侧中院靠西的那一条，五层，蓝坡顶。和 4 号楼、北翼一起围出一个长条形的院子，院子里有一块椭圆草坪。' },
-  T04: { name:'4号教学楼', sub:'2 号东南，中院东翼', tags:['五层','蓝坡顶','中院东翼'],
-    body:'跟 2 号楼隔院相望，在院子东边。上午最后一节课在这栋的人，下课铃一响往南走几步就到食堂。' },
-  T03: { name:'3号教学楼', sub:'西南部，几栋连成一组', tags:['五层','组合式','近正门'],
-    body:'几栋连在一起的一组，南面有一条横翼把东西两条竖翼串起来，正中是玻璃门厅。往南就是正门和校前广场。' },
-  T07: { name:'1号教学楼', sub:'最南侧偏西', tags:['五层','蓝坡顶','靠南墙'],
-    body:'校园最靠南、也最靠西的一栋，几个相邻楼体拼成一组，南边就是南墙和墙外的绿化带。楼层高一点的位置，从窗户能看到整个运动场。' },
-  CAN: { name:'食堂', sub:'中央偏北，运动场南侧', tags:['三层','蓝坡顶','中午最挤'],
-    body:'运动场正南，全校人流最集中的地方。中午第四节下课，队伍能从门口排到台阶下面。西北边就是室外球场。' },
-  ZH: { name:'综合楼', sub:'中南部，正门北侧', tags:['五层','行政办公','会议室'],
-    body:'进正门往北一拐就是它。办公室、会议室和几间专用教室都在这栋，家长来学校一般先到这里，走廊里常年贴着通知和喜报。' },
-  TCH: { name:'教师值班用房', sub:'中部偏东，人工湖南', tags:['四层','体量最小','挨着水景'],
-    body:'值班老师晚上住的地方，体量比宿舍小一截，北边就是人工湖。晚上湖边那一圈灯亮起来，从值班室窗口看得最清楚。' },
-  D01: { name:'女生宿舍', sub:'东北部，跑道东南', tags:['多层','狭长','窗户多'],
-    body:'东北角上一栋狭长的宿舍楼，窗户开得很密。北边不远就是北门，西边是运动场的弯道。' },
-  D02: { name:'男生宿舍', sub:'东侧中部，女宿南', tags:['多层','长条形','靠球场'],
-    body:'在女生宿舍南边，一北一南排着。东边紧挨着几片室外球场，傍晚打到路灯亮，宿舍这边的窗户全开着。' }
+  T02: { name:'2号教学楼', sub:'北侧中部，天演楼东', tags:['五层','蓝坡顶','北翼'],
+    body:'北侧教学区中部的一条，五层，蓝坡顶，匚字形，天井朝南面的院子开。' },
+
+
+
+  CAN: { name:'食堂', sub:'校园中部，田径场东南', tags:['三层','蓝坡顶','中午最挤'],
+    body:'田径场东南面，全校人流最集中的地方。中午第四节下课，队伍能从门口排到台阶下面。' },
+
+  TCH: { name:'教师值班用房', sub:'东北部，景观池东面', tags:['四层','体量最小','挨着水景'],
+    body:'值班老师晚上住的地方，体量比宿舍小一截，西边就是景观池。晚上池边那一圈灯亮起来，从值班室窗口看得最清楚。' },
+  D01: { name:'女生宿舍', sub:'校园北部，田径场东侧', tags:['多层','狭长','窗户多'],
+    body:'北边一栋狭长的宿舍楼，窗户开得很密。东边不远就是北门，西边是田径场的弯道。' },
+  D02: { name:'男生宿舍', sub:'东北部，女宿东面', tags:['多层','长条形','靠球场'],
+    body:'在女生宿舍东边，一西一东排着。北边是几片室外球场，傍晚打到路灯亮，宿舍这边的窗户全开着。' }
 };
 const SITE_INFO = {
-  gate:{ name:'校门', sub:'南墙中段，正门', tags:['石材过梁','万国旗','钟楼'], x:-57, z:156, yaw:0,
+  gate:{ name:'校门', sub:'东墙中段，门楼与钟楼', tags:['石材过梁','万国旗','钟楼'], x:112, z:52, yaw:1.5708,
     body:'一整块白色石材过梁挑在两根门垛上，门额是金字校名，中英文两行。梁顶立着一整排万国旗，二十来面，风一过就挨个翻。过梁东端连着灰石钟楼，四面都是钟面。门外就是黄岗山路。进门先是一大片铺装广场，中轴上一路排着三段钥匙形花坛。2017 年 1 月，九龙湖校区从这里正式启用。' },
-  plaza:{ name:'校前广场', sub:'校门内，综合楼与教学楼之间', tags:['铺装广场','校训墙','钥匙形花坛'], x:-57, z:128, yaw:0,
+  plaza:{ name:'校前广场', sub:'东门内，长廊与自珍楼之间', tags:['铺装广场','校训墙','钥匙形花坛'], x:96, z:52, yaw:1.5708,
     body:'进门这一大片铺装就是校前广场。中轴从门口往里排着三段花坛：最靠门一段花池，中间立着白色校训石；接着是最大的圆坛，外圈绿篱、圆心是深色旱溪；再往里第二个圆坛，草坪上用绿篱拼出 NCFLS。广场一侧立着校训墙，刻着「明德敬业，正己立人」。' },
-  track:{ name:'运动场', sub:'校园北部，长轴东西', tags:['八道跑道','足球场','升旗台'], x:82, z:-136, yaw:0,
-    body:'八道红色塑胶跑道围着一块标准足球场，长轴横在校园北部，外侧就是围墙。跑道外侧一排六个球场分成两组，中间夹着升旗台——全校升旗仪式就站在这块场地上，旗杆两根，国旗和校旗。全校只此一处旗杆，广场上没有。运动会开幕式、跑操、体测都在这里；跑道的另一侧是体育馆和实验楼。' },
-  courts:{ name:'室外球场', sub:'校园东侧，紧贴东墙', tags:['三片球场','高围网','傍晚最挤'], x:206, z:-12, yaw:1.5708,
-    body:'东墙内侧三片室外球场，蓝绿场地配砖红内场，四周拉着高围网，东边就是围墙。体育课分散活动的时候这里最挤，傍晚的野球局能打到路灯亮。' },
-  water:{ name:'景观池', sub:'食堂东南，教师值班用房西北', tags:['叠石驳岸','曲桥','六角亭'], x:48, z:-22, yaw:3.1416,
-    body:'食堂东南一池浅水，四周叠石驳岸，一座曲桥折进去，尽头是红柱黑瓦的六角攒尖亭。中午这里没什么人，安静得能听见水声。' }
+  track:{ name:'田径场', sub:'校园西北，长轴南北', tags:['八道跑道','足球场','升旗台'], x:-72.1, z:-68.4, yaw:0,
+    body:'八道红色塑胶跑道围着一块标准足球场，长轴南北，斜摆在校园西北角，外侧就是围墙。跑道东侧一排球场，中间夹着升旗台——全校升旗仪式就站在这块场地上，旗杆两根，国旗和校旗。全校只此一处旗杆，广场上没有。运动会开幕式、跑操、体测都在这里；跑道南边是室内体育馆和光启大礼堂。' },
+  courts:{ name:'室外球场', sub:'田径场东侧球场群', tags:['球类场地','高围网','傍晚最挤'], x:-14.0, z:-75.0, yaw:1.5708,
+    body:'田径场东侧散落着几片室外球场，蓝绿场地配砖红内场，四周拉着高围网。体育课分散活动的时候这里最挤，傍晚的野球局能打到路灯亮。' },
+  water:{ name:'景观池', sub:'食堂北侧，教师值班用房西面', tags:['叠石驳岸','曲桥','六角亭'], x:24.9, z:-55.4, yaw:3.1416,
+    body:'食堂北面一池浅水，四周叠石驳岸，一座曲桥折进去，尽头是红柱黑瓦的六角攒尖亭。中午这里没什么人，安静得能听见水声。' }
 };
 /* ---------------- 输入 ---------------- */
 const keys={};
 addEventListener('keydown', e=>{
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   keys[e.code]=true;
-  if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); toast('已回到校前广场'); } }
+  if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); toast('已回到校门口'); } }
   if(e.code==='KeyV') setFlying(!flying);
   if(e.code==='KeyF'){ setOverlook(!overlook); }
   if(e.code==='KeyT') setTime(timeIdx+1);
@@ -1301,40 +1338,48 @@ function resolve(p){
     }
   }
   // 校园边界：校门开口可出入校前广场
-  p.z=Math.max(-206, Math.min(196, p.z));
-  if(p.z > -150 || Math.abs(p.x) > 70) p.x=Math.max(-160, Math.min(160, p.x));
-  else p.x=Math.max(-118, Math.min(118, p.x));
+  // v5 场地边界（围墙外留 12m 缓冲）
+  p.z=Math.max(-186, Math.min(186, p.z));
+  p.x=Math.max(-155, Math.min(136, p.x));
 }
 
 /* ---------------- HUD ---------------- */
 const DIRS=['北','东北','东','东南','南','西南','西','西北'];
 const dirEl=document.getElementById('dir'), zoneEl=document.getElementById('zone');
+let pinnedPlace=null, pinnedUntil=0;   // 传送后短暂锁定地点名，避免坐标判断落在空地上显示「校园」
 // 与 meta.zones 对齐，再补几个细分区域（坐标 = 模型 campus.glb 一致：z 负为北）
+// v5 新场地坐标，数据源 dist/campus_meta.json 的 zones（17 栋建筑）
+// 另补运动场、景观池、广场、校门四处场地要素
 const ZONES=[
-  {x:-153.5,z:-155.0,r:56,n:'实验楼'},
-  {x:-68.0,z:-169.0,r:39,n:'体育馆'},
-  {x:-64.0,z:-92.0,r:48,n:'报告厅'},
-  {x:-193.0,z:-53.0,r:49,n:'2号教学楼'},
-  {x:-110.0,z:-53.0,r:49,n:'4号教学楼'},
-  {x:-193.0,z:62.0,r:56,n:'1号教学楼'},
-  {x:-113.0,z:62.0,r:56,n:'3号教学楼'},
-  {x:-5.0,z:-2.0,r:31,n:'食堂'},
-  {x:14.0,z:88.0,r:36,n:'综合楼'},
-  {x:112.0,z:62.0,r:34,n:'教师值班用房'},
-  {x:159.0,z:-18.0,r:34,n:'女生宿舍'},
-  {x:160.0,z:76.0,r:33,n:'男生宿舍'},
-  {x:82.0,z:-136.0,r:62,n:'运动场'},
-  {x:48.0,z:-22.0,r:18,n:'景观池'},
-  {x:206.0,z:-12.0,r:30,n:'室外球场'},
-  {x:-57.0,z:128.0,r:32,n:'校前广场'},
-  {x:-57.0,z:156.0,r:15,n:'正门'}
+  {x:-76.8,z:133.8,r:29.7,n:'四洲楼'},
+  {x:-6.8,z:114.0,r:34.4,n:'2号教学楼'},
+  {x:-85.2,z:113.9,r:14.5,n:'光启小礼堂'},
+  {x:-104.4,z:113.7,r:14.2,n:'连廊C4'},
+  {x:68.3,z:113.2,r:34.5,n:'5号教学楼'},
+  {x:-37.6,z:101.8,r:11.3,n:'连廊C6'},
+  {x:-79.2,z:94.2,r:27.9,n:'天演楼'},
+  {x:4.0,z:52.6,r:32.5,n:'长廊C8'},
+  {x:-41.8,z:51.1,r:31.4,n:'光启大礼堂'},
+  {x:-101.2,z:50.2,r:25.1,n:'室内体育馆'},
+  {x:82.7,z:9.6,r:22.9,n:'自珍楼'},
+  {x:24.0,z:-4.6,r:30.3,n:'食堂'},
+  {x:84.8,z:-55.4,r:23.4,n:'教师值班用房'},
+  {x:-122.5,z:-72.1,r:11.2,n:'主席台'},
+  {x:25.8,z:-106.2,r:22.8,n:'女生宿舍'},
+  {x:80.2,z:-106.7,r:22.8,n:'男生宿舍'},
+  {x:13.5,z:-152.4,r:11.8,n:'保卫处'},
+  {x:-72.1,z:-68.4,r:80.0,n:'田径场'},
+  {x:24.9,z:-55.4,r:21.0,n:'景观池'},
+  {x:-40.0,z:150.0,r:32,n:'校前广场'},
+  {x:112.0,z:52.0,r:20,n:'东门'},
+  {x:-40.0,z:173.7,r:16,n:'正门'}
 ];
 const fpsEl=document.getElementById('fps');
 let fpsT=performance.now(), fpsN=0, mapTick=0;
 
 /* ---------------- 小地图 ---------------- */
 const mapCv=document.getElementById('map'), mctx=mapCv.getContext('2d');
-const MAP={x0:-228,x1:236,z0:-228,z1:156};
+const MAP={x0:-200,x1:180,z0:-190,z1:190};
 function mx(x){ return (x-MAP.x0)/(MAP.x1-MAP.x0)*mapCv.width; }
 function mz(z){ return (z-MAP.z0)/(MAP.z1-MAP.z0)*mapCv.height; }
 function mw(v){ return v/(MAP.x1-MAP.x0)*mapCv.width; }
@@ -1344,32 +1389,27 @@ function drawMap(){
   const W=mapCv.width, H=mapCv.height;
   mctx.clearRect(0,0,W,H);
   mctx.fillStyle='#eef1f4'; mctx.fillRect(0,0,W,H);
-  // 城市道路（模型整体旋转 90° 后的东西/南北向）
-  mctx.fillStyle='#e0e5e9';
-  mctx.fillRect(mx(-248)-mw(7), 0, mw(15), H);
-  mctx.fillRect(0, mz(-260)-mh(7), W, mh(15));
-  mctx.fillRect(0, mz(184)-mh(7), W, mh(15));
-  // 校园范围 464×384 + 粉色环路
+  // 校园范围（v5 实测 -142.5~123.4 / -173.5~173.7）+ 环路
   mctx.fillStyle='#e2ecdd';
-  mctx.fillRect(mx(-228), mz(-228), mw(464), mh(384));
-  mctx.strokeStyle='#cf9a96'; mctx.lineWidth=Math.max(3, mw(7.6));
+  mctx.fillRect(mx(-142.5), mz(-173.5), mw(265.9), mh(347.2));
+  mctx.strokeStyle='#cf9a96'; mctx.lineWidth=Math.max(3, mw(5.5));
   mctx.lineJoin='round';
   mctx.beginPath();
-  mctx.roundRect(mx(-220), mz(-220), mw(448), mh(368), Math.max(3, mw(16)));
+  mctx.roundRect(mx(-136), mz(-167), mw(253), mh(334), Math.max(3, mw(12)));
   mctx.stroke();
-  // 跑道：东西长轴 158×84
-  mctx.strokeStyle='#c27266'; mctx.lineWidth=Math.max(4, mw(9.8));
+  // 田径场：南北长轴 92×177（OSM 实测）
+  mctx.strokeStyle='#c27266'; mctx.lineWidth=Math.max(4, mw(7.5));
   mctx.beginPath();
-  mctx.ellipse(mx(82), mz(-136), mw(79), mh(43), 0, 0, Math.PI*2);
+  mctx.ellipse(mx(-72.1), mz(-68.4), mw(46), mh(88.5), 0, 0, Math.PI*2);
   mctx.stroke();
-  // 室外球场（东墙内侧）
+  // 球场群（layout.COURTS 实测位置）
   mctx.fillStyle='#a9c6cc';
-  mctx.fillRect(mx(206)-mw(20), mz(-59), mw(40), mh(92));
-  mctx.fillRect(mx(28)-mw(17), mz(-80), mw(114), mh(20));
+  for(const c of [[-115.1,17.3,23.6,32.8],[-21.1,14.8,25.6,31.3],[-14.3,-42.7,18.1,44.3],[-14.0,-112.7,17.8,64.1],[66.3,-152.7,18.5,33.4],[84.8,-152.7,18.5,33.4]])
+    mctx.fillRect(mx(c[0])-mw(c[2])/2, mz(c[1])-mh(c[3])/2, mw(c[2]), mh(c[3]));
   // 景观池
   mctx.fillStyle='#a8ccd8';
   mctx.beginPath();
-  mctx.ellipse(mx(48), mz(-22), mw(29), mh(17), 0, 0, Math.PI*2);
+  mctx.ellipse(mx(24.9), mz(-55.4), mw(20), mh(13), 0, 0, Math.PI*2);
   mctx.fill();
   // 建筑
   const kindColor={ teaching:'#8ea9c4', admin:'#d8bb7e', gym:'#9fbdb4',
@@ -1441,26 +1481,26 @@ function stepBeacon(dt){
 /* ---------------- 传送 ---------------- */
 // 坐标与 campus_meta.json 一致：z 负为北，z 正为南
 const TPOINTS=[
-  {n:'校外道路', s:'门外看门楼', p:[-57.0,186.0], yaw:0.0000},
-  {n:'校门', s:'进门正对广场与花坛', p:[-57.0,150.0], yaw:0.0000},
-  {n:'校前广场', s:'钥匙形花坛与校训墙', p:[-57.0,130.0], yaw:0.0000},
-  {n:'正门', s:'南侧主入口', p:[-57.0,156.0], yaw:0.0000},
-  {n:'实验楼', s:'西侧最北，围合成院', p:[-153.5,-94.0], yaw:0.0000},
-  {n:'体育馆', s:'实验楼东侧，大跨平顶', p:[-108.5,-142.0], yaw:-1.5708},
-  {n:'报告厅', s:'体育馆正南，独立体量', p:[-103.0,-56.0], yaw:-1.5708},
-  {n:'2号教学楼', s:'2 号西翼，中院北', p:[-193.0,2.0], yaw:0.0000},
-  {n:'4号教学楼', s:'2 号东南，中院东', p:[-110.0,2.0], yaw:0.0000},
-  {n:'1号教学楼', s:'南院西翼，最南一栋', p:[-193.0,124.0], yaw:0.0000},
-  {n:'3号教学楼', s:'南院东翼，近正门', p:[-113.0,124.0], yaw:0.0000},
-  {n:'食堂', s:'跑道正南', p:[-5.0,35.0], yaw:0.0000},
-  {n:'综合楼', s:'正门以北，行政办公', p:[14.0,130.0], yaw:0.0000},
-  {n:'教师值班用房', s:'人工湖南，体量最小', p:[77.0,84.0], yaw:-1.5708},
-  {n:'女生宿舍', s:'东北角，跑道东南', p:[119.0,3.0], yaw:-1.5708},
-  {n:'男生宿舍', s:'东侧中部，球场西', p:[125.0,97.0], yaw:-1.5708},
-  {n:'运动场', s:'六片球场夹着升旗台', p:[82.0,-68.0], yaw:0.0000},
-  {n:'景观池', s:'曲桥与景观岛', p:[48.0,4.0], yaw:0.0000},
-  {n:'室外球场', s:'东侧三片球场', p:[206.0,44.0], yaw:0.0000},
-  {n:'北门', s:'东墙上的侧门', p:[228.0,-40.0], yaw:-1.5708}
+  {n:'校外道路', s:'东墙外，正对门楼', p:[136.0,52.0], yaw:-1.5708},
+  {n:'校门', s:'东门门楼下', p:[112.0,52.0], yaw:0.0000},
+  {n:'校门内广场', s:'门内回望门楼', p:[100.0,52.0], yaw:1.5708},
+  {n:'景观花坛', s:'圆环与扇形绿岛', p:[25.0,78.0], yaw:0.0000},
+  {n:'田径场', s:'跑道中央草皮', p:[-72.1,-68.4], yaw:0.0000},
+  {n:'主席台', s:'跑道西侧，正对操场', p:[-123.1,-68.4], yaw:1.5708},
+  {n:'食堂', s:'楼前空地', p:[24.0,34.6], yaw:0.0000},
+  {n:'室内体育馆', s:'楼前空地', p:[-101.2,81.4], yaw:0.0000},
+  {n:'光启大礼堂', s:'楼前空地', p:[-41.8,84.0], yaw:0.0000},
+  {n:'光启小礼堂', s:'楼前空地', p:[-85.2,141.1], yaw:0.0000},
+  {n:'四洲楼', s:'楼前空地', p:[-76.8,155.9], yaw:0.0000},
+  {n:'天演楼', s:'楼前空地', p:[-79.2,115.8], yaw:0.0000},
+  {n:'2号教学楼', s:'楼前空地', p:[-6.8,156.4], yaw:0.0000},
+  {n:'5号教学楼', s:'楼前空地', p:[68.3,155.6], yaw:0.0000},
+  {n:'自珍楼', s:'楼前空地', p:[82.7,33.9], yaw:0.0000},
+  {n:'女生宿舍', s:'楼前空地', p:[25.8,-80.3], yaw:0.0000},
+  {n:'男生宿舍', s:'楼前空地', p:[80.2,-80.8], yaw:0.0000},
+  {n:'保卫处', s:'楼前空地', p:[13.5,-130.0], yaw:0.0000},
+  {n:'景观池', s:'水面与岸线', p:[24.9,-21.4], yaw:0.0000},
+  {n:'室外球场', s:'跑道东侧球场群', p:[-14.0,-75.0], yaw:0.0000}
 ];
 function buildTeleport(){
   const g=document.getElementById('tpgrid');
@@ -1470,6 +1510,7 @@ function buildTeleport(){
     b.className='tpbtn';
     b.innerHTML=t.n+'<small>'+t.s+'</small>';
     b.onclick=()=>{
+      pinnedPlace=t.n; pinnedUntil=performance.now()+9000;
       player.pos.set(t.p[0], EYE, t.p[1]);
       player.yaw=t.yaw; player.pitch=-0.04; player.vel.set(0,0,0);
       walkTo=null; if(walkRing) walkRing.visible=false;
@@ -1616,6 +1657,7 @@ const TIMES = [
    fog:FOG_NIGHT, fn:190, ff:920, top:0x0a1730, mid:0x1a3050, bot:0x0c1620, orb:0xdce8f5, emiss:0.95}
 ];
 let timeIdx = 1;
+const AUTO_TIME = false;   // 自动昼夜切换开关：false=只走校历时钟，不自动换光（手动 T 键 / 时间按钮仍可用）
 function setTime(i, sync){
   timeIdx = ((i % 4) + 4) % 4;
   if(sync){ schoolMin=[7.0,10.0,18.2,20.4][timeIdx]*60; lastBell=-1; }
@@ -1655,11 +1697,11 @@ document.getElementById('time').onclick=()=>setTime(timeIdx+1, true);
 /* ---------------- 校园里的人 ---------------- */
 const NPCS = [];
 const ROUTES = [
-  { pts:[[28,78],[28,20],[28,-30]], speed:1.15, n:4 },                // 生活区主路（南北）
-  { pts:[[136,82],[110,82],[62,82]], speed:1.05, n:4 },               // 正门进校路
-  { pts:[[70,66],[120,66],[120,86]], speed:1.05, n:3 },               // 校前广场
-  { pts:[[-80,-56],[-46,-24],[8,-6]], speed:1.2, n:3 },               // 实验楼往食堂方向
-  { pts:[[56,30],[70,2],[76,-12]], speed:1.3, n:3 }                   // 食堂到景观池
+  { pts:[[40,-75],[40,-95],[40,-125]], speed:1.15, n:4 },             // 宿舍区主路（南北）
+  { pts:[[-40,160],[-40,130],[-40,95]], speed:1.05, n:4 },            // 正门进校路
+  { pts:[[110,45],[75,45],[40,45]], speed:1.05, n:3 },                // 东门进校路
+  { pts:[[-100,20],[-60,10],[-20,5]], speed:1.2, n:3 },               // 体育馆往礼仪堂方向
+  { pts:[[24,28],[40,-20],[35,-42]], speed:1.3, n:3 }                 // 食堂到景观池
 ];
 function makeStudent(){
   const g = new THREE.Group();
@@ -1819,8 +1861,8 @@ function bell(){
    以后组员录到真实铃声 / 课间人声，在 AMB.real 里挂上去就能顶掉合成音。 */
 const AMB={on:true,ready:false,master:null,windG:null,leafG:null,crowdG:null,
            cur:{wind:0.10,leaf:0.055,crowd:0},stepAcc:0,birdIn:4,acc:0,real:{}};
-const CROWD_W={'食堂':1.0,'室外球场':0.55,'运动场':0.50,'体育馆':0.40,
-               '校前广场':0.36,'正门':0.32,'北门':0.20,'景观池':0.18,'综合楼':0.28};
+const CROWD_W={'食堂':1.0,'田径场':0.50,'室内体育馆':0.40,
+               '校前广场':0.36,'东门':0.32,'正门':0.20,'景观池':0.18,'光启大礼堂':0.28};
 
 function ambNoise(){          // 棕噪声：低频重、听感像风，比白噪声自然
   const n=AC.sampleRate*4, buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0);
@@ -2016,7 +2058,7 @@ function stepCampus(dt){
     schoolMin += dt*18;                    // 18 倍速，一节课约 3 分钟
     const m=((schoolMin%1440)+1440)%1440;
     const p=periodOf(m);
-    if(p!==timeIdx) setTime(p);
+    if(AUTO_TIME && p!==timeIdx) setTime(p);
     for(const [h,mi] of PERIODS){
       const t=h*60+mi;
       if(lastBell<t && m>=t && m-t<0.6){ lastBell=t; bell(); }
@@ -2030,14 +2072,14 @@ function stepCampus(dt){
 
 /* ---------------- 打卡系统 ---------------- */
 const BADGES=[
-  {n:'校前广场', x:-57, z:128},
-  {n:'校门', x:-57, z:156},
-  {n:'综合楼', x:14, z:88},
-  {n:'3号教学楼', x:-113, z:62},
-  {n:'运动场', x:82, z:-136},
-  {n:'实验楼', x:-153.5, z:-155},
-  {n:'体育馆', x:-68, z:-169},
-  {n:'宿舍区', x:150, z:-40}
+  {n:'校前广场', x:96, z:52},
+  {n:'校门', x:112, z:52},
+  {n:'四洲楼', x:-76.8, z:120},
+  {n:'室内体育馆', x:-101.2, z:30},
+  {n:'田径场', x:-40, z:-68.4},
+  {n:'食堂', x:24, z:25},
+  {n:'景观池', x:24.9, z:-35},
+  {n:'女生宿舍', x:25.8, z:-85}
 ];
 const badgeDone=new Set();
 function initBadges(){
@@ -2300,24 +2342,24 @@ searchEl.addEventListener('keydown',e=>{
 // 地面路径必然穿楼，这里改成 32 米高的航拍巡游：不穿模、看得全，和自由漫游互补
 let touring=false, tourT=0, tourHold=0, tourSeg=0, tourName='';
 const TOUR=[
-  {n:'校外', id:'gate', p:[-57,206], look:[-57,150]},
-  {n:'校门', id:'gate', p:[-57,178], look:[-57,150]},
-  {n:'校前广场', id:'plaza', p:[-57,150], look:[-57,112]},
-  {n:'综合楼', id:'ZH', p:[14.0,154.0], look:[14.0,88.0]},
-  {n:'3号教学楼', id:'T03', p:[-113.0,136.0], look:[-113.0,62.0]},
-  {n:'1号教学楼', id:'T07', p:[-193.0,136.0], look:[-193.0,62.0]},
-  {n:'2号教学楼', id:'T02', p:[-193.0,14.0], look:[-193.0,-53.0]},
-  {n:'4号教学楼', id:'T04', p:[-110.0,14.0], look:[-110.0,-53.0]},
-  {n:'报告厅', id:'HALL', p:[-64.0,-26.0], look:[-64.0,-92.0]},
-  {n:'体育馆', id:'GYM', p:[-68.0,-112.0], look:[-68.0,-169.0]},
-  {n:'实验楼', id:'LAB', p:[-153.5,-82.0], look:[-153.5,-155.0]},
-  {n:'食堂', id:'CAN', p:[-5.0,47.0], look:[-5.0,-2.0]},
-  {n:'运动场', id:'track', p:[82,-60], look:[82,-136]},
-  {n:'女生宿舍', id:'D01', p:[159.0,33.0], look:[159.0,-18.0]},
-  {n:'男生宿舍', id:'D02', p:[160.0,127.0], look:[160.0,76.0]},
-  {n:'教师值班用房', id:'TCH', p:[112.0,114.0], look:[112.0,62.0]},
-  {n:'景观池', id:'water', p:[48,30], look:[48,-22]},
-  {n:'室外球场', id:'courts', p:[170,30], look:[206,-12]}
+  {n:'校门', id:'gate', p:[118,52], look:[95,52]},
+  {n:'校前广场', id:'plaza', p:[96,90], look:[96,52]},
+  {n:'四洲楼', id:'SIZHOU', p:[-76.8,170], look:[-76.8,133.8]},
+  {n:'2号教学楼', id:'T02', p:[-6.8,150], look:[-6.8,114]},
+  {n:'光启小礼堂', id:'HALLS', p:[-85.2,150], look:[-85.2,113.9]},
+  {n:'5号教学楼', id:'T05', p:[68.3,150], look:[68.3,113.2]},
+  {n:'天演楼', id:'TIANYAN', p:[-79.2,130], look:[-79.2,94.2]},
+  {n:'长廊C8', id:'COR8', p:[4,90], look:[4,52.6]},
+  {n:'光启大礼堂', id:'HALL', p:[-41.8,88], look:[-41.8,51.1]},
+  {n:'室内体育馆', id:'GYM', p:[-101.2,88], look:[-101.2,50.2]},
+  {n:'自珍楼', id:'ZIZHEN', p:[82.7,47], look:[82.7,9.6]},
+  {n:'食堂', id:'CAN', p:[24,28], look:[24,-4.6]},
+  {n:'田径场', id:'track', p:[-72.1,-8], look:[-72.1,-68.4]},
+  {n:'主席台', id:'STAGE', p:[-122.5,-40], look:[-122.5,-72.1]},
+  {n:'景观池', id:'water', p:[24.9,-25], look:[24.9,-55.4]},
+  {n:'女生宿舍', id:'D01', p:[25.8,-76], look:[25.8,-106.2]},
+  {n:'男生宿舍', id:'D02', p:[80.2,-76], look:[80.2,-106.7]},
+  {n:'保卫处', id:'SEC', p:[13.5,-122], look:[13.5,-152.4]}
 ];
 const TOUR_H = 32;
 function startTour(){
@@ -2470,7 +2512,8 @@ window.__dbg={
   },
   night(v){ setTime(v?3:1, true); }, time(i){ setTime(i, true); },
   goto(i){ const t=TPOINTS[i]; player.pos.set(t.p[0],EYE,t.p[1]); player.yaw=t.yaw; player.pitch=-0.04;
-    player.vel.set(0,0,0); walkTo=null; if(walkRing) walkRing.visible=false; },
+    player.vel.set(0,0,0); walkTo=null; if(walkRing) walkRing.visible=false;
+    pinnedPlace=t.n; pinnedUntil=performance.now()+9000; },
   resolveAt(x,y,z){ const v=new THREE.Vector3(x,y,z); resolve(v); return v.toArray().map(n=>+n.toFixed(2)); },
   pump(n){ n=n||30; for(let i=0;i<n;i++) frame(1/60); return this.state(); },
   pickNow(){ return pick(); },
@@ -2602,12 +2645,18 @@ function frame(dt){
     }
     const a=((-player.yaw*180/Math.PI)%360+360)%360;
     dirEl.textContent=DIRS[Math.round(a/45)%8];
+    // 传送后锁定地点名：传送点常落在楼前空地，坐标判断容易落到邻居或空地
+    if(pinnedPlace){
+      const t=TPOINTS.find(v=>v.n===pinnedPlace);
+      if(performance.now()>pinnedUntil || !t ||
+         Math.hypot(player.pos.x-t.p[0], player.pos.z-t.p[1])>22) pinnedPlace=null;
+    }
     let best=null, bd=1e9;
     for(const z of ZONES){
       const d=Math.hypot(player.pos.x-z.x, player.pos.z-z.z);
       if(d<z.r && d<bd){ bd=d; best=z; }
     }
-    zoneEl.textContent = flying ? '空中视角' : (best ? best.n : '校园');
+    zoneEl.textContent = flying ? '空中视角' : (pinnedPlace || (best ? best.n : '校园'));
 
     if(performance.now()-tipT>180 && !flying){
       tipT=performance.now();

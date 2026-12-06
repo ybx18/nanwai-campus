@@ -11,7 +11,7 @@
 
 仓库：`https://gitea.1536acef.top/silence/campus`
 
-当前在用的建模脚本是 `build_v4.py`，坐标源是 `layout/layout.py`。
+当前在用的建模脚本是 `build.py`（生成层），坐标源是根目录 `layout.py`（数据层）。
 旧版 `build_campus.py` / `build_v2.py` / `build_v3.py` 已归档到 `legacy/`，不要改。
 线上网页：`https://campus.huaruan.tech/`
 
@@ -36,8 +36,8 @@
 【例如：从操场那边看，食堂的屋顶是坡的，但航拍里明明是平顶铺满太阳能板】
 
 请你：
-1. 先读 README.md、CONTRIBUTING.md、build_v4.py 的开头注释，理解项目结构
-2. 定位问题对应的代码。建模脚本是 build_v4.py，坐标在 layout/layout.py，
+1. 先读 README.md、CONTRIBUTING.md、build.py 与 layout.py 的开头注释，理解项目结构
+2. 定位问题对应的代码。建模脚本是 build.py，坐标在根目录 layout.py，
    旧版脚本都在 legacy/ 里，不要动它们
 3. 修复这个问题，改动尽量小，只动必要的文件
 4. 从 main 开一个分支，名字用 fix/简短英文说明，例如 fix/canteen-roof
@@ -51,7 +51,7 @@
 - 不要提交任何包含真实姓名、邮箱、手机号、问卷内容的文件
 - 不要改 legacy/ 目录
 - 不要提交本地截图或临时文件
-- 改完模型的话，必须同时提交 build_v4.py 和重新生成的 dist/campus.glb
+- 改完模型的话，必须同时提交 build.py、layout.py 和重新生成的 dist/campus.glb
 
 如果你不确定怎么修，先告诉我你的判断和准备改哪几行，等我确认再动手。
 ```

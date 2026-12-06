@@ -45,7 +45,7 @@ git checkout -b fix/track-flag-position
 只提交你要改的文件，别 `git add .`（仓库里有一堆本地调试产物）：
 
 ```bash
-git add build_v4.py layout/layout.py
+git add build.py layout.py
 git commit -m "fix(track): 升旗台移到跑道外侧两组球场之间"
 ```
 
@@ -60,7 +60,7 @@ fix(track): 升旗台移到跑道外侧两组球场之间
 原先建在场地北缘内侧。台身改为 20x9m，双旗杆。
 ```
 
-一次提交解决一个问题。改完模型记得把 `build_v4.py` 和 `dist/campus.glb` 一起提交，否则别人拉下来看到的还是旧模型。
+一次提交解决一个问题。改完模型记得把 `build.py`、`layout.py` 和 `dist/campus.glb` 一起提交，否则别人拉下来看到的还是旧模型。
 
 ## 四、推送
 

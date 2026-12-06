@@ -8,13 +8,13 @@
 
 ## 项目内容
 
-> 根目录只维护 `build_v4.py`。v1~v3 的建模脚本、旧元数据和一次性补丁脚本已归档到 [`legacy/`](legacy/README.md)，仅作历史参考，不要当数据源用。
+> 根目录维护 `build.py`（生成层）和 `layout.py`（数据层）。建模系统已在 v5 重写：数据只放 `layout.py`，生成逻辑只在 `build.py`。旧版脚本与元数据归档在 [`legacy/`](legacy/README.md)，仅作历史参考，不要当数据源用。
 
 | 模块 | 说明 |
 | --- | --- |
 | `dist/` | 正在运行的网页。单页应用，入口 `index.html`，模型 `campus.glb` |
-| `build_v4.py` | 整个校园的 Blender 程序化建模脚本，一栋楼一个函数，坐标全部来自 `layout/` |
-| `layout/` | 场地尺寸表。跑道、球场、广场、围墙的位置都从这里读，改布局只改这一处 |
+| `build.py` | Blender 程序化建模脚本（生成层），只读 `layout.py`，不写死坐标 |
+| `layout.py` | 总平面数据层，建筑多边形轮廓 + 跑道/球场/广场/围墙坐标都在这里，改布局只改这一处 |
 | `campus-promo/` | 宣传片工程（HyperFrames）。63.5 秒，含分镜与配乐时间轴 |
 | `deliverables/` | 文档：协作方案、分镜、平面核对报告、航拍逐帧分析、模型修订记录 |
 | `_aerial_bili/` | 航拍视频逐帧分析脚本与标注数据（原始帧不入库） |
@@ -66,17 +66,17 @@ __dbg.pump(30)                 // 手动推进 30 帧（无头截图时用，rAF
 需要 Blender 4.5（脚本用了 4.5 的 API），命令行无头运行：
 
 ```bash
-blender -b -noaudio --python build_v4.py
+blender -b -noaudio --python build.py
 ```
 
-产物是 `campus_v4.glb` 和 `campus_v4_meta.json`，拷进 `dist/` 改名 `campus.glb` 和 `campus_meta.json` 就生效：
+产物直接是 `campus.glb` 和 `campus_meta.json`（位于仓库根），拷进 `dist/` 覆盖同名文件就生效：
 
 ```bash
-cp campus_v4.glb dist/campus.glb
-cp campus_v4_meta.json dist/campus_meta.json
+cp campus.glb dist/campus.glb
+cp campus_meta.json dist/campus_meta.json
 ```
 
-脚本跑完会打印体量数量、三角面数，并做一次 `check_overlaps()` 检查建筑是否互相插进去。**动了 `layout/` 里的尺寸，必须重跑一次建模**，否则网页里的碰撞和传送点会对不上。
+脚本跑完会逐栋打印 `ok` / `FAIL`，并有 `gate` 覆盖范围等几何校验输出。**动了 `layout.py` 里的坐标，必须重跑一次建模**，并同步检查 `dist/campus_meta.json`、前端 `INFO` 资料卡和 `TPOINTS` 传送点是否还对得上。
 
 几个已知的坑，改之前先看一眼：
 
@@ -141,8 +141,8 @@ campus/
 │   ├── campus_meta.json  楼栋清单，资料卡和传送点读它
 │   ├── assets/           校徽、封面图、图标
 │   └── vendor/           Three.js 及 draco 解码器
-├── layout/layout.py      场地尺寸表，所有坐标的唯一来源
-├── build_v4.py           建模脚本
+├── layout.py             总平面数据层，所有坐标的唯一来源
+├── build.py              建模脚本（生成层）
 ├── campus-promo/         宣传片工程
 ├── deliverables/         文档
 ├── docs/screenshots/     README 用的截图
