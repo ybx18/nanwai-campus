@@ -1117,7 +1117,7 @@ def side_gate(x, y, name_cn='北门', axis='y'):
 def gate(y):
     """校门（航拍 000–002s 实测）：
        一整块白色石材过梁 + 门额金字校名（中英双行）+ 梁顶一排万国旗，
-       钟楼在过梁东端、与门楼连成一体；门洞下是伸缩门，西侧是门卫室。"""
+       钟楼在过梁东端、与门楼连成一体；门洞下是伸缩门。西侧不设门卫室（实景没有）。"""
     o = []
     LIN = 7.2                              # 过梁底标高
     for nm, px, pw in (("L", -21.0, 9.0), ("R", 21.0, 9.0)):
@@ -1156,12 +1156,6 @@ def gate(y):
             o.append(cyl(f"gt_bar{i}{k}", 0.055, 5.4, sx + (k - 3) * 0.60, y - 1.3, 0.4, M['steel'], 6))
         o.append(box(f"gt_bart{i}", 4.4, 0.10, 0.10, sx, y - 1.3, 5.85, M['steel']))
         o.append(box(f"gt_barb{i}", 4.4, 0.10, 0.10, sx, y - 1.3, 0.55, M['steel']))
-    # 西侧门房（灰石，在门洞左下方）
-    o.append(box("gth", 10.0, 7.4, 4.4, -33.0, y - 1.0, 2.2, M['stone']))
-    o.append(box("gth_r", 10.9, 8.2, 0.42, -33.0, y - 1.0, 4.6, M['stoneLt']))
-    o.append(box("gth_w", 7.0, 0.16, 1.8, -33.0, y - 4.68, 2.6, M['glass']))
-    o.append(box("gth_wr", 7.6, 0.30, 0.22, -33.0, y - 4.76, 3.60, M['trim']))
-    o.append(box("gth_d", 1.6, 0.14, 2.5, -36.4, y - 4.66, 1.25, M['frameDk']))
     # 东端：钟楼与门楼连成一体（实景 010s：灰石方塔、四面钟、下方是门洞雨棚）
     TX = 26.6
     o.append(box("gtt", 5.0, 5.0, 16.0, TX, y, 8.0, M['stone']))
@@ -1335,13 +1329,6 @@ def track(cx, cy, L=84.0, r_in=36.5, r_out=46.3, axis='y'):
         for sx in (-1, 1):
             o.append(box(f"tr_gu{sy}{sx}", 0.16, 0.16, 2.44,
                          cx + sx * 3.66, cy + sy * (L / 2 + r_in + 1.2), 1.22, M['white']))
-    if axis == 'y':
-        sx0 = cx + r_out + 5.2
-        for i in range(4):
-            o.append(box(f"tr_stand{i}", 1.9, 84.0, 0.56, sx0 + i * 1.9, cy,
-                         0.28 + i * 0.56, M['stoneLt']))
-        o.append(box("tr_stback", 0.50, 84.0, 2.9, sx0 + 4 * 1.9 + 0.25, cy, 1.45, M['wall3']))
-        o.append(box("tr_stair", 7.9, 3.2, 0.30, sx0 + 3.8, cy - 44.0, 1.60, M['stoneLt']))
     ob = join(o, "TRACK")
     if axis == 'x' and ob:
         from mathutils import Matrix
@@ -1350,6 +1337,46 @@ def track(cx, cy, L=84.0, r_in=36.5, r_out=46.3, axis='y'):
         ob.data.transform(m)
         ob.data.update()
     return ob
+
+
+def grandstand(cx, cy, r_out, length=56.0, gap=2.4):
+    """看台：跑道**北侧外沿之外**，台身整体不落在跑道上。
+
+    上一版把看台写死成随跑道一起旋转的局部坐标，转 90° 之后前沿只剩
+    5.2m 的余量、台身一路压到红色跑道上，看起来像是"跑道里长出来的台阶"。
+    这一版单独按世界坐标建，前沿从跑道垫层外沿（r_out + 3.4）再退 gap，
+    依次往北抬升，跑道、垫层、看台三者互不相交。
+
+    形制：5 级混凝土座阶 + 后排挡墙 + 两端上下楼梯 + 台前铺装。
+    注意这是**看台**，不是主席台；实景北侧只有矮围网和绿化，看台属于
+    项目自加的观赛设施，不与任何一栋建筑发生关系。
+    """
+    o = []
+    y0 = cy + r_out + 3.4 + gap          # 第一级前缘：跑道垫层外沿再退 2.4m
+    n, depth, rise = 5, 1.80, 0.46
+    # 台前铺装：把看台与跑道垫层的草地分开，避免两块面共面打架
+    o.append(box("gs_apron", length + 6.0, gap - 0.1, 0.12,
+                 cx, y0 - (gap - 0.1) / 2.0, 0.06, M['pave']))
+    # 5 级座阶：每级做通高实体，前沿逐级后退，远看是规整的台阶而不是一摞板
+    for i in range(n):
+        h = rise * (i + 1)
+        o.append(box(f"gs_tep{i}", length, depth, h,
+                     cx, y0 + depth * (i + 0.5), h / 2.0 + 0.02, M['stoneLt']))
+    top_y = y0 + depth * n
+    # 后排挡墙（兼作最高一级的靠背）
+    o.append(box("gs_back", length + 1.2, 0.50, 3.00,
+                 cx, top_y + 0.25, 1.50, M['wall3']))
+    o.append(box("gs_cap", length + 1.6, 0.72, 0.18,
+                 cx, top_y + 0.25, 3.05, M['stone']))
+    # 两端上下楼梯：10 级小踏步，从台前地面爬到最高一级
+    for s in (-1, 1):
+        sx = cx + s * (length / 2.0 + 1.6)
+        for k in range(10):
+            h = rise * n * (k + 1) / 10.0
+            o.append(box(f"gs_st{s}{k}", 3.0, depth * n / 10.0, h,
+                         sx, y0 + depth * n * (k + 0.5) / 10.0,
+                         h / 2.0 + 0.02, M['stone']))
+    return join(o, "GRANDSTAND")
 
 
 def courts(cx, cy, cw=28.0, cd=15.0, gap=3.0):
@@ -1738,7 +1765,7 @@ def _reserved():
     预留框只盖住跑道的一小块，结果足球场里长出一片树。以后只改 layout.py。"""
     R = []
 
-    # 运动场：长轴沿 x（东西 158m）。南侧只让 5m，北侧让 17m 腾给看台
+    # 运动场：长轴沿 x（东西 158m）。南侧只让 5m，北侧留 17m 给看台和通道
     T = LY_TOP.TRACK_W
     ty = -T['z']
     R.append((T['x'] - T['w'] / 2 - 9, T['x'] + T['w'] / 2 + 9,
@@ -2184,6 +2211,8 @@ def build_all():
     T = LY.TRACK_W
     TRK_L, TRK_RIN, TRK_ROUT = 74.0, 34.0, 43.0
     track(T['x'], -T['z'], TRK_L, TRK_RIN, TRK_ROUT, 'x')
+    # 看台：跑道北侧外沿之外（台身前缘离跑道垫层还有 2.4m，不压跑道）
+    grandstand(T['x'], -T['z'], TRK_ROUT)
     # 升旗台：跑道东侧外沿、两组球场之间（全校唯一一处旗杆）
     flag_deck(T['x'], -T['z'] - TRK_ROUT - 4.5)
 

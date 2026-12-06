@@ -1,18 +1,20 @@
 {
-  "version": "v1.2",
-  "updated": "2026-12-05 08:42",
+  "version": "v1.3",
+  "updated": "2026-12-06 10:40",
   "project": "南外九龙湖校园漫游",
   "sourceOfTruth": "campus/layout/layout.py",
   "onlineUrl": "https://nanwai-campus.app.workbuddy.host/?sharecode=G44W72ZOKW",
   "files": {
-    "index.html": "d1adca6c0f66da2d2e44fa66e58d5512f57c704923db31bff9952554651c4659",
-    "campus.glb": "17993bbefef7dcd1988b4c8cb071e2db8fbb7642caaf727cb5b0484dd528129e",
+    "index.html": "bc540c375e6e4e9f731c1d814b5b3fe248e52ece6c6e26c51928c955d0ecbd1b",
+    "campus.glb": "820ac7b529569b4ea7a8c0075a97fc938c61d5f51fe0dc4f9a2e9e12dab8b3a4",
     "campus_meta.json": "e566a852b33023b9456e880ef8a41851a1bf76d79510b93ddaccea725aa0f815",
     "layout.py": "05a6a9f568c67ae9d4ff303d1fce7b7c073243526287eb2710f1220a10eddcff",
-    "build_v4.py": "effa35055941993c67d8b7e008da266db7ec96f643b9187a8a9a6d02f0876e76"
+    "build_v4.py": "105ba09bc2948257065d1ceaf79af02399d1df7b0e0db554acd6ed7d211e5568"
   },
   "note": "协作包内文件与线上发布版本一致。任何改动必须升版本并重算校验和。",
   "changes": [
+    "校门西侧门卫室删除：实景没有这栋，只留门楼、钟楼与伸缩门",
+    "看台改为独立建模：跑道北侧外沿之外，5 级座阶 + 两端楼梯 + 后排挡墙，前缘与跑道垫层留 2.4m 铺装，不再压到跑道上",
     "环境音：风声、树叶、远处人声、鸟鸣虫鸣、脚步，全部程序化合成，随区域/时段/高度变化",
     "五种树形替换单一球冠，尺度放大到接近真实行道树",
     "宿舍屋顶加集热板、风帽、检修钢梯；阳台挂晾晒",
