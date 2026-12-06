@@ -583,7 +583,7 @@ let qLevel = isTouch ? 'mid' : 'high';
 const CONTRIBUTORS = [
   { name:'游博显', note:'高一 9 班　发起、建模和代码' },
   { name:'南昌市外国语学校学生会', note:'提供校园平面图（总平面坐标依据）' },
-  { name:'東方是什么冻鳗 / 1536_ASTR', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本（同一人）' },
+  { name:'東方是什么冻鳗', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本' },
   { name:'恰逢时。', note:'指出位置错误' }
 ];
 const REFERENCES = [
@@ -1027,7 +1027,7 @@ function paint(o){
   }
 }
 const SC = new URLSearchParams(location.search).get('sharecode') || '';
-const QS_ = '?v=11' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
+const QS_ = '?v=12' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
 
 const loader = new GLTFLoader();
 // 模型做了 Draco 压缩（11MB → 1.2MB），老手机/老电脑才拉得动
