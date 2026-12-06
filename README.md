@@ -119,7 +119,9 @@ npx wrangler@latest pages deploy ./_deploy_clean --project-name=nanwai-campus
 
 **直传部署不会删除旧文件**，这点踩过坑：
 
-- `dist/` 里如果留着旧页面副本（`_index_bak*.html`、`check.html`），会一起被公开，别人能直接打开旧版。发布前挪走。
+- `dist/` 里如果留着旧页面副本（`_index_bak*.html`），会一起被公开，别人能直接打开旧版。发布前挪走。
+
+`check.html` 是**故意发布**的环境检测页，不要挪走。打不开网页的同学打开 <https://campus.huaruan.tech/check> 就能看到 WebGL、模型加载、网络三项的检测结果，出问题直接截图发群里。注意 Cloudflare 会把 `/check.html` 308 重定向到 `/check`，对外发链接用后者。
 - 不要把 `.workbuddy/`、`.edgeone/` 这类部署元数据拷进发布目录。误传的敏感文件只能删掉 Pages 项目重建。
 
 另有一个同名的 EdgeOne Pages 项目（`nanwai-campus`），默认域名有访问限制，自定义域名要等实名认证，不是线上实际入口，别对着它验收。
