@@ -583,14 +583,15 @@ let qLevel = isTouch ? 'mid' : 'high';
 const CONTRIBUTORS = [
   { name:'游博显', note:'高一 9 班　发起、建模和代码' },
   { name:'南昌市外国语学校学生会', note:'提供校园平面图（总平面坐标依据）' },
-  { name:'菜菜360', note:'B站航拍视频 UP 主，室外形态主依据' },
-  { name:'南昌市外国语学校', note:'B站官方号，「高中生的一天」视频作者' },
-  { name:'上口不姓李', note:'B站「2020 元旦汇演开场舞」视频作者' },
-  { name:'好慧的绿茶粉', note:'B站「滚烫的青春」视频作者' },
-  { name:'東方是什么冻鳗', note:'QQ 群指出字体版权问题，促成改用开源字体' },
-  { name:'1536_ASTR', note:'Gitea PR：归档 v1~v3 建模脚本（1536_ACEF）' }
+  { name:'東方是什么冻鳗 / 1536_ASTR', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本（同一人）' },
+  { name:'恰逢时。', note:'指出位置错误' }
 ];
 const REFERENCES = [
+  { name:'菜菜360', note:'B站《航拍南昌市外国语学校九龙湖校区》BV1HV411J79u，室外形态主依据' },
+  { name:'南昌市外国语学校（B站官方）', note:'《高中生的一天》BV1gZ4y197sz，食堂/景观池/报告厅/夜景' },
+  { name:'上口不姓李', note:'B站「2020 元旦汇演开场舞」BV1vJ411b7km，礼堂内部' },
+  { name:'菜菜360', note:'B站「2023 级军训集锦」BV1h84y1d7rz，操场使用状态' },
+  { name:'好慧的绿茶粉', note:'B站「滚烫的青春」BV1oc411g7NX，走廊/教室/楼梯间' },
   { name:'天地图', note:'卫星影像测距，校园尺寸实测数据' },
   { name:'招生鸟瞰图', note:'学校对外发布材料，总平面布局底图' },
   { name:'试用同学', note:'问卷与群内反馈，帮助发现问题' }
@@ -1026,7 +1027,7 @@ function paint(o){
   }
 }
 const SC = new URLSearchParams(location.search).get('sharecode') || '';
-const QS_ = '?v=10' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
+const QS_ = '?v=11' + (SC ? '&sharecode=' + encodeURIComponent(SC) : '');
 
 const loader = new GLTFLoader();
 // 模型做了 Draco 压缩（11MB → 1.2MB），老手机/老电脑才拉得动
