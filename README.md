@@ -105,7 +105,11 @@ HYPERFRAMES_FFPROBE_PATH="C:/Program Files/Shotcut/ffprobe.exe" npx hyperframes 
 
 ## 部署
 
-线上地址 <https://campus.huaruan.tech/>，备用 <https://nanwai.huaruan.tech/>。两个域名都指向 Cloudflare Pages 项目 `nanwai-campus`，发布目录是 `_deploy_clean/`（从 `dist/` 净化而来）。
+线上地址 <https://campus.huaruan.tech/>，备用 <https://nanwai.huaruan.tech/>。两个域名都指向 Cloudflare Pages 项目 `nanwai-campus`，发布目录是 `_deploy_clean/`。
+
+国内访问走 WorkBuddy 的国内托管：`index.html` 是一个全屏 iframe，内容来自 WorkBuddy，地址栏仍是自己的域名。WorkBuddy 的资源靠访问首页下发的 Cookie 放行，如果 Cookie 被浏览器拦掉会退回 403，这种情况下用 <https://campus.huaruan.tech/full.html> 直连 Cloudflare Pages 的同一份最新版。
+
+`_deploy_clean/` 里的文件：`index.html` 是套壳页，`full.html` 是从 `dist/index.html` 拷来的完整版，`campus.glb` / `assets/` / `vendor/` 给 `full.html` 用。
 
 发布命令：
 
