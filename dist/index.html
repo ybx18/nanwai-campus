@@ -576,6 +576,7 @@ import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from './vendor/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
 import { MeshBVH } from './vendor/three-mesh-bvh.module.js';
+import { clone as skeletonClone } from './vendor/SkeletonUtils.js';
 
 // 只按主输入设备判断：带触屏的笔记本 pointer 是 fine，不能被误判成手机而禁用鼠标
 const isTouch = matchMedia('(pointer:coarse)').matches;
@@ -595,7 +596,7 @@ let qLevel = isTouch ? 'mid' : 'high';
 const CONTRIBUTORS = [
   { name:'游博显', note:'高一 9 班　发起、建模和代码' },
   { name:'南昌市外国语学校学生会', note:'提供校园平面图（总平面坐标依据）' },
-  { name:'東方是什么冻鳗', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本' },
+  { name:'1536_ACEF', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本' },
   { name:'恰逢时。', note:'指出位置错误' }
 ];
 const REFERENCES = [
@@ -1895,6 +1896,66 @@ for(const r of ROUTES){
                 bob:Math.random()*6.28, qi:NPCS.length });
   }
 }
+
+// 用真实学生模型替换几何小人（Quaternius Animated Human，CC0）
+const STUDENT_CLIPS = {};
+new GLTFLoader().load('assets/student.glb' + QS_, g => {
+  const tpl = g.scene;
+  const bb = new THREE.Box3().setFromObject(tpl);
+  const h = (bb.max.y - bb.min.y) || 1.8;
+  const scale = 1.68 / h;                       // 缩到 1.68 米，接近中学生身高
+  for(const a of g.animations){
+    STUDENT_CLIPS[(a.name.split('|').pop() || '').trim()] = a;
+  }
+  const walkClip = STUDENT_CLIPS['Walk'] || STUDENT_CLIPS['Run'] || STUDENT_CLIPS['Idle'];
+  const UNIFORM = [0x2f4f7a, 0x8c3b3b, 0x3d6b52, 0x5a4a7a, 0xb0894a, 0x35566b];
+
+  for(const p of NPCS){
+    const m = skeletonClone(tpl);
+    m.scale.setScalar(scale);
+    const clothHex = UNIFORM[(Math.random() * UNIFORM.length) | 0];
+    m.traverse(o => {
+      if(o.isMesh){
+        o.castShadow = true;
+        o.receiveShadow = false;
+        o.raycast = () => {};               // 和原来一样不参与拾取，否则准星会先撞到人
+        // 白模只有一个材质，整体染色会变成塑料人。按顶点高度涂色：
+        // 头顶一截深发色、往下一点肤色、其余是衣服色
+        const geo = o.geometry.clone();
+        const pos = geo.attributes.position;
+        let top = -1e9, bot = 1e9;
+        for(let i = 0; i < pos.count; i++){
+          const y = pos.getY(i);
+          if(y > top) top = y;
+          if(y < bot) bot = y;
+        }
+        const H = Math.max(1e-6, top - bot);
+        const cSkin = new THREE.Color(0xe6c3a0);
+        const cHair = new THREE.Color(0x1d1a18);
+        const cCloth = new THREE.Color(clothHex);
+        const cols = new Float32Array(pos.count * 3);
+        for(let i = 0; i < pos.count; i++){
+          const t = (pos.getY(i) - bot) / H;     // 0 脚底，1 头顶
+          const c = t > 0.925 ? cHair : (t > 0.845 ? cSkin : cCloth);
+          cols[i*3] = c.r; cols[i*3+1] = c.g; cols[i*3+2] = c.b;
+        }
+        geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+        o.geometry = geo;
+        o.material = o.material.clone();
+        o.material.vertexColors = true;
+        o.material.color.set(0xffffff);
+        o.material.roughness = 0.82;
+        o.material.metallic = 0;
+      }
+    });
+    p.mesh.clear();                          // 扔掉几何占位
+    p.mesh.add(m);
+    p.mixer = new THREE.AnimationMixer(m);
+    if(walkClip) p.mixer.clipAction(walkClip).play();
+  }
+  console.log('学生模型已替换', NPCS.length, '个，动作:', Object.keys(STUDENT_CLIPS).join(','));
+}, undefined, e => console.warn('学生模型加载失败，保留几何小人', e));
+
 function stepNPC(dt){
   for(const p of NPCS){
     if(p.qi >= QS[qLevel].npc){ p.mesh.visible=false; continue; }
@@ -1920,9 +1981,14 @@ function stepNPC(dt){
     p.mesh.visible = d > 1.9;
     const ang = Math.atan2(sg.b[0]-sg.a[0], sg.b[1]-sg.a[1]);
     p.mesh.rotation.y = ang + (p.dir>0?0:Math.PI);
-    p.bob += dt * 6.5;
-    p.mesh.position.y = Math.abs(Math.sin(p.bob)) * 0.045;
-    p.mesh.children[1].rotation.x = Math.sin(p.bob) * 0.12;
+    if(p.mixer){
+      p.mixer.update(dt * Math.max(0.6, p.speed / 1.05));   // 走得快动画快一点
+      p.mesh.position.y = 0;
+    }else{
+      p.bob += dt * 6.5;
+      p.mesh.position.y = Math.abs(Math.sin(p.bob)) * 0.045;
+      if(p.mesh.children[1]) p.mesh.children[1].rotation.x = Math.sin(p.bob) * 0.12;
+    }
   }
 }
 
