@@ -158,13 +158,27 @@
   #badges.clickable:hover{background:var(--glass-hi)}
   #badges.clickable:active{transform:scale(.985)}
 
+  /* 背包：独立入口，跟打卡分开。点它或按 Tab 开关物品栏 */
+  #bagBtn{position:fixed;right:20px;top:282px;z-index:11;display:flex;align-items:center;gap:7px;
+    padding:8px 12px;border-radius:999px;border:1px solid rgba(17,19,22,.07);cursor:pointer;font-family:inherit;
+    font-size:12px;color:#22262c;letter-spacing:.02em;
+    background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+    box-shadow:var(--lift);opacity:0;transition:opacity .6s .52s,transform .12s,background .16s}
+  body.in #bagBtn{opacity:1}
+  #bagBtn:hover{background:var(--glass-hi)}
+  #bagBtn:active{transform:scale(.96)}
+  #bagBtn b{font-weight:600;font-size:11.5px;color:#0A6CFF;font-variant-numeric:tabular-nums}
+  #bagBtn.lock b{color:#9aa0a8}
+  #bagBtn kbd{font:600 9.5px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#8d939b;
+    border:1px solid rgba(17,19,22,.16);border-radius:5px;padding:3px 4px}
+
   /* 打卡收集册 */
   #book .pbox{width:min(620px,92vw)}
-  #book .bhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
-  #book .bhead h3{margin-bottom:0}
-  #book .bnum{font-size:11.5px;color:#6f757d;font-variant-numeric:tabular-nums}
-  #book .bnum b{font-size:17px;color:#0b0d10;margin-right:2px}
-  #book .bintro{font-size:12px;color:#6f757d;line-height:1.75;margin:2px 0 12px}
+  #book .bhead,#bag .bhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+  #book .bhead h3,#bag .bhead h3{margin-bottom:0}
+  #book .bnum,#bag .bnum{font-size:11.5px;color:#6f757d;font-variant-numeric:tabular-nums}
+  #book .bnum b,#bag .bnum b{font-size:17px;color:#0b0d10;margin-right:2px}
+  #book .bintro,#bag .bintro{font-size:12px;color:#6f757d;line-height:1.75;margin:2px 0 12px}
   #book .bbar{height:6px;border-radius:999px;background:rgba(17,19,22,.08);overflow:hidden;margin-bottom:16px}
   #book .bbar i{display:block;height:100%;width:0;border-radius:999px;
     background:linear-gradient(90deg,#7fd4ff,#0A6CFF);transition:width .55s cubic-bezier(.34,1.1,.64,1)}
@@ -181,13 +195,36 @@
     background:none;border:0;padding:2px 0;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
   .breset:hover{color:#6f757d}
 
+  /* 物品栏 */
+  #bag .pbox{width:min(620px,92vw)}
+  #bagGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .icard{position:relative;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;
+    background:rgba(17,19,22,.045);border:1px solid rgba(17,19,22,.06)}
+  .icard .ico{width:34px;height:34px;border-radius:11px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:600;line-height:1;background:rgba(17,19,22,.06)}
+  .icard b{display:block;font-size:12.5px;font-weight:600;color:#15181c}
+  .icard small{display:block;font-size:10.5px;color:#7b8189;margin-top:3px}
+  .icard.on{background:rgba(10,108,255,.075);border-color:rgba(10,108,255,.32)}
+  .icard.on .ico{background:rgba(10,108,255,.12)}
+  .icard.lock{opacity:.5}
+  /* 穿戴按钮：只有能上身的东西才有，和「点卡片拿在手里」分开 */
+  .icard.hasw{padding-right:64px}
+  .icard .wearb{position:absolute;right:9px;top:50%;transform:translateY(-50%);
+    padding:5px 10px;border-radius:10px;border:1px solid rgba(10,108,255,.34);
+    background:rgba(10,108,255,.10);color:#0a6cff;font:600 10.5px/1 var(--font,system-ui);
+    cursor:pointer;letter-spacing:.2px}
+  .icard .wearb.on{background:#0a6cff;border-color:#0a6cff;color:#fff}
+
   /* 轻提示 */
-  #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-6px);z-index:32;
+  #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-6px);z-index:60;
     background:var(--glass-hi);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
     border-radius:999px;padding:8px 18px;font-size:12.5px;color:var(--ink);
     opacity:0;transition:opacity .28s,transform .28s;pointer-events:none;white-space:nowrap;
     box-shadow:var(--lift)}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* 物品栏打开时提示条挪到下方，别压住面板标题 */
+  #bag.on ~ #toast{top:auto;bottom:24px;transform:translateX(-50%) translateY(6px)}
+  #bag.on ~ #toast.on{transform:translateX(-50%) translateY(0)}
 
   /* 建筑卡 */
   #card{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:34;
@@ -284,6 +321,30 @@
   #jumpBtn.on{display:flex}
   #jumpBtn.press{background:rgba(127,212,255,.46);transform:scale(.93)}
 
+  /* 快捷栏：4 格，1–4 键切换手里的东西 */
+  #hotbar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;display:none;gap:8px}
+  #hotbar.on{display:flex}
+  #hotbar .hslot{position:relative;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    background:rgba(252,252,254,.66);border:1px solid rgba(17,19,22,.10);
+    backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+    box-shadow:0 6px 18px rgba(0,0,0,.16);color:#8d939b;transition:transform .16s,border-color .16s,background .16s}
+  #hotbar .hslot b{position:absolute;left:6px;top:3px;font-size:9.5px;font-weight:600;color:#a6acb4}
+  #hotbar .hslot .hi{font-size:15px;font-weight:600}
+  #hotbar .hslot small{position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-size:9.5px;color:#eaf2fa;
+    text-shadow:0 1px 3px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+  #hotbar .hslot.has{background:rgba(252,252,254,.88);color:#15181c}
+  #hotbar .hslot.sel{border-color:rgba(10,108,255,.62);background:rgba(236,246,255,.94);transform:translateY(-6px)}
+  #hotbar .hslot.sel b{color:#0A6CFF}
+  /* 穿在身上的那件：格子留位置但变灰，想拿得先去物品栏脱下 */
+  #hotbar .hslot.worn{background:rgba(223,227,234,.94);border:1.5px dashed rgba(17,19,22,.26);
+    color:#a7adb7;box-shadow:none}
+  #hotbar .hslot.worn .hi{opacity:.45;filter:grayscale(1) contrast(.85)}
+  #hotbar .hslot.worn.sel{transform:none;border-color:rgba(17,19,22,.26)}
+  #hotbar .hslot.worn::after{content:'';position:absolute;right:5px;top:5px;width:9px;height:7px;
+    border-radius:2px;background:#5a6b81}
+  #hotbar .hslot.worn::before{content:'';position:absolute;right:6.5px;top:2px;width:6px;height:6px;
+    border:1.5px solid #5a6b81;border-bottom:0;border-radius:4px 4px 0 0}
+
   /* 拍照模式：底部工具条 + 三分线 + 快门闪白 */
   #photoBar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:38;display:none;
     gap:8px;align-items:center;padding:8px;border-radius:999px;
@@ -378,16 +439,16 @@
     text-decoration:none}
 
   /* 纯净模式 */
-  body.clean #compass,body.clean #searchwrap,body.clean #mapwrap,body.clean #badges,
+  body.clean #compass,body.clean #searchwrap,body.clean #mapwrap,body.clean #badges,body.clean #bagBtn,
   body.clean #hint,body.clean #fps,body.clean #moreb,body.clean #more,
-  body.clean #crosshair,body.clean #tip{display:none!important}
+  body.clean #crosshair,body.clean #tip,body.clean #hotbar{display:none!important}
 
   /* 拍照模式：除了底部工具条，其余 HUD 全收起来，画面干净好构图 */
-  body.photo #compass,body.photo #searchwrap,body.photo #mapwrap,body.photo #badges,
+  body.photo #compass,body.photo #searchwrap,body.photo #mapwrap,body.photo #badges,body.photo #bagBtn,
   body.photo #hint,body.photo #fps,body.photo #moreb,body.photo #more,
   body.photo #crosshair,body.photo #tip,body.photo #joy,body.photo #joyR,
   body.photo #clock,body.photo #loadtxt,body.photo #dronepad,
-  body.photo #jumpBtn{display:none!important}
+  body.photo #jumpBtn,body.photo #hotbar,body.photo #bag{display:none!important}
 
   @media (max-width:820px){
     #compass{top:12px;height:34px}
@@ -407,6 +468,8 @@
     #badges .dots{gap:4px;flex-wrap:nowrap;max-width:none}
     #badges .d{width:7px;height:7px}
     #badges .n{font-size:10.5px;margin-top:0;color:var(--ink2)}
+    #bagBtn{top:238px;right:12px;padding:7px 11px;font-size:11px;gap:6px}
+    #bagBtn kbd{display:none}
     #moreb{width:50px;height:50px;right:14px;bottom:104px}
     #more{right:12px;bottom:164px;width:min(228px,calc(100vw - 24px))}
     #hint{display:none}
@@ -418,6 +481,9 @@
     #joy{width:112px;height:112px;left:18px;bottom:20px}
     #knob{width:46px;height:46px;margin:-23px 0 0 -23px}
     #jumpBtn{width:66px;height:66px;right:20px;bottom:28px;font-size:14px}
+    #hotbar{bottom:20px;gap:6px}
+    #hotbar .hslot{width:46px;height:46px;border-radius:14px}
+    #hotbar .hslot small{display:none}
     #overlay h2{letter-spacing:.26em;font-size:12px}
     #overlay .meta{gap:26px;font-size:11px}
     #overlay .meta b{font-size:14px}
@@ -428,6 +494,7 @@
     .pbox{width:92vw;padding:20px}
     #tpgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
     #bookGrid{grid-template-columns:1fr}
+    #bagGrid{grid-template-columns:1fr}
     .tpbtn{padding:11px 12px;font-size:12px}
   }
   @media (max-height:540px){
@@ -586,6 +653,7 @@ body.ready #clock{opacity:1}
 
 <div class="hud" id="mapwrap"><canvas id="map" width="360" height="360"></canvas><div id="maptitle">点地图可前往</div></div>
 <div id="badges" class="clickable" title="打开打卡收集册"><div class="t">校园打卡</div><div class="dots" id="bdots"></div><div class="n" id="bn">0 / 8</div></div>
+<button id="bagBtn" title="打开背包（Tab）"><span class="bl">背包</span><b id="bagBtnN">未解锁</b><kbd>Tab</kbd></button>
 
 <div class="panel" id="book"><div class="pbox">
   <div class="bhead"><h3 id="bookTitle">打卡收集册</h3><span class="bnum"><b id="bookN">0</b> / 8</span></div>
@@ -593,6 +661,12 @@ body.ready #clock{opacity:1}
   <div class="bbar"><i id="bookBar"></i></div>
   <div id="bookGrid"></div>
   <button class="breset" id="bookReset">清除全部记录</button>
+</div></div>
+
+<div class="panel" id="bag"><div class="pbox">
+  <div class="bhead"><h3 id="bagTitle">物品栏</h3><span class="bnum"><b id="bagN">0</b> / 8</span></div>
+  <p class="bintro" id="bagIntro">在校园里走到物品旁边就能捡起来。打卡满 4 个景点后书包才解锁。</p>
+  <div id="bagGrid"></div>
 </div></div>
 
 <div class="hud" id="crosshair"></div>
@@ -631,6 +705,7 @@ body.ready #clock{opacity:1}
     <button class="mitem" id="mqual">画质 <i id="qlab">高</i></button>
     <button class="mitem" id="mhelp">按键说明 <i>?</i></button>
     <button class="mitem" id="mbook">打卡收集册 <i id="mbookn">0/8</i></button>
+    <button class="mitem" id="mbag">物品栏 <i id="mbagn">0/8</i></button>
     <button class="mitem" id="mpeople">共建名单 <i></i></button>
   </div>
 </div>
@@ -639,6 +714,8 @@ body.ready #clock{opacity:1}
 <div id="joy"><span class="jl">L · 升降/转向</span><div id="knob"></div></div>
 <div id="joyR"><span class="jl">R · 前后/左右</span><div id="knobR"></div></div>
 <div id="jumpBtn">跳</div>
+
+<div id="hotbar"><div class="hslot" data-i="0"><b>1</b><span class="hi"></span><small></small></div><div class="hslot" data-i="1"><b>2</b><span class="hi"></span><small></small></div><div class="hslot" data-i="2"><b>3</b><span class="hi"></span><small></small></div><div class="hslot" data-i="3"><b>4</b><span class="hi"></span><small></small></div></div>
 
 <div id="photoGrid"></div>
 <div id="photoTip">拖动转视角 · WASD 移动 · Q/E 升降 · 滚轮变焦 · 空格快门 · Esc 退出</div>
@@ -685,6 +762,8 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>把现在的位置发给同学</div><div><kbd>L</kbd></div></div>
   <div class="krow"><div>拍照模式（自由机位 / 滤镜 / 构图线）</div><div><kbd>P</kbd></div></div>
   <div class="krow"><div>拍照模式内：快门 / 切滤镜 / 构图线</div><div><kbd>空格</kbd> <kbd>1-5</kbd> <kbd>G</kbd></div></div>
+  <div class="krow"><div>打开背包（物品栏）</div><div><kbd>Tab</kbd></div></div>
+  <div class="krow"><div>换手里拿的东西（也可滚轮）</div><div><kbd>1-4</kbd> <kbd>滚轮</kbd></div></div>
   <div class="krow"><div>看某栋楼的介绍</div><div><kbd>左键</kbd></div></div>
   <div class="krow"><div>点空地自动走过去</div><div><kbd>左键</kbd></div></div>
   <div class="krow"><div>关掉面板 / 放出鼠标</div><div><kbd>Esc</kbd></div></div>
@@ -1422,15 +1501,22 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyH'){ document.body.classList.toggle('clean'); toast(document.body.classList.contains('clean')?'界面已隐藏，按 H 恢复':'界面回来了'); }
   if(e.code==='KeyL') shareView();
   if(e.code==='KeyP'){ if(!e.repeat) togglePhoto(); }
+  if(e.code==='Tab'){                                   // Tab 开关背包（未进入校园时留给浏览器走焦点）
+    if(!started || photoOn) return;
+    e.preventDefault();
+    if(!e.repeat) toggleBagPanel();
+  }
   if(photoOn){
     if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) takePhoto(); }
     if(e.code==='KeyG'){ photoGridOn=!photoGridOn; applyPhotoGrid(); }
     if(/^Digit[1-5]$/.test(e.code)){ photoFilter=+e.code.slice(5)-1; applyPhotoFilter(); }
+  }else if(/^Digit[1-4]$/.test(e.code)){          // 走路时 1–4 换手里的东西
+    selectHot(+e.code.slice(5)-1);
   }
   if(e.code==='Slash' || e.code==='F1'){ e.preventDefault(); togglePanel('help'); }
   if(e.code==='Escape'){
     if(photoOn){ exitPhoto(); return; }
-    closeCard(); closePanel('help'); closePanel('qual'); closePanel('tp'); closePanel('people'); closePanel('book');
+    closeCard(); closePanel('help'); closePanel('qual'); closePanel('tp'); closePanel('people'); closePanel('book'); closePanel('bag');
     document.getElementById('more').classList.remove('on'); }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
 });
@@ -1962,7 +2048,11 @@ function buildTeleport(){
     g.appendChild(b);
   }
 }
-function openPanel(id){ document.getElementById(id).classList.add('on'); }
+function openPanel(id){
+  if(id==='bag') closePanel('book');      // 物品栏和打卡册互斥，不叠两层
+  if(id==='book') closePanel('bag');
+  document.getElementById(id).classList.add('on');
+}
 function closePanel(id){ document.getElementById(id).classList.remove('on'); }
 function togglePanel(id){
   const el=document.getElementById(id);
@@ -1970,7 +2060,7 @@ function togglePanel(id){
 }
 function closeAllTP(){ closePanel('tp'); }
 document.getElementById('tpo').onclick=()=>{ closePanel('more'); openPanel('tp'); };
-for(const id of ['tp','help','qual','people','book'])
+for(const id of ['tp','help','qual','people','book','bag'])
   document.getElementById(id).onclick=e=>{ if(e.target.id===id) closePanel(id); };
 
 /* ---------------- 建筑卡片 ---------------- */
@@ -2665,6 +2755,9 @@ function stepBadges(dt){
       if(b.mesh) b.mesh.visible=false;
       const n=badgeDone.size;
       toast(n===BADGES.length ? '8 / 8 全部点亮　校园通达成 🎉' : '打卡成功　'+b.n+' ('+n+'/'+BADGES.length+')');
+      checkBagUnlock();                        // 第 4 个打卡解锁书包
+      refreshBagHUD();
+      if(document.getElementById('bag').classList.contains('on')) renderBag();
     }
   });
 }
@@ -2674,6 +2767,15 @@ document.getElementById('bookReset').onclick=e=>{
   badgeDone.clear(); saveBadges(); syncBadgeHUD();
   BADGES.forEach(b=>{ if(b.mesh) b.mesh.visible=true; });
   renderBook();
+  checkBagUnlock(false);
+  bagTaken.clear(); saveItems();                 // 打卡清了，书包和物品一起归零
+  for(const k in wearGrp){ const m=wearGrp[k]; if(m&&m.parent) m.parent.remove(m); delete wearGrp[k]; }
+  worn.clear();                                   // 穿在身上的也一起脱下
+  try{ localStorage.removeItem(WEAR_KEY); }catch(e){}
+  HOT.slots=['','','','']; HOT.sel=-1; saveHot(); renderHot();
+  for(const k in heldMeshes) heldMeshes[k].visible=false;
+  ITEMS.forEach(it=>{ if(it.mesh) it.mesh.visible=false; });
+  refreshBagHUD(); renderBag();
   toast('记录已清除');
 };
 
@@ -2716,6 +2818,7 @@ function togglePhoto(){
   camP.position.copy(photoPos);
   camP.rotation.set(player.pitch,player.yaw,0,'YXZ');
   if(document.pointerLockElement===canvas && document.exitPointerLock) document.exitPointerLock();
+  closePanel('bag');                                            // 拍照时把物品栏收掉，别挡构图
   applyPhotoFilter(); applyPhotoGrid();
   toast('拍照模式：空格快门，Esc 退出');
 }
@@ -3013,6 +3116,8 @@ function stepAvatar(dt){
     avatarYaw = angLerp(avatarYaw, tgt, 1-Math.exp(-11*dt));
   }
   avatar.rotation.y = avatarYaw;
+  updateWear();                              // 胸前的校徽/口哨跟着骨骼走
+  updateBagSpring(dt);                       // 书包的重量感：跑跳时的滞后与回弹
   // 贴墙时镜头会被压到人身上，这时候把人藏掉，等于临时回到第一人称；
   // 阈值留出余量 + 收/放两个门限：镜头贴脸时人不会占满画面，也不会在门限上闪进闪出
   const tooClose = camDist < (avatar.visible ? 1.55 : 1.95);
@@ -3099,9 +3204,674 @@ function setThird(v){
   avatar.visible=thirdPerson && !flying;
   document.getElementById('view').classList.toggle('act-on',thirdPerson);
   if(v){ camDist=1.6; camHold=0; camInit=false; avatarYaw=player.yaw+Math.PI; }   // 切过来时镜头从近处推开、人先朝相机前方
+  if(holdRoot) showHeld();                 // 换视角时手里拿的东西跟着显示/隐藏
   toast(thirdPerson?'第三人称视角':'第一人称视角');
 }
 document.getElementById('view').onclick=()=>setThird(!thirdPerson);
+
+/* ---------------- 书包与物品 ---------------- */
+/* 打卡满 4 个景点解锁书包：背后挂一个程序化建模的双肩包（不依赖额外资源），
+   解锁后校园里 8 件小物才会出现，走近自动捡起，物品栏存在本机。 */
+const BAG_UNLOCK=4;
+const ITEM_KEY='nw_items_v1';
+const ITEMS=[
+  { id:'medal',   n:'校徽徽章', p:'校门',       icon:'徽', c:'#c99a3f', x:124,  z:60 },
+  { id:'chalk',   n:'粉笔盒',   p:'四洲楼',     icon:'粉', c:'#5b86d6', x:-71,  z:116 },
+  { id:'ball',    n:'篮球',     p:'田径场',     icon:'球', c:'#d2701f', x:-40,  z:-64 },
+  { id:'cup',     n:'保温杯',   p:'食堂',       icon:'杯', c:'#2f9e8f', x:26,   z:27 },
+  { id:'leaf',    n:'银杏叶',   p:'景观池',     icon:'叶', c:'#c99a1f', x:21,   z:-38 },
+  { id:'card',    n:'校牌',     p:'校前广场',   icon:'牌', c:'#0A6CFF', x:93,   z:49 },
+  { id:'whistle', n:'口哨',     p:'室内体育馆', icon:'哨', c:'#6d7f93', x:-98,  z:33 },
+  { id:'umbrella',n:'雨伞',     p:'女生宿舍',   icon:'伞', c:'#4a6fa5', x:28,   z:-87 }
+];
+const bagTaken=new Set();
+let bagOn=false;
+
+/* 背包：圆角主体 + 前袋 + 顶部提手 + 两条肩带 + 金属扣，尺寸按 1.8 m 身高调 */
+function roundedBoxGeo(w,h,d,r){
+  const s=new THREE.Shape(), x=-w/2, y=-h/2;
+  s.moveTo(x+r,y);
+  s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r);
+  s.lineTo(x+w,y+h-r); s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r);
+  s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y);
+  const geo=new THREE.ExtrudeGeometry(s,{depth:d-.024,bevelEnabled:true,bevelSize:.012,
+    bevelThickness:.012,bevelSegments:2,curveSegments:8,steps:1});
+  geo.center();
+  return geo;
+}
+function buildBackpack(){
+  const g=new THREE.Group();
+  const navy=new THREE.MeshStandardMaterial({color:0x5b7fa2,roughness:.86,emissive:0x0c1722});
+  const navy2=new THREE.MeshStandardMaterial({color:0x3d5d7c,roughness:.82,emissive:0x0a1420});
+  const strap=new THREE.MeshStandardMaterial({color:0x16222f,roughness:.9});
+  const metal=new THREE.MeshStandardMaterial({color:0xd7b06a,metalness:.6,roughness:.34});
+  const trim=new THREE.MeshStandardMaterial({color:0xe6edf4,roughness:.5});
+  const body=new THREE.Mesh(roundedBoxGeo(.335,.44,.155,.07),navy); g.add(body);
+  const base=new THREE.Mesh(roundedBoxGeo(.33,.06,.15,.025),navy2);
+  base.position.y=-.215; g.add(base);
+  const lid=new THREE.Mesh(roundedBoxGeo(.35,.085,.175,.035),navy2); lid.position.set(0,.20,0); g.add(lid);
+  // 反光条：背后一眼能看出是书包而不是制服的一部分
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(.26,.016,.006),trim);
+  strip.position.set(0,-.16,-.083); g.add(strip);
+  const pocket=new THREE.Mesh(roundedBoxGeo(.25,.20,.07,.05),navy2);
+  pocket.position.set(0,-.05,-.095); g.add(pocket);
+  const zip=new THREE.Mesh(new THREE.BoxGeometry(.19,.012,.012),metal);
+  zip.position.set(0,.048,-.132); g.add(zip);
+  const buckle=new THREE.Mesh(new THREE.BoxGeometry(.045,.028,.018),metal);
+  buckle.position.set(0,-.148,-.137); g.add(buckle);
+  // 顶部提手
+  const handle=new THREE.Mesh(new THREE.TorusGeometry(.048,.012,6,14,Math.PI),strap);
+  handle.position.set(0,.245,0); handle.rotation.set(0,Math.PI/2,0); g.add(handle);
+  // 肩带（朝身体一侧）
+  for(const s of [-1,1]){
+    const st=new THREE.Mesh(new THREE.BoxGeometry(.048,.34,.024),strap);
+    st.position.set(s*.115,-.01,.085); st.rotation.x=-.06; g.add(st);
+  }
+  // 两侧小袋
+  for(const s of [-1,1]){
+    const side=new THREE.Mesh(roundedBoxGeo(.05,.16,.10,.02),navy2);
+    side.position.set(s*.185,-.09,0); g.add(side);
+  }
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
+  return g;
+}
+const backpack=buildBackpack();
+backpack.name='nwBackpack';
+backpack.position.set(0,1.10,-.168);   // 模型正面 +Z，包压在后背上（不再是浮在身后）
+backpack.rotation.x=0.03;
+backpack.visible=false;
+avatar.add(backpack);
+
+let _crestTex=null;
+function crestTex(){
+  if(!_crestTex){
+    _crestTex=new THREE.TextureLoader().load('assets/crest.png');
+    _crestTex.colorSpace=THREE.SRGBColorSpace;
+    _crestTex.anisotropy=4;
+  }
+  return _crestTex;
+}
+function buildItemMesh(kind,marker){
+  const g=new THREE.Group();
+  const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o||{}));
+  if(kind==='medal'){
+    // 校徽：实心饼底 + 两面贴校徽图 + 金圈。做成实心是因为贴在胸口时背面不能透出衣服
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.104,.104,.012,32),mat(0x14283c,{roughness:.66}));
+    body.rotation.x=Math.PI/2; g.add(body);
+    const face=new THREE.Mesh(new THREE.CircleGeometry(.105,36),
+      new THREE.MeshBasicMaterial({map:crestTex(),transparent:true}));
+    face.position.z=.008; g.add(face);
+    // 背面也贴同一张（转 180°，字不会镜像）：地上转圈时两面都是校徽
+    const face2=face.clone(); face2.position.z=-.008; face2.rotation.y=Math.PI; g.add(face2);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.106,.005,8,40),
+      mat(0xd7b06a,{metalness:.6,roughness:.3}));
+    g.add(rim);
+  }else if(kind==='chalk'){
+    const b=new THREE.Mesh(new THREE.BoxGeometry(.20,.08,.14),mat(0xeef3f8));
+    g.add(b);
+    for(let i=0;i<3;i++){
+      const c=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.11,8),mat(i===0?0xf3d6d6:0xdbe8f5));
+      c.rotation.z=Math.PI/2; c.position.set(0,.045,-.045+i*.045); g.add(c);
+    }
+  }else if(kind==='ball'){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.14,18,14),mat(0xd2701f,{roughness:.72}));
+    g.add(b);
+    const seam=new THREE.Mesh(new THREE.TorusGeometry(.14,.008,6,24),mat(0x3a2418));
+    seam.rotation.x=Math.PI/2; g.add(seam);
+    const seam2=seam.clone(); seam2.rotation.set(0,Math.PI/2,0); g.add(seam2);
+  }else if(kind==='cup'){
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(.048,.042,.19,16),mat(0xb9c3cc,{metalness:.5,roughness:.42}));
+    g.add(c);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.035,16),mat(0x2c4d72));
+    cap.position.y=.11; g.add(cap);
+  }else if(kind==='leaf'){
+    // 扇形叶片（银杏那种小蒲扇）：圆里切一段弧，扇柄朝外
+    const l=new THREE.Mesh(new THREE.CircleGeometry(.145,22,Math.PI*0.20,Math.PI*0.60),mat(0xe2b43c,{side:THREE.DoubleSide,roughness:.7}));
+    l.rotation.x=-Math.PI/2; g.add(l);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.10,6),mat(0x8a6a24));
+    stem.position.set(0,0,.115); stem.rotation.x=Math.PI/2; g.add(stem);
+  }else if(kind==='card'){
+    const c=new THREE.Mesh(new THREE.BoxGeometry(.10,.145,.012),mat(0xf2f6fb));
+    g.add(c);
+    const strip=new THREE.Mesh(new THREE.BoxGeometry(.10,.035,.014),mat(0x0A6CFF));
+    strip.position.y=.045; g.add(strip);
+  }else if(kind==='whistle'){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.055,14,10),mat(0xc9d1d8,{metalness:.6,roughness:.35}));
+    g.add(b);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.075,10),mat(0xc9d1d8,{metalness:.6,roughness:.35}));
+    m.rotation.z=Math.PI/2; m.position.x=.075; g.add(m);
+  }else{
+    const top=new THREE.Mesh(new THREE.ConeGeometry(.16,.22,12),mat(0x2c4d72,{roughness:.8}));
+    top.position.y=.10; g.add(top);
+    const stick=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.26,8),mat(0x9aa0a8));
+    stick.position.y=-.10; g.add(stick);
+    const hook=new THREE.Mesh(new THREE.TorusGeometry(.035,.008,6,12,Math.PI),mat(0x9aa0a8));
+    hook.position.y=-.23; hook.rotation.z=Math.PI; g.add(hook);
+  }
+  // 脚下光圈 + 一道淡光柱：远处也能看见，走近提示在哪；拿在手里的版本不要这些
+  if(marker!==false){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.018,6,24),
+      new THREE.MeshBasicMaterial({color:0x8fd6ff,transparent:true,opacity:.5}));
+    ring.rotation.x=-Math.PI/2; ring.position.y=-.97; g.add(ring);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.17,1.4,10,1,true),
+      new THREE.MeshBasicMaterial({color:0xbfe4ff,transparent:true,opacity:.10,depthWrite:false,
+        side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+    beam.position.y=-.27; g.add(beam);
+  }
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
+  return g;
+}
+
+function loadItems(){
+  try{
+    const raw=localStorage.getItem(ITEM_KEY);
+    if(!raw) return;
+    const arr=JSON.parse(raw);
+    if(Array.isArray(arr)) arr.forEach(id=>{ if(ITEMS.some(it=>it.id===id)) bagTaken.add(id); });
+  }catch(e){}
+}
+function saveItems(){
+  try{ localStorage.setItem(ITEM_KEY, JSON.stringify([...bagTaken])); }catch(e){}
+}
+function bagHint(){
+  return Math.max(0, BAG_UNLOCK-badgeDone.size);
+}
+function refreshBagHUD(){
+  // 背包是独立入口：解锁前显示进度，解锁后显示物品数
+  const btn=document.getElementById('bagBtn');
+  if(btn){
+    const n=document.getElementById('bagBtnN');
+    if(n) n.textContent = bagOn ? bagTaken.size+'/'+ITEMS.length : '未解锁';
+    btn.classList.toggle('lock', !bagOn);
+    btn.title = bagOn ? '打开背包（Tab）'
+                      : '打卡满 '+BAG_UNLOCK+' 个景点后解锁（还差 '+bagHint()+' 个）';
+  }
+  const mn=document.getElementById('mbagn');
+  if(mn) mn.textContent=bagOn ? bagTaken.size+'/'+ITEMS.length : '未解锁';
+}
+function renderBag(){
+  const grid=document.getElementById('bagGrid');
+  if(!grid) return;
+  const need=bagHint(), all=bagTaken.size===ITEMS.length;
+  document.getElementById('bagN').textContent=bagOn?bagTaken.size:0;
+  document.getElementById('bagTitle').textContent = all ? '物品栏 · 全部集齐' : '物品栏';
+  document.getElementById('bagIntro').textContent = !bagOn
+    ? ('书包还没解锁：再打卡 '+need+' 个景点（'+badgeDone.size+' / '+BAG_UNLOCK+'）。解锁后校园里会多出 8 件小物，走近就能捡。')
+    : (all ? '8 件都捡齐了。右边「穿戴」能把校徽别在左胸、校牌挂右胸、口哨挂脖子，再点「脱下」收回。'
+           : '走到物品旁边就能捡起来。校徽、校牌、口哨还能「穿戴」到身上，点卡片则是拿在手里。');
+  grid.innerHTML='';
+  ITEMS.forEach(it=>{
+    const got=bagOn && bagTaken.has(it.id);
+    const canWear=!!WEAR_CFG[it.id], worn=got && isWorn(it.id);
+    const el=document.createElement('div');
+    el.className='icard'+(got?' on':'')+(bagOn?'':' lock')+(canWear&&got?' hasw':'');
+    el.innerHTML='<span class="ico"></span><span><b></b><small></small></span>';
+    el.querySelector('.ico').textContent=it.icon;
+    el.querySelector('.ico').style.color=it.c;
+    el.querySelector('.ico').style.background=got ? it.c+'26' : 'rgba(17,19,22,.055)';
+    el.querySelector('b').textContent=got?it.n:'？？？';
+    const where=got ? (worn ? '　已穿戴 · 点右边「脱下」收回' : (canWear ? '　已收藏 · 可穿戴' : '　已收藏 · 点一下拿起')) : '';
+    el.querySelector('small').textContent=bagOn ? it.p + (got ? where : '　未找到') : '书包解锁后显示';
+    if(got) el.onclick=()=>putHot(it.id);
+    if(canWear && got){
+      const b=document.createElement('button');
+      b.className='wearb'+(worn?' on':'');
+      b.textContent=worn?'脱下':'穿戴';
+      b.onclick=e=>{ e.stopPropagation(); setWorn(it.id, !worn); };
+      el.appendChild(b);
+    }
+    grid.appendChild(el);
+  });
+}
+function checkBagUnlock(announce){
+  const on = badgeDone.size>=BAG_UNLOCK;
+  if(on===bagOn){ refreshBagHUD(); return; }
+  bagOn=on;
+  backpack.visible=on;
+  ITEMS.forEach(it=>{ if(it.mesh) it.mesh.visible = on && !bagTaken.has(it.id); });
+  fillHot();
+  refreshBagHUD();
+  renderBag();
+  renderHot();
+  if(on && announce!==false) toast('书包解锁了　打卡满 4 个，背上包可以去捡东西');
+}
+function collectItem(i){
+  const it=ITEMS[i];
+  if(!it || bagTaken.has(it.id) || !bagOn) return;
+  bagTaken.add(it.id);
+  saveItems();
+  if(it.mesh) it.mesh.visible=false;
+  fillHot();
+  if(HOT.sel<0 && HOT.slots[0]) HOT.sel=0;
+  saveHot(); renderHot(); showHeld();
+  refreshBagHUD();
+  renderBag();
+  toast('捡到　'+it.n+'（'+bagTaken.size+'/'+ITEMS.length+'）');
+}
+function stepItems(dt){
+  const wantBar = bagOn && started;                 // 快捷栏随解锁出现
+  if(wantBar!==barState){ barState=wantBar; renderHot(); }
+  if(!bagOn) return;
+  const wantHeld = !flying && !touring && !photoOn && HOT.sel>=0 && !!(HOT.slots[HOT.sel]);
+  if(wantHeld!==heldState){ heldState=wantHeld; showHeld(); }
+  if(wantHeld && thirdPerson) updateHeldPos();
+  const t=clock.elapsedTime;
+  ITEMS.forEach((it,i)=>{
+    const m=it.mesh;
+    if(!m || !m.visible) return;
+    m.rotation.y += dt*0.9;
+    m.position.y = it.y + Math.sin(t*1.8+i*0.8)*0.055;
+    if(started && !flying && !touring && !photoOn
+       && Math.hypot(player.pos.x-it.x, player.pos.z-it.z)<2.0) collectItem(i);
+  });
+}
+function initBag(){
+  loadItems();
+  loadHot();
+  ITEMS.forEach(it=>{
+    const m=buildItemMesh(it.id);
+    it.y=1.05;
+    m.position.set(it.x, it.y, it.z);
+    m.visible=false;
+    scene.add(m);
+    it.mesh=m;
+  });
+  fillHot();
+  checkBagUnlock(false);      // 首次进入不弹解锁提示，只按记录摆状态
+  refreshBagHUD();
+  renderBag();
+  renderHot();
+  // 手里的东西挂在右手骨上，跟着动作走；找不到手骨就退回到身体右侧固定位置
+  avatar.traverse(o=>{ if(!handBone && o.isBone && /(right.*hand|hand.*right|hand_r)/i.test(o.name)) handBone=o; });
+  // 手里的东西跟着右手走；镜头里位置要每帧更新（走路、跳跃都会摆）
+  holdRoot=new THREE.Group();
+  avatar.add(holdRoot);
+  // 第一人称手里那件东西单独挂在场景里，每帧跟着镜头走
+  fpRoot=new THREE.Group();
+  const fpLight=new THREE.PointLight(0xffffff,1.1,1.9,2);
+  fpLight.position.set(.10,.16,.10);
+  fpRoot.add(fpLight);            // 只在手边补一点光，逆光时手里的东西不会糊成一团黑
+  scene.add(fpRoot);
+  heldState=null; stepItems(0);
+  initWear();                 // 恢复上次穿戴的东西（校徽、校牌、口哨）
+}
+function toggleBagPanel(){
+  const p=document.getElementById('bag');
+  if(p.classList.contains('on')){ closePanel('bag'); return; }
+  moreEl.classList.remove('on');
+  if(document.pointerLockElement) document.exitPointerLock();   // 放开鼠标，不然面板里的卡片点不动
+  renderBag(); openPanel('bag');
+}
+document.getElementById('mbag').onclick=()=>{ moreEl.classList.remove('on'); renderBag(); openPanel('bag'); };
+document.getElementById('bagBtn').onclick=()=>toggleBagPanel();
+
+/* ---------------- 快捷栏：4 格，按 1–4 换手里拿的东西 ---------------- */
+const HOT_KEY='nw_hot_v1';
+const HOT={slots:['','','',''], sel:-1};
+let handBone=null, holdRoot=null, barState=null, heldState=null;
+const heldMeshes={};
+/* 每件东西握在手里的姿态：位置微调、朝向、缩放（挂在 avatar 下、贴着右手的坐标） */
+const HOLD_CFG={
+  medal:{p:[0,0,.075],r:[0,0,0],s:1},
+  chalk:{p:[0,.01,.065],r:[0,0,0],s:.95},
+  ball:{p:[0,.05,.07],r:[0,0,0],s:1},
+  cup:{p:[0,.02,.065],r:[0,0,0],s:.9},
+  leaf:{p:[0,.02,.07],r:[-Math.PI/2,0,0],s:1},
+  card:{p:[0,.015,.075],r:[0,0,0],s:1},
+  whistle:{p:[0,.02,.075],r:[0,-.4,0],s:.9},
+  umbrella:{p:[0,.06,.06],r:[0,0,0],s:.62}
+};
+/* 第一人称的手固定钉在镜头右下角：位置、大小全程不变（只看物品自身的大小差异），
+   物品用相对手心的偏移挂在它上面。坐标都是镜头空间。 */
+/* 锚点改成「屏幕归一化」：占半宽 58%、半高 60%（往下），远近固定 0.56 m。
+   这样无论窗口是宽的还是竖窄的，手都待在右下同一个位置，不会一会儿被裁掉、一会儿挡住画面中央。 */
+const FP_ANCHOR={nx:.58, ny:.60, d:.56};
+const _fpA=new THREE.Vector3();
+function fpAnchor(){
+  const fov=(camP&&camP.fov)||60, asp=(camP&&camP.aspect)||1.6;
+  const hh=Math.tan(fov*Math.PI/360)*FP_ANCHOR.d;
+  return _fpA.set(hh*asp*FP_ANCHOR.nx, -hh*FP_ANCHOR.ny, -FP_ANCHOR.d);
+}
+/* 把手和手里的东西摆到锚点上（每帧都摆，窗口比例变了也跟着走） */
+function placeFp(){
+  const a=fpAnchor();
+  if(fpHand) fpHand.position.set(a.x+FP_PALM.x, a.y+FP_PALM.y, a.z+FP_PALM.z);
+  const m=fpMeshes[HOT.slots[HOT.sel]];
+  if(m){ const c=FP_CFG[HOT.slots[HOT.sel]]||{o:[0,.08,.015]};
+    m.position.set(a.x+c.o[0], a.y+c.o[1], a.z+c.o[2]); }
+}
+/* 第一人称：物品相对锚点的偏移/朝向/缩放。o 是「手心偏右一点点、正好落在手指上」，
+   s 统一按「最长边约 6 cm」折算，所以手里的东西不会一件大一件小。 */
+/* 手心的位置（相对锚点），物品按这个点来挂：压进拳头一点，看起来才是握着的 */
+const FP_PALM={x:.014,y:-.060,z:.030};
+const FP_CFG={
+  medal:   {o:[ .012,-.044,.076], r:[ .10,.26, .08], s:.44},
+  chalk:   {o:[ .012,-.050,.076], r:[ .10,.26, .50], s:.48},
+  ball:    {o:[ .012,-.042,.074], r:[ .10,.40,  0 ], s:.34},
+  cup:     {o:[ .012,-.050,.078], r:[ .06,.24, .10], s:.48},
+  leaf:    {o:[ .012,-.026,.076], r:[1.47,.10,-.05], s:.40},
+  card:    {o:[ .010,-.048,.076], r:[ .10,.20,-.10], s:.62},
+  whistle: {o:[ .012,-.046,.076], r:[ .10,.55,  0 ], s:.66},
+  umbrella:{o:[ .012,-.036,.074], r:[ .10,.25, .10], s:.16}
+};
+let fpRoot=null, fpHand=null;
+const fpMeshes={};
+let fpSwitch=null, fpPrevT=0;       // 换物品时的「放下 → 抬起」动画
+/* 第一人称的手：右手掌 + 手腕 + 袖口 + 一整截校服袖子，沿一条斜轴接在掌根，接缝不留空 */
+function buildFpHand(){
+  const g=new THREE.Group();
+  const skin=new THREE.MeshStandardMaterial({color:0xd8a284,roughness:.78});
+  const cloth=new THREE.MeshStandardMaterial({color:0x223c58,roughness:.92});   // 校服深蓝
+  const cloth2=new THREE.MeshStandardMaterial({color:0x35597c,roughness:.88});  // 袖口/袖身分层
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(.042,16,14),skin);
+  palm.scale.set(1.02,1.30,.68); g.add(palm);
+  const thumb=new THREE.Mesh(new THREE.SphereGeometry(.019,10,8),skin);
+  thumb.scale.set(.85,1.55,.85); thumb.position.set(-.031,.024,.030); thumb.rotation.z=.5; g.add(thumb);
+
+  /* 手臂：所有管段都挂在同一个 arm 组里、沿本地 -Y 方向首尾相接，
+     段与段半径对齐（下一段半径 = 上一段末端半径），所以不会露出缝 */
+  const arm=new THREE.Group();
+  arm.position.set(.008,-.030,.010);
+  arm.rotation.set(-.24,0,.78);          // 朝屏幕右下、并从掌心下方伸向镜头（否则袖子被手掌挡住）
+  g.add(arm);
+  const seg=(rTop,rBot,len,yTop,m,segments)=>{
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBot,len,segments||16,1),m);
+    c.position.y=yTop-len/2;            // yTop 是这一段接上一段的接缝位置
+    arm.add(c); return c;
+  };
+  seg(.030,.046,.080,.020,skin,16);       // 手腕：上端细、整圈埋在掌心内部，看不出接缝
+  seg(.053,.053,.060,-.060,cloth2,18);    // 袖口：比手腕粗一圈，一眼看出是衣服
+  seg(.054,.058,.250,-.118,cloth,20);     // 袖身，往下略放宽
+  seg(.058,.059,.070,-.368,cloth2,18);    // 袖身中段一道深色，接缝更耐看
+  seg(.059,.052,.170,-.438,cloth,20);     // 再往下延伸，彻底出画
+
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
+  g.scale.setScalar(.80);
+  return g;
+}
+function buildFpHeld(id){
+  const m=buildItemMesh(id,false);
+  const cfg=FP_CFG[id]||{o:[0,.08,.015],r:[.10,.30,0],s:.8};
+  const a=fpAnchor();
+  m.position.set(a.x+cfg.o[0], a.y+cfg.o[1], a.z+cfg.o[2]);
+  m.rotation.set(cfg.r[0],cfg.r[1],cfg.r[2]);
+  m.scale.setScalar(cfg.s);
+  return m;
+}
+/* 镜头空间 → 世界：每帧把整只手搬到镜头右下角；走路轻微晃，换物品时快速放下再抬起 */
+function updateFpHeld(dtNow){
+  if(!fpRoot) return;
+  const now=clock.elapsedTime;
+  const dt=Math.min(.05, Math.max(0, dtNow||0));
+  let dip=0;
+  if(fpSwitch){
+    fpSwitch.t += dt/.22;                       // 全程 0.22 s：下去 0.10 s，上来 0.12 s
+    const p=Math.min(1, fpSwitch.t);
+    dip=Math.sin(Math.PI*p);                    // 0 → 1 → 0 的三角
+    if(!fpSwitch.swung && p>=.45){ fpSwitch.swung=true; showHeld(); }   // 手放到最低时换成新物品
+    if(p>=1){ fpSwitch=null; dip=0; }
+  }
+  fpRoot.position.copy(camera.position);
+  fpRoot.quaternion.copy(camera.quaternion);
+  placeFp();                                    // 手和物品始终钉在右下锚点
+  const sp=Math.min(1, Math.hypot(player.vel.x,player.vel.z)/WALK);
+  const t=now;
+  fpRoot.position.y += Math.sin(t*9.5)*0.010*sp - dip*0.16;
+  fpRoot.position.x += Math.cos(t*4.8)*0.007*sp + dip*0.02;
+  if(dip>0) fpRoot.rotateZ(-dip*0.16);          // 放下时手腕稍微外翻，像真的在换手
+}
+function loadHot(){
+  try{
+    const o=JSON.parse(localStorage.getItem(HOT_KEY)||'null');
+    if(!o) return;
+    if(Array.isArray(o.slots)) o.slots.slice(0,4).forEach((id,i)=>{ if(ITEMS.some(it=>it.id===id)) HOT.slots[i]=id; });
+    if(typeof o.sel==='number' && o.sel>=0 && o.sel<4) HOT.sel=o.sel;
+  }catch(e){}
+}
+function saveHot(){ try{ localStorage.setItem(HOT_KEY, JSON.stringify(HOT)); }catch(e){} }
+function fillHot(){
+  for(const id of bagTaken){                       // 新捡到的依次填进空格子
+    if(HOT.slots.includes(id)) continue;
+    const i=HOT.slots.indexOf('');
+    if(i<0) break;
+    HOT.slots[i]=id;
+  }
+  HOT.slots.forEach((id,i)=>{ if(id && !bagTaken.has(id)) HOT.slots[i]=''; });
+  if(HOT.sel>=0 && !HOT.slots[HOT.sel]) HOT.sel=-1;
+}
+function renderHot(){
+  const bar=document.getElementById('hotbar');
+  if(!bar) return;
+  bar.classList.toggle('on', bagOn && started);
+  [...bar.children].forEach((el,i)=>{
+    const it=ITEMS.find(x=>x.id===HOT.slots[i]);
+    const wornNow=!!it && isWorn(it.id);
+    el.classList.toggle('has',!!it);
+    el.classList.toggle('worn',wornNow);                       // 穿在身上的格子变灰
+    el.classList.toggle('sel', i===HOT.sel && !!it && !wornNow);
+    el.querySelector('.hi').textContent=it?it.icon:'';
+    el.querySelector('small').textContent=it?it.n:'';
+  });
+}
+function buildHeld(id){
+  const m=buildItemMesh(id,false);
+  const cfg=HOLD_CFG[id]||{p:[0,0,0],r:[0,0,0],s:1};
+  m.position.fromArray(cfg.p);
+  m.rotation.set(cfg.r[0],cfg.r[1],cfg.r[2]);
+  m.scale.setScalar(cfg.s);
+  return m;
+}
+/* 只借右手骨的位置：每帧把手里那件东西挪到掌心前方，朝向固定（不跟着手腕乱转） */
+function ensureHand(){
+  if(handBone) return;
+  let h=null;
+  avatar.traverse(o=>{ if(!h && o.isBone && /(right.*hand|hand.*right|hand_r)/i.test(o.name)) h=o; });
+  handBone=h||null;
+}
+const _handV=new THREE.Vector3();
+function updateHeldPos(){
+  if(!holdRoot) return;
+  if(!handBone){                     // 找不到手骨：退回身体右侧的固定位置，别让手里的东西凭空消失
+    holdRoot.position.set(.24,.94,.14);
+    return;
+  }
+  handBone.getWorldPosition(_handV);
+  avatar.worldToLocal(_handV);
+  // 往身体外侧挪一点：不然手里那件东西会被手掌/大腿挡住，第三人称看不见
+  const s=_handV.x>=0?1:-1;
+  holdRoot.position.set(_handV.x + s*0.03, _handV.y - 0.055, _handV.z + 0.022);
+}
+function showHeld(){
+  if(!holdRoot) return;
+  ensureHand();
+  updateHeldPos();
+  for(const k in heldMeshes) heldMeshes[k].visible=false;
+  for(const k in fpMeshes) fpMeshes[k].visible=false;
+  if(fpHand) fpHand.visible=false;
+  const ok=bagOn && !flying && !touring && !photoOn && HOT.sel>=0;
+  const id0= ok ? HOT.slots[HOT.sel] : '';
+  // 戴在身上的那一件不显示在手里（真要拿，selectHot 会先把它摘下来再拿）
+  const id = (id0 && isWorn(id0)) ? '' : id0;
+  if(!id){ if(fpRoot) fpRoot.visible=false; return; }
+  if(thirdPerson){
+    if(fpRoot) fpRoot.visible=false;                 // 第三人称用挂在手上的模型，镜头手收起来
+    if(!heldMeshes[id]){ const m=buildHeld(id); holdRoot.add(m); heldMeshes[id]=m; }
+    heldMeshes[id].visible=true;
+  } else if(!overlook && fpRoot){
+    // 第一人称：手里那件东西照样看得见（第三人称的模型藏在人身上，这里用一份贴镜头的）
+    fpRoot.visible=true;                             // 之前戴在身上时被藏起来过，这里要重新点亮
+    if(!fpMeshes[id]){ const m=buildFpHeld(id); fpRoot.add(m); fpMeshes[id]=m; }
+    fpMeshes[id].visible=true;
+    if(!fpHand){ fpHand=buildFpHand(); fpRoot.add(fpHand); }
+    fpHand.visible=true;
+    fpHand.rotation.set(.10,-.22,.06);
+    placeFp();                                   // 手和物品按当前窗口比例摆到右下
+  } else if(fpRoot){ fpRoot.visible=false; }     // 俯视等没有镜头手的视角
+}
+/* 换物品：手先放下去，放到最低点再换、然后抬起来（时长在 updateFpHeld 里控制） */
+function swapHeld(){
+  if(!bagOn) { showHeld(); return; }
+  if(thirdPerson){ showHeld(); return; }            // 第三人称没有镜头手，直接切
+  fpSwitch={t:0,swung:false};
+}
+function selectHot(i){
+  if(!bagOn) return;
+  const id=HOT.slots[i];
+  if(!id){ toast('这一格还空着'); return; }
+  if(isWorn(id)){ toast('这件穿在身上，先去物品栏点「脱下」'); return; }
+  const same = (i===HOT.sel);
+  HOT.sel=i; saveHot(); renderHot();
+  if(same) showHeld(); else swapHeld();
+  toast('手里　'+ITEMS.find(x=>x.id===id).n);
+}
+/* 滚轮切物品：只在走路、且背包已解锁时生效，拍照模式的滚轮变焦不受影响 */
+function cycleHot(step){
+  if(!bagOn) return;
+  const filled=[]; HOT.slots.forEach((id,i)=>{ if(id && !isWorn(id)) filled.push(i); });   // 滚轮跳过穿着的
+  if(!filled.length){ toast('手上的都穿在身上了'); return; }
+  let k=filled.indexOf(HOT.sel);
+  k = k<0 ? (step>0?0:filled.length-1) : (k+step+filled.length)%filled.length;
+  selectHot(filled[k]);
+}
+addEventListener('wheel', e=>{
+  if(!started || photoOn || flying || touring || overlook) return;
+  if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(!bagOn) return;
+  // 任何面板（物品栏 / 打卡册 / 说明等）打开时不抢滚轮，让 .pbox 正常滚动
+  if(document.querySelector('.panel.on') || (e.target && e.target.closest && e.target.closest('.panel'))) return;
+  if(Math.abs(e.deltaY)<1) return;
+  e.preventDefault();
+  cycleHot(e.deltaY>0 ? 1 : -1);
+}, {passive:false});
+function putHot(id){
+  if(!bagOn || !bagTaken.has(id)) return;
+  if(isWorn(id)){ toast('先点右边「脱下」，再拿到手里'); return; }
+  const i=HOT.sel>=0?HOT.sel:0;
+  const at=HOT.slots.indexOf(id);
+  if(at>=0 && at!==i) HOT.slots[at]=HOT.slots[i]||'';     // 已在别的格子：换过来
+  HOT.slots[i]=id;
+  HOT.sel=i;
+  fillHot(); saveHot(); renderHot(); swapHeld();
+  toast(ITEMS.find(x=>x.id===id).n+'　放进了 '+['一','二','三','四'][i]+' 号格');
+}
+document.querySelectorAll('#hotbar .hslot').forEach(el=>{
+  el.onclick=()=>selectHot(+el.dataset.i);
+});
+
+/* ---------------- 书包的重量感：跑起来会往后坠，落地会压一下 ---------------- */
+const BAG_BASE={x:0, y:1.10, z:-.168, rx:.03};
+const bagS={x:0,y:0,z:0,vx:0,vy:0,vz:0,ry:0,vry:0};
+const _bagPrev=new THREE.Vector3();
+let _bagPrevVy=0, _bagPrevYaw=0, _bagInit=false;
+function updateBagSpring(dt){
+  const D=Math.min(.05, Math.max(1/240, dt||0));
+  if(!backpack.visible){                       // 没背的时候就归位，别把上一次的偏移带进来
+    for(const k in bagS) bagS[k]=0;
+    backpack.position.set(BAG_BASE.x, BAG_BASE.y, BAG_BASE.z);
+    backpack.rotation.set(BAG_BASE.rx, 0, 0);
+    _bagInit=false; return;
+  }
+  if(!_bagInit){ _bagPrev.set(player.vel.x,0,player.vel.z); _bagPrevVy=jumpVy; _bagPrevYaw=avatarYaw; _bagInit=true; }
+  const ax=(player.vel.x-_bagPrev.x)/D, az=(player.vel.z-_bagPrev.z)/D;
+  _bagPrev.set(player.vel.x,0,player.vel.z);
+  const ay=(jumpVy-_bagPrevVy)/D; _bagPrevVy=jumpVy;
+  let dyaw=avatarYaw-_bagPrevYaw;
+  dyaw=(dyaw+Math.PI)%(Math.PI*2); if(dyaw<0) dyaw+=Math.PI*2; dyaw-=Math.PI;
+  _bagPrevYaw=avatarYaw;
+  // 世界加速度转到身体局部轴：包是跟着身体走的，所以只认前后/侧向
+  const c=Math.cos(-avatarYaw), s=Math.sin(-avatarYaw);
+  const lax=ax*c+az*s, laz=-ax*s+az*c;
+  const sp=Math.hypot(player.vel.x,player.vel.z), t=clock.elapsedTime;
+  /* 目标偏移：加速时包往反方向滞后；腾空往上飘一点、落地往下压；走路再叠一点点上下颠 */
+  const tx=Math.max(-.030, Math.min(.030, -lax*0.011));
+  const tz=Math.max(-.026, Math.min(.026, -laz*0.009));
+  let ty=Math.max(-.026, Math.min(.026, -ay*0.0045));
+  ty += jLand*0.020 - jRise*0.008 + Math.sin(t*9.0)*0.0055*Math.min(1, sp/4.2);
+  const try_=Math.max(-.24, Math.min(.24, -dyaw*1.5));
+  // 二阶弹簧（临界阻尼）：冲一下再回位，不会来回抖
+  const step=(x,v,tg,w)=>{ v+=((tg-x)*w*w-2*w*v)*D; x+=v*D; return [x,v]; };
+  [bagS.x, bagS.vx]=step(bagS.x, bagS.vx, tx, 24);
+  [bagS.y, bagS.vy]=step(bagS.y, bagS.vy, ty, 30);
+  [bagS.z, bagS.vz]=step(bagS.z, bagS.vz, tz, 24);
+  [bagS.ry, bagS.vry]=step(bagS.ry, bagS.vry, try_, 16);
+  backpack.position.set(BAG_BASE.x+bagS.x, BAG_BASE.y+bagS.y, BAG_BASE.z+bagS.z);
+  backpack.rotation.set(BAG_BASE.rx+bagS.z*2.2, bagS.ry, -bagS.x*2.0);
+}
+
+/* ---------------- 穿戴：捡到的纪念物能真的挂在身上，也能随时脱下 ---------------- */
+const WEAR_KEY='nw_wear_v1';
+/* off 是「相对骨骼世界位置」在角色局部坐标里的偏移；bag 表示直接插进书包侧袋，跟着包的晃动走。
+   人物正面朝 +Z、左手边是 -X，所以校徽这种佩左胸的东西取负 x。 */
+const WEAR_CFG={
+  medal:   {bone:'Spine2', off:[ .050, .004, .142], r:[0, 0, .06], s:.34, say:'校徽别在左胸'},
+  card:    {bone:'Spine2', off:[-.072,-.042, .126], r:[0,-.14,-.05], s:.54, say:'校牌挂在右胸'},
+  whistle: {bone:'Neck',   off:[ .000,-.072, .104], r:[ .08,0,0],   s:.38, say:'口哨挂在脖子上'}
+};
+const worn=new Set();
+const wearGrp={};
+const _wv=new THREE.Vector3(), _boneCache={};
+function isWorn(id){ return worn.has(id); }
+function wearBone(n){
+  if(!n) return null;
+  if(n in _boneCache) return _boneCache[n];
+  let b=null;
+  avatar.traverse(o=>{ if(!b && o.isBone && o.name===n) b=o; });
+  if(b) _boneCache[n]=b;      // 只缓存找到的骨骼：模型异步加载时别把 null 锁死，否则挂件会停在脚下
+  return b;
+}
+function saveWear(){ try{ localStorage.setItem(WEAR_KEY, JSON.stringify([...worn])); }catch(e){} }
+function loadWear(){
+  try{
+    const a=JSON.parse(localStorage.getItem(WEAR_KEY)||'[]');
+    if(Array.isArray(a)) a.forEach(id=>{ if(WEAR_CFG[id] && bagTaken.has(id)) worn.add(id); });
+  }catch(e){}
+}
+function setWorn(id, on, quiet){
+  const cfg=WEAR_CFG[id];
+  if(!cfg || !bagOn || !bagTaken.has(id)) return false;
+  if(on===worn.has(id)) return false;
+  const it=ITEMS.find(x=>x.id===id);
+  if(on){
+    const m=buildItemMesh(id,false);
+    m.scale.setScalar(cfg.s);
+    m.rotation.set(cfg.r[0],cfg.r[1],cfg.r[2]);
+    if(cfg.bag){ m.position.fromArray(cfg.bag); backpack.add(m); }
+    else { avatar.add(m); }
+    wearGrp[id]=m; worn.add(id);
+    /* 戴在身上的东西留在快捷栏里（不然按 1–4 就找不到它了），
+       只是拿出来的时候会先从身上摘下来，见 selectHot / showHeld。 */
+    fillHot(); saveHot(); renderHot(); showHeld();
+  }else{
+    const m=wearGrp[id];
+    if(m){ if(m.parent) m.parent.remove(m); }
+    delete wearGrp[id]; worn.delete(id);
+  }
+  saveWear(); renderBag(); refreshBagHUD(); renderHot(); showHeld();
+  if(!quiet) toast(on ? cfg.say : '把'+(it?it.n:'它')+'收进书包');
+  return true;
+}
+/* 每帧把胸前的挂件挪到骨骼当前位置上；朝向固定在身体坐标系里，不会跟着骨头乱翻 */
+function updateWear(){
+  for(const id in wearGrp){
+    const cfg=WEAR_CFG[id], g=wearGrp[id];
+    if(cfg.bag) continue;
+    const b=wearBone(cfg.bone);
+    if(b){
+      b.getWorldPosition(_wv); avatar.worldToLocal(_wv);
+      g.position.set(_wv.x+cfg.off[0], _wv.y+cfg.off[1], _wv.z+cfg.off[2]);
+    }
+  }
+}
+function initWear(){
+  loadWear();
+  if(bagOn){
+    const want=[...worn];
+    worn.clear();
+    want.forEach(id=>setWorn(id, true, true));
+  }
+  renderBag();
+}
 
 /* ---------------- 飞行模式 ---------------- */
 function setFlying(v){
@@ -3655,6 +4425,7 @@ function frame(dt){
   }
   stepNPC(dt);
   stepBadges(dt);
+  stepItems(dt);
   stepRain(dt);
   stepBirds(dt);
   stepCones(dt);
@@ -3670,9 +4441,11 @@ function frame(dt){
   if(flying || photoOn){ jumpQueued=false; }
   const wantJump = isTouch && started && !flying && !touring && !photoOn;
   if(wantJump!==jumpShown){ jumpShown=wantJump; if(jumpBtn) jumpBtn.classList.toggle('on', wantJump); }
+  if(fpRoot) updateFpHeld(dt);          // 第一人称手里的东西贴着镜头，机位定完再摆
   renderScene();
 }
 initBadges();
+initBag();
 try{ if(localStorage.getItem('nw_amb')==='0') AMB.on=false; }catch(e){}
 syncAudioUI();
 setTime(1);
