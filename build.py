@@ -83,12 +83,16 @@ M = {
     'glassLt':  mat('glassLt',  (0.330, 0.430, 0.490), 0.07, 0.42),
     'glassGrn': mat('glassGrn', (0.150, 0.265, 0.245), 0.07, 0.62),
     'blueRoof': mat('blueRoof', (0.096, 0.204, 0.404), 0.44, 0.26),
+    # 教学楼市电屋面：按航拍照片取的深藏青彩钢瓦，比 blueRoof 明显更深、金属感略强
+    'navyRoof': mat('navyRoof', (0.052, 0.082, 0.140), 0.40, 0.25),
     'roof':     mat('roof',     (0.115, 0.132, 0.150), 0.62, 0.15),
     'roofLt':   mat('roofLt',   (0.660, 0.672, 0.678), 0.55, 0.18),
     'tile':     mat('tile',     (0.132, 0.168, 0.176), 0.72, 0.06),
     'metalRoof': mat('metalRoof', (0.560, 0.585, 0.605), 0.42, 0.55),
     'solar':    mat('solar',    (0.030, 0.045, 0.085), 0.28, 0.30),
     'stone':    mat('stone',    (0.540, 0.532, 0.512), 0.94),
+    'granite':  mat('granite',  (0.415, 0.408, 0.395), 0.95),
+    'graniteTop': mat('graniteTop', (0.545, 0.538, 0.522), 0.94),
     'stoneLt':  mat('stoneLt',  (0.700, 0.692, 0.668), 0.94),
     'pave':     mat('pave',     (0.672, 0.660, 0.632), 0.95),
     'paveDk':   mat('paveDk',   (0.470, 0.462, 0.445), 0.95),
@@ -587,26 +591,184 @@ def parapet(objs, nm, x, y, w, d, z, h=1.05, m=None):
     objs.append(box(f"{nm}_ppc", w + 0.06, d + 0.06, 0.09, x, y, z + h + 0.045, M['stoneLt']))
 
 
-def roof_gable(objs, nm, w, d, x, y, z, h, m=None, over=0.85, along='x', thick=0.26):
-    """封闭实体双坡屋顶：五边形截面沿屋脊拉伸，端头由端盖封闭"""
+def roof_gable(objs, nm, w, d, x, y, z, h, m=None, over=0.85, along='x', thick=0.26,
+               over_a=None, over_b=None):
+    """封闭实体双坡屋顶：五边形截面沿屋脊拉伸，端头由端盖封闭。
+       over 是两侧檐口出挑；over_a / over_b 可以单独指定两个端头（沿屋脊方向）的出挑，
+       贴到相邻体量上的那一端给 0，屋面就齐墙收头，不再悬挑到旁边的平屋面上。"""
     m = m or M['blueRoof']
+    oa = over if over_a is None else over_a
+    ob = over if over_b is None else over_b
     if along == 'x':
-        D, W = d / 2 + over, w / 2 + over
+        D, W0, W1 = d / 2 + over, w / 2 + oa, w / 2 + ob
+        L, xm = W0 + W1, x + (W1 - W0) / 2
         pts = [(-D, 0.0), (0.0, h), (D, 0.0), (D, -thick), (-D, -thick)]
-        objs.append(extrude(f"{nm}_rf", pts, 'x', -W, W, x, y, m, base=z))
-        objs.append(box(f"{nm}_rdg", 2 * W + 0.10, 0.42, 0.20, x, y, z + h + 0.02, M['frameDk']))
+        objs.append(extrude(f"{nm}_rf", pts, 'x', -W0, W1, x, y, m, base=z))
+        objs.append(box(f"{nm}_rdg", L + 0.10, 0.42, 0.20, xm, y, z + h + 0.02, M['frameDk']))
         # 檐口封边：屋面外沿加一道浅色板，远看有"屋檐线"，不再是悬空的蓝片子
         for sgn in (-1, 1):
-            objs.append(box(f"{nm}_fe{sgn}", 2 * W, 0.18, 0.30,
-                            x, y + sgn * D, z - 0.10, M['trim']))
+            objs.append(box(f"{nm}_fe{sgn}", L, 0.18, 0.30,
+                            xm, y + sgn * D, z - 0.10, M['trim']))
     else:
-        D, W = w / 2 + over, d / 2 + over
+        D, W0, W1 = w / 2 + over, d / 2 + oa, d / 2 + ob
+        L, ym = W0 + W1, y + (W1 - W0) / 2
         pts = [(-D, 0.0), (0.0, h), (D, 0.0), (D, -thick), (-D, -thick)]
-        objs.append(extrude(f"{nm}_rf", pts, 'y', -W, W, x, y, m, base=z))
-        objs.append(box(f"{nm}_rdg", 0.42, 2 * W + 0.10, 0.20, x, y, z + h + 0.02, M['frameDk']))
+        objs.append(extrude(f"{nm}_rf", pts, 'y', -W0, W1, x, y, m, base=z))
+        objs.append(box(f"{nm}_rdg", 0.42, L + 0.10, 0.20, x, ym, z + h + 0.02, M['frameDk']))
         for sgn in (-1, 1):
-            objs.append(box(f"{nm}_fe{sgn}", 0.18, 2 * W, 0.30,
-                            x + sgn * D, y, z - 0.10, M['trim']))
+            objs.append(box(f"{nm}_fe{sgn}", 0.18, L, 0.30,
+                            x + sgn * D, ym, z - 0.10, M['trim']))
+
+
+def _poly_inside(px, py, pts):
+    """射线法判断点是否在多边形内（轴对齐轮廓够用）"""
+    inside = False
+    n = len(pts)
+    j = n - 1
+    for i in range(n):
+        xi, yi = pts[i]
+        xj, yj = pts[j]
+        if (yi > py) != (yj > py):
+            if px < (xj - xi) * (py - yi) / (yj - yi) + xi:
+                inside = not inside
+        j = i
+    return inside
+
+
+def _rect_parts(pts, eps=0.06, tol=0.80):
+    """把轴对齐多边形切成若干矩形：沿 x 列扫描取 y 区间，再把相邻同区间列合并。
+       tol 用来吃掉 OSM 轮廓的小抖动（例如 17.9 / 17.8 这种 10cm 级错位），
+       否则一栋规整矩形楼也会被拆成好几片，屋面上多出接缝。"""
+    xs = sorted({round(p[0], 2) for p in pts})
+    ys = sorted({round(p[1], 2) for p in pts})
+    cols = []
+    for i in range(len(xs) - 1):
+        x0, x1 = xs[i], xs[i + 1]
+        if x1 - x0 < eps:
+            continue
+        xm = (x0 + x1) / 2
+        segs = []
+        for j in range(len(ys) - 1):
+            y0, y1 = ys[j], ys[j + 1]
+            if y1 - y0 < eps:
+                continue
+            if _poly_inside(xm, (y0 + y1) / 2, pts):
+                if segs and abs(segs[-1][1] - y0) < tol:
+                    segs[-1][1] = y1
+                else:
+                    segs.append([y0, y1])
+        cols.append((x0, x1, segs))
+    rects = []
+    for x0, x1, segs in cols:
+        for y0, y1 in segs:
+            hit = None
+            for r in rects:
+                if (abs(r[1] - x0) < eps and abs(r[2] - y0) < tol
+                        and abs(r[3] - y1) < tol):
+                    hit = r
+                    break
+            if hit:
+                hit[1] = x1
+                hit[2] = min(hit[2], y0)
+                hit[3] = max(hit[3], y1)
+            else:
+                rects.append([x0, x1, y0, y1])
+    return rects
+
+
+def gable_end(nm, a, c0, c1, z, rh, m, axis='x', thick=0.30):
+    """端头山墙：三角形薄板（照片里双坡两端是白墙三角面，不是蓝色屋顶）"""
+    cm = (c0 + c1) / 2
+    if axis == 'x':
+        v = [(a, c0, z), (a, c1, z), (a, cm, z + rh),
+             (a + thick, c0, z), (a + thick, c1, z), (a + thick, cm, z + rh)]
+    else:
+        v = [(c0, a, z), (c1, a, z), (cm, a, z + rh),
+             (c0, a + thick, z), (c1, a + thick, z), (cm, a + thick, z + rh)]
+    f = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
+    mesh = bpy.data.meshes.new(nm)
+    mesh.from_pydata(v, [], f)
+    mesh.update()
+    _recalc(mesh)
+    return _link(mesh, nm, m)
+
+
+def roof_gable_poly(objs, nm, pts, z, pitch=0.20, over=0.70, m=None,
+                    thick=0.26, ends=True):
+    """多边形建筑的低坡双坡屋顶：先拆成矩形，逐块生成双坡，屋脊沿各自长向。
+       返回最大屋脊高度（从 z 起算），供元数据算总高。"""
+    m = m or M['navyRoof']
+    rh_max = 0.0
+    for i, (x0, x1, y0, y1) in enumerate(_rect_parts(pts)):
+        w, d = x1 - x0, y1 - y0
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        if w >= d:
+            rh = d * pitch
+            roof_gable(objs, f"{nm}_rg{i}", w, d, cx, cy, z, rh, m, over, 'x', thick)
+            if ends:
+                objs.append(gable_end(f"{nm}_gw{i}a", x0 - over, y0 - over, y1 + over,
+                                      z, rh, M['wall'], 'x', -0.30))
+                objs.append(gable_end(f"{nm}_gw{i}b", x1 + over, y0 - over, y1 + over,
+                                      z, rh, M['wall'], 'x', 0.30))
+        else:
+            rh = w * pitch
+            roof_gable(objs, f"{nm}_rg{i}", w, d, cx, cy, z, rh, m, over, 'y', thick)
+            if ends:
+                objs.append(gable_end(f"{nm}_gw{i}a", y0 - over, x0 - over, x1 + over,
+                                      z, rh, M['wall'], 'y', -0.30))
+                objs.append(gable_end(f"{nm}_gw{i}b", y1 + over, x0 - over, x1 + over,
+                                      z, rh, M['wall'], 'y', 0.30))
+        rh_max = max(rh_max, rh)
+    return rh_max
+
+
+def roof_gear(objs, nm, cx, cy, z, rh, w, d, over=0.70, m=None):
+    """屋面设备箱：航拍里屋脊附近有几处深色通风/空调机组。
+       高度按所在坡面算，避免一半埋进瓦面。
+       坡面方向取决于屋脊走向：w>=d 时屋脊沿 x、沿 y 起坡；w<d 时反过来。"""
+    m = m or M['frameDk']
+    along_x = w >= d
+    for i, (fx, fy, s) in enumerate(((-0.30, -0.24, 1.00),
+                                     (0.02, 0.22, 0.80),
+                                     (0.34, -0.16, 0.68))):
+        if along_x:
+            D = d / 2 + over                        # 坡面从屋脊到檐口的水平距离
+            zs = z + rh * (1 - abs(fy) * d / D)
+        else:
+            D = w / 2 + over
+            zs = z + rh * (1 - abs(fx) * w / D)
+        objs.append(box(f"{nm}_eq{i}", 2.6 * s, 1.5 * s, 0.55 * s,
+                        cx + fx * w, cy + fy * d, zs + 0.28, m))
+
+
+def gable_patch(objs, nm, x0, x1, z0, z1, z, pitch=0.20, over=0.70, thick=0.26,
+                over_a=None, over_b=None):
+    """单个"条形翼"的双坡屋面（用 layout 的 x0..x1 / z0..z1 直接指定）。
+       屋脊沿该条的长向，两端加白色山墙三角、外沿加浅灰封边，屋面再带几处设备箱。
+       over_a / over_b 控制「沿屋脊方向」两个端头的出挑（0 = 齐墙收头，贴到连接段上不出檐）：
+       w >= d 时屋脊沿 x，over_a/over_b 分别是西/东端；w < d 时屋脊沿 y，变成南/北端。
+       两侧檐口（垂直屋脊方向）一律用 over。
+       返回屋脊高度（从 z 起算）。"""
+    oa = over if over_a is None else over_a
+    ob = over if over_b is None else over_b
+    w, d = x1 - x0, z1 - z0
+    cx, cy = (x0 + x1) / 2, -(z0 + z1) / 2          # layout(z) -> Blender(y)
+    if w >= d:
+        rh = d * pitch
+        roof_gable(objs, nm + "rf", w, d, cx, cy, z, rh, M['navyRoof'], over, 'x', thick, oa, ob)
+        objs.append(gable_end(nm + "ga", x0 - oa, cy - d / 2 - over, cy + d / 2 + over,
+                              z, rh, M['wall'], 'x', -0.30))
+        objs.append(gable_end(nm + "gb", x1 + ob, cy - d / 2 - over, cy + d / 2 + over,
+                              z, rh, M['wall'], 'x', 0.30))
+    else:
+        rh = w * pitch
+        roof_gable(objs, nm + "rf", w, d, cx, cy, z, rh, M['navyRoof'], over, 'y', thick, oa, ob)
+        objs.append(gable_end(nm + "ga", cy - d / 2 - oa, cx - w / 2 - over,
+                              cx + w / 2 + over, z, rh, M['wall'], 'y', -0.30))
+        objs.append(gable_end(nm + "gb", cy + d / 2 + ob, cx - w / 2 - over,
+                              cx + w / 2 + over, z, rh, M['wall'], 'y', 0.30))
+    roof_gear(objs, nm, cx, cy, z, rh, w, d, over)
+    return rh
 
 
 def roof_hip(objs, nm, w, d, x, y, z, h, m=None, over=0.7, ridge_f=0.34):
@@ -1768,6 +1930,59 @@ def gate_at(x, z, rot=0.0):
     return ob
 
 
+def gate_stone(cfg):
+    """校名景石：校门外侧正对门洞的一块长条花岗岩景墙，两面刻校名。
+
+    造型按"整块荒料"处理：平面轮廓切角，顶部收一圈薄台，底下压一圈
+    深色铺装基座，避免石头像是浮在地面上。
+    长宽高、坐标、文字全部读 layout.STONE，这里不写死数值。
+    """
+    o = []
+    L, D, H = cfg['length'], cfg['depth'], cfg['height']
+    x, y = cfg['x'], -cfg['z']            # layout 的 z 朝南，Blender 的 y = -z
+    hd, hl = D / 2.0, L / 2.0
+    c = min(0.30, hd * 0.30)              # 平面切角，去掉"标准长方体"的塑料感
+    nm = cfg['key']
+
+    def plan(inset):
+        a, b = hd - inset, hl - inset
+        return [(x + a - c, y - b), (x + a, y - b + c), (x + a, y + b - c),
+                (x + a - c, y + b), (x - a + c, y + b), (x - a, y + b - c),
+                (x - a, y - b + c), (x - a + c, y - b)]
+
+    o.append(prism(nm + '_pad', plan(-cfg.get('pad', 0.55)), -0.02, 0.08, M['paveDk']))
+    o.append(prism(nm + '_body', plan(0.0), 0.08, H * 0.95, M['granite']))      # 石身
+    o.append(prism(nm + '_cap', plan(0.10), H * 0.95, H, M['graniteTop']))     # 顶部磨边
+
+    # 字距：给了正数就照用，给 0 则按字数自动撑满石长的 70%，避免大字挤在中间
+    sp = cfg['text_spacing']
+    if not sp or sp <= 0:
+        n = max(1, len(cfg['text']))
+        sp = round(L * 0.70 / (n * cfg['text_size']), 2)
+
+    if not cfg.get('text'):
+        return join(o, cfg['key'])
+    # 刻字：字面贴石头正面（法线朝东，来校方向先看到字），金色，与门额校名同色
+    zc = H * 0.47
+    fx = x + hd + 0.03
+    o.append(label(nm + '_txt', cfg['text'], cfg['text_size'],
+                   fx, y, zc, M['gold'], cfg['face'], spacing=sp))
+    if cfg.get('both_sides'):
+        # 靠校内那面也刻同一行，从校园里往外走同样读得到
+        bx = x - hd - 0.03
+        o.append(label(nm + '_txt2', cfg['text'], cfg['text_size'],
+                       bx, y, zc, M['gold'], 'W', spacing=sp))
+    if cfg.get('sub'):
+        o.append(label(nm + '_sub', cfg['sub'], cfg['sub_size'],
+                       fx, y, zc - cfg['text_size'] * 0.72,
+                       M['gold'], cfg['face'], spacing=1.2))
+
+    ob = join(o, nm)
+    print('  gate stone at (%.1f, %.1f)  %.1fx%.1fx%.1f  spacing %.2f'
+          % (x, -y, L, D, H, sp))
+    return ob
+
+
 def flower_bed(cfg):
     """照卫星图：两个环形景观花坛。
 
@@ -1841,8 +2056,32 @@ def circle_pts(cx, cy, r, seg=48, ry=None):
              cy + ry * math.sin(2*math.pi*i/seg)) for i in range(seg)]
 
 
+# 双坡彩钢瓦屋顶的白名单：整栋轮廓规则、可以直接铺满的楼放这里。
+# 注意：匚字形/带回字院的楼不要直接放这里（_rect_parts 会把两翼和连接段并成一条，
+# 屋脊方向就错了），改用下面的 GABLE_ROOF_RECTS 按条指定。
+GABLE_ROOF_IDS = {'B11'}
+
+# 只给"条形翼"加双坡的教学楼：id -> [(x0, x1, z0, z1[, 西端出挑, 东端出挑]), ...]，
+# 坐标是 layout 的 (x, z) 平面坐标；出挑省略时取默认 0.70。
+# 没列进矩形里的部分（匚字形的连接段/凸起段、回字院）保留原有平顶 + 浅灰压顶。
+GABLE_ROOF_RECTS = {
+    # 两条翼的瓦面到连接段西边 (x=80.2) 为止，东端齐墙收头（出挑 0）；
+    # 东侧贴着连接段的那 14 米角部保持平顶 + 压顶，和照片里翼端收在白墙块上的做法一致
+    'B05': [(43.0, 80.2, 127.2, 139.6, 0.70, 0.0),    # 北翼：瓦面长约 37.2m，进深 12.4m
+            (41.7, 80.2, 87.3, 97.6, 0.70, 0.0)],     # 南翼：瓦面长约 38.5m，进深 10.3m
+    # 2 号教学楼是镜像的匚字（开口朝东、连接段在西侧，脊宽 15m 占 x -33.4~-18.4）：
+    # 瓦面从连接段东边 x=-18.4 起，东端是露明的端头，正常出檐 0.70
+    'B02': [(-18.4, 19.1, 127.6, 140.2, 0.0, 0.70),   # 北翼：瓦面长约 37.5m，进深 12.6m
+            (-18.4, 19.7, 87.6, 98.4, 0.0, 0.70)],    # 南翼：瓦面长约 38.1m，进深 10.8m
+    # 单条长条楼：西端顶着连廊 C4（T 形，凸出块 x -110.8~-98），
+    # 瓦面退到 C4 东墙 x=-98 为止，凸块上方不再有檐口，其余部分通铺
+    'B01': [(-98.0, -45.1, 127.6, 139.9, 0.0, 0.70)],     # 四洲楼 63.4×12.3
+    'B07': [(-98.0, -49.4, 88.5, 99.8, 0.0, 0.70)],       # 天演楼 59.6×11.3
+}
+
+
 def poly_teaching(b):
-    """按 layout 的真实多边形建教学楼：主体挤出 + 沿每条边铺窗 + 勒脚 + 女儿墙。"""
+    """按 layout 的真实多边形建教学楼：主体挤出 + 沿每条边铺窗 + 勒脚 + 屋面。"""
     nm = b.get('key') or b['id']
     fh = 4.20
     floors = b['floors']
@@ -1855,10 +2094,32 @@ def poly_teaching(b):
     cx0, cx1, cz0, cz1 = LY.bbox(b['outline'])
     ccx, ccy = (cx0+cx1)/2, -(cz0+cz1)/2
     o.append(prism(nm + "_plinth", pts, 0.0, 0.95, M['stoneLt']))
-    # 层间线脚 + 女儿墙压顶
+    # 层间线脚
     for f in range(1, floors):
         o.append(prism(f"{nm}_cl{f}", pts, f * fh - 0.10, f * fh + 0.10, M['trim']))
-    o.append(prism(nm + "_cap", pts, h, h + 0.34, M['trim']))
+    # 屋顶：照片标准的低坡双坡彩钢瓦；不在名单里的仍用平顶 + 压顶
+    patches = GABLE_ROOF_RECTS.get(b['id'])
+    if patches:
+        # 只有指定条形翼上双坡：连接段/凸起段原样保留平顶 + 浅灰压顶
+        o.append(prism(nm + "_cap", pts, h, h + 0.34, M['trim']))
+        base = h + 0.34
+        rh = 0.0
+        for k, rect in enumerate(patches):
+            rx0, rx1, rz0, rz1 = rect[:4]
+            oa, ob = (rect[4], rect[5]) if len(rect) >= 6 else (0.70, 0.70)
+            rh = max(rh, gable_patch(o, f"{nm}_g{k}", rx0, rx1, rz0, rz1, base,
+                                     over_a=oa, over_b=ob))
+        h_top = base + rh
+        roof_kind = 'gable'
+    elif b['id'] in GABLE_ROOF_IDS:
+        rh = roof_gable_poly(o, nm, pts, h + 0.20, 0.20, 0.70)
+        roof_gear(o, nm, ccx, ccy, h + 0.20, rh, cx1 - cx0, cz1 - cz0)
+        h_top = h + 0.20 + rh
+        roof_kind = 'gable'
+    else:
+        o.append(prism(nm + "_cap", pts, h, h + 0.34, M['trim']))
+        h_top = h + 0.34
+        roof_kind = 'flat'
     # 沿每条边铺窗
     n = len(pts)
     for i in range(n):
@@ -1868,8 +2129,11 @@ def poly_teaching(b):
     ob = join(o, nm)
     if ob:
         ob["buildingId"] = b['id']
-    BUILDINGS.append(dict(id=b['id'], name=b['name'], x=ccx, z=-ccy,
-                          w=cx1-cx0, d=cz1-cz0, h=h, floors=floors, kind='teaching'))
+    BUILDINGS.append(dict(id=b.get('key') or b['id'], name=b['name'], x=ccx, z=-ccy,
+                          w=cx1-cx0, d=cz1-cz0, h=h_top, floors=floors,
+                          kind='teaching', roof=roof_kind,
+                          wall_h=h, ridge_h=h_top-h,
+                          poly=[(p[0], p[1]) for p in b['outline']]))
     return ob
 
 # ============================================================ 主循环（数据驱动）
@@ -1953,6 +2217,60 @@ def build_one(b):
         box(nm, w, d, fl * 4.2, x, y, fl * 2.1, M['wall2'])
 
 
+def write_meta():
+    """把本次建模的成果写成 dist/campus_meta.json。
+
+    五栋教学楼的 x/z/w/d/h/wall_h/ridge_h/poly 直接取自 poly_teaching() 记下的
+    建模结果（h = 墙高 + 压顶 + 屋脊增量，即屋脊标高），不再手工同步；
+    其余楼栋本轮没有改动，数值沿用上一版 meta，避免顺手改到别栋的窗光与资料卡。
+    顶层 name 与 zones / map（含田径场、景观池这类没有建筑体的手工条目）原样保留。
+    """
+    path = os.path.join(OUT, 'campus_meta.json')
+    old = {}
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            old = json.load(f)
+    old_rows = {b['id']: b for b in old.get('buildings', [])}
+    built = {e['id']: e for e in BUILDINGS}
+
+    rows = []
+    for b in LY.BUILDINGS:
+        bid = b.get('key') or b['id']         # meta / 前端用的是 key（SIZHOU、T02…），不是 B01
+        e = built.get(bid, {})
+        row = dict(old_rows.get(bid, {}))
+        row.setdefault('id', bid)
+        row.setdefault('name', b.get('name', b['id']))
+        row.setdefault('floors', b['floors'])
+        if 'x' not in row:
+            xs = [p[0] for p in b['outline']]
+            zs = [p[1] for p in b['outline']]
+            row.update(x=round((min(xs) + max(xs)) / 2, 1),
+                       z=round((min(zs) + max(zs)) / 2, 1),
+                       w=round(max(xs) - min(xs), 1),
+                       d=round(max(zs) - min(zs), 1),
+                       h=round(b['floors'] * 4.2 + 1.5, 1),
+                       kind=b.get('kind', ''), roof='flat',
+                       poly=[[round(p[0], 1), round(p[1], 1)] for p in b['outline']])
+        if e.get('roof'):                       # 本次建了坡屋顶的教学楼
+            row.update(x=round(e['x'], 1), z=round(e['z'], 1),
+                       w=round(e['w'], 1), d=round(e['d'], 1),
+                       h=round(e['h'], 1), floors=e['floors'],
+                       kind=e['kind'], roof=e['roof'],
+                       poly=[[round(p[0], 1), round(p[1], 1)] for p in e['poly']])
+            row['wall_h'] = round(e['wall_h'], 2)
+            row['ridge_h'] = round(row['h'] - row['wall_h'], 2)   # 保证 wall_h + ridge_h == h
+        else:
+            row.setdefault('wall_h', row.get('h'))
+            row.setdefault('ridge_h', 0.0)
+        rows.append(row)
+
+    meta = dict(name=old.get('name', '校园'), buildings=rows,
+                zones=old.get('zones', []), map=old.get('map', {}))
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(json.dumps(meta, ensure_ascii=False, separators=(',', ':')))
+    print('meta ->', path, len(rows), 'buildings')
+
+
 def main():
     site_ground()
 
@@ -1978,6 +2296,7 @@ def main():
     for g in LY.GATES:
         if g['name'] == '东门':
             gate_east(EAST_X, g['z'])                 # 主门，带钟楼和旗阵
+            gate_stone(LY.STONE)
         elif g['name'] == '北门':
             gate_side(EAST_X, g['z'])                 # 宿舍区旁侧门
 
@@ -1989,14 +2308,12 @@ def main():
         except Exception as ex:
             print('  FAIL', b['id'], b['name'], type(ex).__name__, ex)
 
-    BUILDINGS.clear()
-    BUILDINGS.extend(LY.meta_buildings())
-
     glb = os.path.join(OUT, 'campus.glb')
     bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=False,
                               export_draco_mesh_compression_enable=True,
                               export_draco_mesh_compression_level=10)
     print('exported', glb, os.path.getsize(glb))
+    write_meta()
     print('meta', len(BUILDINGS), 'buildings')
 
 

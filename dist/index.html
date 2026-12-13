@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="./assets/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -151,6 +154,32 @@
     transition:background .3s,box-shadow .3s}
   #badges .d.on{background:#0A6CFF;border-color:#0A6CFF;box-shadow:0 0 0 3px rgba(10,108,255,.14)}
   #badges .n{font-size:11px;color:#2b2f36;margin-top:8px;font-variant-numeric:tabular-nums}
+  #badges.clickable{pointer-events:auto;cursor:pointer}
+  #badges.clickable:hover{background:var(--glass-hi)}
+  #badges.clickable:active{transform:scale(.985)}
+
+  /* 打卡收集册 */
+  #book .pbox{width:min(620px,92vw)}
+  #book .bhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+  #book .bhead h3{margin-bottom:0}
+  #book .bnum{font-size:11.5px;color:#6f757d;font-variant-numeric:tabular-nums}
+  #book .bnum b{font-size:17px;color:#0b0d10;margin-right:2px}
+  #book .bintro{font-size:12px;color:#6f757d;line-height:1.75;margin:2px 0 12px}
+  #book .bbar{height:6px;border-radius:999px;background:rgba(17,19,22,.08);overflow:hidden;margin-bottom:16px}
+  #book .bbar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#7fd4ff,#0A6CFF);transition:width .55s cubic-bezier(.34,1.1,.64,1)}
+  #bookGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bcard{position:relative;padding:11px 13px 12px;border-radius:16px;
+    background:rgba(17,19,22,.045);border:1px solid rgba(17,19,22,.06)}
+  .bcard b{display:block;font-size:12.5px;font-weight:600;color:#15181c;padding-right:52px}
+  .bcard small{display:block;font-size:11px;color:#7b8189;line-height:1.6;margin-top:5px}
+  .bcard .st{position:absolute;top:11px;right:12px;font-size:10px;letter-spacing:.04em;color:#9aa0a8}
+  .bcard.on{background:rgba(10,108,255,.075);border-color:rgba(10,108,255,.34)}
+  .bcard.on b{color:#0b3f86}
+  .bcard.on .st{color:#0A6CFF;font-weight:600}
+  .breset{display:inline-block;margin-top:16px;font-size:11px;color:#9aa0a8;cursor:pointer;
+    background:none;border:0;padding:2px 0;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+  .breset:hover{color:#6f757d}
 
   /* 轻提示 */
   #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-6px);z-index:32;
@@ -244,6 +273,48 @@
   #joy .jl,#joyR .jl{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;
     color:rgba(255,255,255,.72);letter-spacing:.12em;pointer-events:none}
   #joy .jl{top:7px} #joyR .jl{top:7px}
+  /* 手机跳跃键：只有走路时才出现（飞行模式没有跳跃，右下让给右杆） */
+  #jumpBtn{position:fixed;right:26px;bottom:36px;width:74px;height:74px;border-radius:50%;z-index:21;display:none;
+    align-items:center;justify-content:center;font-size:15px;letter-spacing:.06em;color:#fff;font-weight:500;
+    text-shadow:0 1px 3px rgba(6,28,54,.45);
+    background:rgba(127,212,255,.26);border:1px solid rgba(210,238,255,.52);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 22px rgba(0,0,0,.22);touch-action:none;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  #jumpBtn.on{display:flex}
+  #jumpBtn.press{background:rgba(127,212,255,.46);transform:scale(.93)}
+
+  /* 拍照模式：底部工具条 + 三分线 + 快门闪白 */
+  #photoBar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:38;display:none;
+    gap:8px;align-items:center;padding:8px;border-radius:999px;
+    background:rgba(12,18,26,.42);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 10px 28px rgba(0,0,0,.3)}
+  body.photo #photoBar{display:flex}
+  #photoBar button{appearance:none;border:0;border-radius:999px;padding:9px 15px;font-size:12.5px;
+    color:#eef4fb;background:rgba(252,252,254,.14);letter-spacing:.04em;cursor:pointer;
+    font-family:inherit;transition:background .18s,transform .12s;white-space:nowrap}
+  #photoBar button:hover{background:rgba(252,252,254,.24)}
+  #photoBar button:active{transform:scale(.96)}
+  #photoBar #pbShot{background:rgba(127,212,255,.34);border:1px solid rgba(210,238,255,.5);font-weight:600}
+  #photoGrid{position:fixed;inset:0;z-index:37;display:none;pointer-events:none}
+  body.photo #photoGrid.on{display:block}
+  #photoGrid::before,#photoGrid::after{content:'';position:absolute;background:rgba(255,255,255,.26)}
+  #photoGrid::before{left:33.33%;top:0;width:1px;height:100%;box-shadow:33.33vw 0 0 rgba(255,255,255,.26)}
+  #photoGrid::after{top:33.33%;left:0;height:1px;width:100%;box-shadow:0 33.33vh 0 rgba(255,255,255,.26)}
+  #photoTip{position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:38;display:none;
+    font-size:11.5px;letter-spacing:.08em;color:rgba(255,255,255,.82);
+    padding:7px 14px;border-radius:999px;background:rgba(12,18,26,.4);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);white-space:nowrap}
+  body.photo #photoTip{display:block}
+  #photoFlash{position:fixed;inset:0;z-index:41;background:#fff;opacity:0;pointer-events:none}
+  #photoFlash.go{animation:flashShot .42s ease-out}
+  @keyframes flashShot{0%{opacity:.92}100%{opacity:0}}
+  @media (max-width:820px){
+    #photoBar{bottom:14px;padding:6px;gap:6px;max-width:94vw}
+    #photoBar button{padding:8px 11px;font-size:11.5px}
+    #photoTip{font-size:10.5px;top:16px}
+  }
 
   /* 载入 / 封面 */
   #bar{position:fixed;left:0;top:0;height:2px;background:#7fb2d9;width:0;z-index:60;transition:width .25s}
@@ -311,6 +382,13 @@
   body.clean #hint,body.clean #fps,body.clean #moreb,body.clean #more,
   body.clean #crosshair,body.clean #tip{display:none!important}
 
+  /* 拍照模式：除了底部工具条，其余 HUD 全收起来，画面干净好构图 */
+  body.photo #compass,body.photo #searchwrap,body.photo #mapwrap,body.photo #badges,
+  body.photo #hint,body.photo #fps,body.photo #moreb,body.photo #more,
+  body.photo #crosshair,body.photo #tip,body.photo #joy,body.photo #joyR,
+  body.photo #clock,body.photo #loadtxt,body.photo #dronepad,
+  body.photo #jumpBtn{display:none!important}
+
   @media (max-width:820px){
     #compass{top:12px;height:34px}
     #compass .dir{min-width:30px;height:26px;font-size:12px}
@@ -329,8 +407,8 @@
     #badges .dots{gap:4px;flex-wrap:nowrap;max-width:none}
     #badges .d{width:7px;height:7px}
     #badges .n{font-size:10.5px;margin-top:0;color:var(--ink2)}
-    #moreb{width:50px;height:50px;right:14px;bottom:18px}
-    #more{right:12px;bottom:78px;width:min(228px,calc(100vw - 24px))}
+    #moreb{width:50px;height:50px;right:14px;bottom:104px}
+    #more{right:12px;bottom:164px;width:min(228px,calc(100vw - 24px))}
     #hint{display:none}
     #card{bottom:86px;padding:16px 18px 15px;border-radius:22px}
     #card p{font-size:13px;line-height:1.8}
@@ -339,6 +417,7 @@
     #fps{display:none}
     #joy{width:112px;height:112px;left:18px;bottom:20px}
     #knob{width:46px;height:46px;margin:-23px 0 0 -23px}
+    #jumpBtn{width:66px;height:66px;right:20px;bottom:28px;font-size:14px}
     #overlay h2{letter-spacing:.26em;font-size:12px}
     #overlay .meta{gap:26px;font-size:11px}
     #overlay .meta b{font-size:14px}
@@ -348,6 +427,7 @@
     .kpc{display:none}.ktouch{display:inline}
     .pbox{width:92vw;padding:20px}
     #tpgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
+    #bookGrid{grid-template-columns:1fr}
     .tpbtn{padding:11px 12px;font-size:12px}
   }
   @media (max-height:540px){
@@ -394,6 +474,106 @@ body.ready #clock{opacity:1}
 #clock b{font:600 15px/1 ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 #clock span{font-size:11px;color:var(--ink2)}
 #clock i{width:5px;height:5px;border-radius:50%;background:#35c07a;display:inline-block;margin-right:5px;vertical-align:1px}
+
+  /* ================= 手机横屏 · 游戏模式 =================
+     思路：进入后请求全屏并尝试锁横屏；锁不了（iOS Safari）就弹旋转引导，
+     转过来自动消失。横屏低高度时重排 HUD，给摇杆和跳跃让出拇指区。 */
+  html,body{overscroll-behavior:none}
+  body{-webkit-touch-callout:none}
+  #gl{touch-action:none;display:block}
+  body.playing #gl{cursor:default}
+  #rotateGate{position:fixed;inset:0;z-index:56;display:none;align-items:center;justify-content:center;
+    padding:24px;text-align:center;background:rgba(6,9,13,.8);
+    backdrop-filter:blur(20px) saturate(120%);-webkit-backdrop-filter:blur(20px) saturate(120%)}
+  #rotateGate.on{display:flex;animation:rgIn .3s ease-out}
+  @keyframes rgIn{from{opacity:0}to{opacity:1}}
+  #rotateGate .rg-in{display:flex;flex-direction:column;align-items:center;max-width:88vw}
+  #rotateGate .rg-phone{position:relative;width:72px;height:128px;border-radius:15px;
+    border:2px solid rgba(255,255,255,.78);margin-bottom:20px;
+    box-shadow:0 0 0 7px rgba(255,255,255,.05),0 18px 40px rgba(0,0,0,.45);
+    animation:rgTip 2.8s cubic-bezier(.45,0,.55,1) infinite}
+  #rotateGate .rg-phone::before{content:'';position:absolute;left:50%;top:8px;width:20px;height:3px;
+    border-radius:2px;background:rgba(255,255,255,.62);transform:translateX(-50%)}
+  #rotateGate .rg-phone::after{content:'';position:absolute;left:50%;bottom:8px;width:18px;height:18px;
+    border-radius:50%;border:2px solid rgba(255,255,255,.5);transform:translateX(-50%)}
+  @keyframes rgTip{0%,16%{transform:rotate(0)}54%,84%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
+  #rotateGate h3{font-size:18px;font-weight:600;letter-spacing:.06em;color:#fff}
+  #rotateGate p{margin-top:9px;font-size:12.5px;line-height:1.95;color:rgba(255,255,255,.66)}
+  #rotateGate .rg-btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+  #rotateGate button{appearance:none;border:0;font-family:inherit;cursor:pointer;border-radius:999px;
+    height:42px;padding:0 22px;font-size:13px;letter-spacing:.04em}
+  #rgGo{background:rgba(252,252,254,.94);color:#0b0d10;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  #rgSkip{background:rgba(255,255,255,.10);color:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.22)}
+  #rotateGate .rg-note{margin-top:14px;font-size:10.5px;letter-spacing:.06em;color:rgba(255,255,255,.38)}
+  @media (orientation:landscape){
+    #rotateGate .rg-phone{animation:none;transform:rotate(-90deg)}
+    #rotateGate .rg-btns{display:none}
+  }
+
+  /* 横屏 + 手机高度：重排 HUD */
+  @media (orientation:landscape) and (max-height:560px){
+    #compass{top:calc(8px + env(safe-area-inset-top));height:32px}
+    #compass .dir{min-width:28px;height:24px;font-size:11.5px}
+    #compass .zone{font-size:11px;padding:0 12px 0 10px;max-width:40vw}
+    #clock,#searchwrap,#badges,#hint,#fps{display:none!important}
+    #mapwrap{top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));
+      width:92px;padding:5px 5px 1px;border-radius:15px}
+    #map{width:82px;height:82px;border-radius:10px}
+    #maptitle{font-size:8.5px;padding:2px 0 1px}
+    #toast{top:auto;bottom:calc(102px + env(safe-area-inset-bottom));font-size:11px;
+      padding:7px 14px;max-width:70vw;white-space:normal;text-align:center;border-radius:14px}
+    #joy{left:calc(16px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));
+      width:108px;height:108px}
+    #knob{width:44px;height:44px;margin:-22px 0 0 -22px}
+    #joy .jl,#joyR .jl{font-size:8.5px;top:5px}
+    #joyR{right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
+      width:108px;height:108px}
+    #knobR{width:44px;height:44px;margin:-22px 0 0 -22px}
+    #jumpBtn{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
+      width:62px;height:62px;font-size:12.5px}
+    #moreb{right:calc(22px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));
+      width:44px;height:44px}
+    #moreb .plus{width:14px;height:14px}
+    #more{right:calc(10px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));
+      width:min(296px,46vw);max-height:calc(100vh - 158px);max-height:calc(100dvh - 158px);
+      overflow:auto;padding:7px;border-radius:18px;gap:4px}
+    #more .tgrid{gap:4px}
+    #more .tile{min-height:36px;padding:4px 2px;font-size:10.5px;border-radius:10px}
+    #more .tile em{font-size:9.5px}
+    #more .tlist{display:grid;grid-template-columns:1fr 1fr;gap:0 4px;padding-top:4px}
+    #more .mitem{padding:5px 5px;font-size:11px;gap:6px}
+    #more .mitem i{font-size:9.5px;min-width:12px}
+    #card{left:50%;bottom:calc(10px + env(safe-area-inset-bottom));width:min(400px,54vw);
+      max-height:66vh;max-height:66dvh;overflow:auto;padding:14px 16px 13px;border-radius:20px}
+    #card h4{font-size:15px}
+    #card .en{font-size:10.5px;margin-bottom:8px}
+    #card p{font-size:12.5px;line-height:1.75}
+    #card .tags{margin-top:8px}
+    .panel .pbox{max-height:88vh;max-height:88dvh;padding:18px;border-radius:20px}
+    #help .pbox{width:min(560px,92vw)}
+    #help .krow{padding:5px 0;font-size:11.5px}
+    #tpgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+    .tpbtn{padding:9px 11px;font-size:12px}
+    #bookGrid{grid-template-columns:1fr 1fr}
+    #photoBar{bottom:calc(10px + env(safe-area-inset-bottom));gap:6px;padding:5px}
+    #photoBar button{padding:7px 11px;font-size:11px}
+    #photoTip{top:calc(8px + env(safe-area-inset-top));font-size:9.5px;max-width:92vw;
+      overflow:hidden;text-overflow:ellipsis}
+    #dronepad{right:calc(12px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));
+      width:150px;padding:9px 10px;font-size:9.5px}
+    /* 封面压缩成单屏，别让「进入」按钮掉到屏幕外 */
+    #overlay{padding:14px 20px}
+    #crest{width:44px;height:44px;margin-bottom:9px}
+    #overlay h1{font-size:23px}
+    #overlay h2{font-size:10px;margin-top:6px;letter-spacing:.2em}
+    #overlay .rule{margin-top:10px}
+    #overlay .sub,#overlay .meta{display:none}
+    #enter{margin-top:13px;height:40px;padding:0 28px;font-size:12.5px}
+    #diaglink{margin-top:8px;padding:5px 12px;font-size:10.5px}
+    #keys{margin-top:9px;font-size:9.5px;line-height:1.7;max-width:76vw}
+    #credit{bottom:6px;font-size:9px;letter-spacing:.08em}
+    #fail{margin-top:10px;padding:10px 12px;font-size:10.5px;max-width:70vw}
+  }
 </style>
 </head>
 <body>
@@ -405,7 +585,15 @@ body.ready #clock{opacity:1}
 <div id="searchwrap"><input id="search" type="text" placeholder="搜建筑或地点" autocomplete="off"><div id="sug"></div></div>
 
 <div class="hud" id="mapwrap"><canvas id="map" width="360" height="360"></canvas><div id="maptitle">点地图可前往</div></div>
-<div id="badges"><div class="t">校园打卡</div><div class="dots" id="bdots"></div><div class="n" id="bn">0 / 8</div></div>
+<div id="badges" class="clickable" title="打开打卡收集册"><div class="t">校园打卡</div><div class="dots" id="bdots"></div><div class="n" id="bn">0 / 8</div></div>
+
+<div class="panel" id="book"><div class="pbox">
+  <div class="bhead"><h3 id="bookTitle">打卡收集册</h3><span class="bnum"><b id="bookN">0</b> / 8</span></div>
+  <p class="bintro" id="bookIntro">校园里有 8 个打卡点，走进去就能点亮。记录会存在这台设备上，下次打开还在。</p>
+  <div class="bbar"><i id="bookBar"></i></div>
+  <div id="bookGrid"></div>
+  <button class="breset" id="bookReset">清除全部记录</button>
+</div></div>
 
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="tip"></div>
@@ -429,18 +617,20 @@ body.ready #clock{opacity:1}
   <div class="tgrid">
     <button class="tile" id="tour">自动导览</button>
     <button class="tile" id="time">时段<em id="timenow">日</em></button>
-    <button class="tile" id="shot">拍一张</button>
+    <button class="tile" id="shot">拍照模式</button>
     <button class="tile" id="view">视角</button>
     <button class="tile" id="tpo">传送</button>
     <button class="tile" id="run">加速跑</button>
   </div>
   <div class="tlist">
+    <button class="mitem" id="mland">横屏全屏 <i id="landlab">GAME</i></button>
     <button class="mitem" id="mfly">无人机模式 <i>V</i></button>
     <button class="mitem" id="maudio">环境音 <i id="audiolab">开</i></button>
     <button class="mitem" id="mrain">下一阵雨 <i></i></button>
     <button class="mitem" id="mshare">复制视角链接 <i>L</i></button>
     <button class="mitem" id="mqual">画质 <i id="qlab">高</i></button>
     <button class="mitem" id="mhelp">按键说明 <i>?</i></button>
+    <button class="mitem" id="mbook">打卡收集册 <i id="mbookn">0/8</i></button>
     <button class="mitem" id="mpeople">共建名单 <i></i></button>
   </div>
 </div>
@@ -448,6 +638,17 @@ body.ready #clock{opacity:1}
 
 <div id="joy"><span class="jl">L · 升降/转向</span><div id="knob"></div></div>
 <div id="joyR"><span class="jl">R · 前后/左右</span><div id="knobR"></div></div>
+<div id="jumpBtn">跳</div>
+
+<div id="photoGrid"></div>
+<div id="photoTip">拖动转视角 · WASD 移动 · Q/E 升降 · 滚轮变焦 · 空格快门 · Esc 退出</div>
+<div id="photoBar">
+  <button id="pbFilter">滤镜 · 原片</button>
+  <button id="pbGrid">网格 · 三分</button>
+  <button id="pbShot">快门</button>
+  <button id="pbExit">退出</button>
+</div>
+<div id="photoFlash"></div>
 
 <div id="card">
   <button id="cardclose" aria-label="关闭">×</button>
@@ -464,10 +665,13 @@ body.ready #clock{opacity:1}
 
 <div class="panel" id="help"><div class="pbox">
   <h3>怎么逛</h3>
-  <p class="hint">电脑端点一下画面锁定鼠标，按 Esc 放出来。手机上左半屏拖是摇杆，右半屏拖是转视角。</p>
+  <p class="hint">电脑端点一下画面锁定鼠标，按 Esc 放出来。手机上左半屏按住就是跟手摇杆，右半屏拖是转视角；横屏全屏入口在「工具 · 横屏全屏」。</p>
+  <div class="krow"><div>手机横屏 · 全屏玩</div><div><kbd>工具盘 · 横屏全屏</kbd></div></div>
   <div class="krow"><div>前后左右</div><div><kbd>W A S D</kbd></div></div>
   <div class="krow"><div>环视</div><div><kbd>鼠标</kbd></div></div>
   <div class="krow"><div>跑起来</div><div><kbd>Shift</kbd></div></div>
+  <div class="krow"><div>跳一下（手机右下「跳」）</div><div><kbd>空格</kbd></div></div>
+  <div class="krow"><div>第一 / 第三人称</div><div><kbd>C</kbd></div></div>
   <div class="krow"><div>回到校前广场</div><div><kbd>R</kbd></div></div>
   <div class="krow"><div>飞起来看（大疆模式）</div><div><kbd>V</kbd></div></div>
   <div class="krow"><div>转机头（左杆左右）</div><div><kbd>A D</kbd></div></div>
@@ -479,7 +683,8 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>一键俯瞰全校区</div><div><kbd>F</kbd></div></div>
   <div class="krow"><div>拿走界面，只看景</div><div><kbd>H</kbd></div></div>
   <div class="krow"><div>把现在的位置发给同学</div><div><kbd>L</kbd></div></div>
-  <div class="krow"><div>拍一张存下来</div><div><kbd>P</kbd></div></div>
+  <div class="krow"><div>拍照模式（自由机位 / 滤镜 / 构图线）</div><div><kbd>P</kbd></div></div>
+  <div class="krow"><div>拍照模式内：快门 / 切滤镜 / 构图线</div><div><kbd>空格</kbd> <kbd>1-5</kbd> <kbd>G</kbd></div></div>
   <div class="krow"><div>看某栋楼的介绍</div><div><kbd>左键</kbd></div></div>
   <div class="krow"><div>点空地自动走过去</div><div><kbd>左键</kbd></div></div>
   <div class="krow"><div>关掉面板 / 放出鼠标</div><div><kbd>Esc</kbd></div></div>
@@ -502,6 +707,19 @@ body.ready #clock{opacity:1}
   <div class="psec">参考资料与素材来源</div><div id="refsList"></div>
 </div></div>
 
+<div id="rotateGate" role="dialog" aria-label="请横屏游玩">
+  <div class="rg-in">
+    <div class="rg-phone"></div>
+    <h3>把手机横过来</h3>
+    <p>横屏视野更宽，左右拇指正好落在摇杆和跳跃上，<br>跟玩游戏一样逛校园。</p>
+    <div class="rg-btns">
+      <button id="rgGo">去全屏</button>
+      <button id="rgSkip">先竖着玩</button>
+    </div>
+    <div class="rg-note">横屏后引导会自动消失</div>
+  </div>
+</div>
+
 <div id="overlay">
   <div id="hero"></div><div id="heroveil"></div>
   <div id="ovin">
@@ -523,7 +741,7 @@ body.ready #clock{opacity:1}
       <a id="retry" href="javascript:location.reload()">重新载入</a>
     </div>
     <a id="diaglink" href="./check.html">打不开？点这里检测环境</a>
-    <div id="keys"><span class="kpc">WASD 走　鼠标看　Shift 跑　V 飞(大疆模式)　? 全部按键</span><span class="ktouch">左边摇杆走　右边滑动看　飞行时左杆升降转向、右杆前后左右、上方滑屏调俯仰　右下角是工具</span></div>
+    <div id="keys"><span class="kpc">WASD 走　鼠标看　Shift 跑　空格 跳　C 换视角　V 飞(大疆模式)　? 全部按键</span><span class="ktouch">点「进入校园」会自动全屏并引导横屏　左摇杆走　右半屏滑动看　右下角「跳」</span></div>
   </div>
   <div id="credit">高一 9 班　游博显　制作</div>
 </div>
@@ -580,6 +798,8 @@ import { clone as skeletonClone } from './vendor/SkeletonUtils.js';
 
 // 只按主输入设备判断：带触屏的笔记本 pointer 是 fine，不能被误判成手机而禁用鼠标
 const isTouch = matchMedia('(pointer:coarse)').matches;
+// 只有手机才走横屏游戏模式；平板屏幕够大，不强制转屏
+const isPhone = isTouch && Math.min(screen.width, screen.height) <= 560;
 
 /* ================= 画质档位 ================= */
 const QS = {
@@ -597,7 +817,8 @@ const CONTRIBUTORS = [
   { name:'游博显', note:'高一 9 班　发起、建模和代码' },
   { name:'南昌市外国语学校学生会', note:'提供校园平面图（总平面坐标依据）' },
   { name:'1536_ACEF', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本' },
-  { name:'恰逢时。', note:'指出位置错误' }
+  { name:'恰逢时。', note:'指出位置错误' },
+  { name:'Foolcat（徐景浩）', note:'优化建模，第三人称等功能' }
 ];
 const REFERENCES = [
   { name:'菜菜360', note:'B站《航拍南昌市外国语学校九龙湖校区》BV1HV411J79u，室外形态主依据' },
@@ -880,6 +1101,8 @@ scene.add(amb);
 const SPAWN = new THREE.Vector3(135, 1.7, 52);
 const player = { pos: SPAWN.clone(), yaw: Math.PI/2, pitch: 0, vel: new THREE.Vector3() };
 const EYE = 1.7, RADIUS = 0.45, WALK = 4.6, RUN = 9.4;
+const JUMP_V = 5.2, GRAVITY = 15.5;          // 起跳初速 / 重力，跳起约 0.87 m、滞空约 0.67 s
+let jumpVy = 0, onGround = true;             // 竖直速度、是否落地（y 平时恒为 EYE，跳起才离开）
 const blockers = [];
 const BVH_LIST = [];
 let started = false, freeCam = false, flying = false, droneTick = 0;
@@ -1109,7 +1332,7 @@ loader.load('campus.glb' + QS_, gltf=>{
   console.log('loaded: buildings', blockers.length);
 
   fetch('campus_meta.json' + QS_).then(r=>r.json()).then(m=>{
-    META=m; buildTeleport(); drawMap();
+    META=m; cacheOccluders(); buildTeleport(); drawMap();
   }).catch(()=>{});
 
   bar.style.width='100%';
@@ -1117,7 +1340,8 @@ loader.load('campus.glb' + QS_, gltf=>{
   setTimeout(()=>{ loadtxt.style.opacity=0; bar.style.opacity=0; }, 600);
   const btn=document.getElementById('enter');
   renderPeople();
-  btn.disabled=false; btn.textContent='进入校园';
+  btn.disabled=false;
+  btn.textContent = isPhone ? (innerHeight > innerWidth ? '横屏进入校园' : '进入校园 · 全屏') : '进入校园';
   document.getElementById('overlay').classList.add('ready');
 }, e=>{
   if(e.total){ const p=e.loaded/e.total*100; bar.style.width=p.toFixed(0)+'%';
@@ -1133,9 +1357,9 @@ loader.load('campus.glb' + QS_, gltf=>{
 
 /* ---------------- 建筑资料卡 ---------------- */
 const INFO = {
-  SIZHOU: { name:'四洲楼', sub:'南侧沿围墙，长条', tags:['五层','蓝坡顶','沿街'],
+  SIZHOU: { name:'四洲楼', sub:'南侧沿围墙，长条', tags:['五层','深藏青坡顶','沿街'],
     body:'校园南侧沿围墙的一栋长条形教学楼，五层，进深很浅，横着铺开六十多米。' },
-  T05: { name:'5号教学楼', sub:'北侧东部，与 2 号楼同排', tags:['五层','蓝坡顶','北翼'],
+  T05: { name:'5号教学楼', sub:'北侧东部，与 2 号楼同排', tags:['五层','深藏青坡顶','北翼'],
     body:'北侧教学区的东翼，五层，和 2 号楼左右对称，两栋都是匚字形，天井朝南面的院子开。' },
   HALLS: { name:'光启小礼堂', sub:'北侧西部，两层', tags:['两层','礼堂'],
     body:'一座两层的小型礼堂，体量比大礼堂小得多，方方正正。' },
@@ -1143,11 +1367,11 @@ const INFO = {
     body:'几栋楼之间的连廊，三层高，下雨天不用下楼就能穿过去。' },
   COR6: { name:'连廊C6', sub:'中部，底层架空', tags:['二三层','架空'],
     body:'二三层是连廊，底层架空，柱子沿轮廓每六米一根落地，底下能走人。' },
-  TIANYAN: { name:'天演楼', sub:'北侧西部，五层', tags:['五层','蓝坡顶'],
+  TIANYAN: { name:'天演楼', sub:'北侧西部，五层', tags:['五层','深藏青坡顶'],
     body:'中部的一栋五层教学楼，和四洲楼平行排布。' },
   COR8: { name:'长廊C8', sub:'中轴线上，长约七十米', tags:['长廊','上方遮蔽'],
     body:'南北向贯穿校园中轴的长廊，七十多米长，上方有遮蔽结构，高度大约到三楼。' },
-  ZIZHEN: { name:'自珍楼', sub:'东侧，紧邻东门', tags:['五层','蓝坡顶'],
+  ZIZHEN: { name:'自珍楼', sub:'东侧，紧邻东门', tags:['五层','深藏青坡顶'],
     body:'校园东侧的一栋五层教学楼，东门就在它和 5 号楼之间。' },
   STAGE: { name:'主席台', sub:'田径场西侧', tags:['单层','面向操场'],
     body:'田径场西侧的主席台，正对跑道，运动会和升旗仪式都在这一侧。' },
@@ -1158,12 +1382,12 @@ const INFO = {
     body:'田径场南侧，长方形大跨度体量，屋顶平、檐口干净，四面开大面积高窗。下雨天的体育课全挪进来，篮球、排球、羽毛球挤在一块。' },
   HALL: { name:'报告厅', sub:'体育馆正南，独立一栋', tags:['两层','灰色屋顶','集会讲座'],
     body:'一栋独立的长方形建筑，不跟体育馆连在一起，白色外墙配灰色屋顶。全校集会、讲座、文艺汇演都在这里，散场时人从台阶上漫下来。' },
-  T02: { name:'2号教学楼', sub:'北侧中部，天演楼东', tags:['五层','蓝坡顶','北翼'],
-    body:'北侧教学区中部的一条，五层，蓝坡顶，匚字形，天井朝南面的院子开。' },
+  T02: { name:'2号教学楼', sub:'北侧中部，天演楼东', tags:['五层','深藏青坡顶','北翼'],
+    body:'北侧教学区中部的一条，五层，深藏青坡顶，匚字形，天井朝南面的院子开。' },
 
 
 
-  CAN: { name:'食堂', sub:'校园中部，田径场东南', tags:['三层','蓝坡顶','中午最挤'],
+  CAN: { name:'食堂', sub:'校园中部，田径场东南', tags:['三层','平顶','中午最挤'],
     body:'田径场东南面，全校人流最集中的地方。中午第四节下课，队伍能从门口排到台阶下面。' },
 
   TCH: { name:'教师值班用房', sub:'东北部，景观池东面', tags:['四层','体量最小','挨着水景'],
@@ -1190,15 +1414,23 @@ const keys={};
 addEventListener('keydown', e=>{
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   keys[e.code]=true;
-  if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); toast('已回到校门口'); } }
+  if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); jumpVy=0; onGround=true; toast('已回到校门口'); } }
   if(e.code==='KeyV') setFlying(!flying);
+  if(e.code==='KeyC' && !flying) setThird(!thirdPerson);
   if(e.code==='KeyF'){ setOverlook(!overlook); }
   if(e.code==='KeyT') setTime(timeIdx+1);
   if(e.code==='KeyH'){ document.body.classList.toggle('clean'); toast(document.body.classList.contains('clean')?'界面已隐藏，按 H 恢复':'界面回来了'); }
   if(e.code==='KeyL') shareView();
-  if(e.code==='KeyP') shootPhoto();
+  if(e.code==='KeyP'){ if(!e.repeat) togglePhoto(); }
+  if(photoOn){
+    if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) takePhoto(); }
+    if(e.code==='KeyG'){ photoGridOn=!photoGridOn; applyPhotoGrid(); }
+    if(/^Digit[1-5]$/.test(e.code)){ photoFilter=+e.code.slice(5)-1; applyPhotoFilter(); }
+  }
   if(e.code==='Slash' || e.code==='F1'){ e.preventDefault(); togglePanel('help'); }
-  if(e.code==='Escape'){ closeCard(); closePanel('help'); closePanel('qual'); closePanel('tp'); closePanel('people');
+  if(e.code==='Escape'){
+    if(photoOn){ exitPhoto(); return; }
+    closeCard(); closePanel('help'); closePanel('qual'); closePanel('tp'); closePanel('people'); closePanel('book');
     document.getElementById('more').classList.remove('on'); }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
 });
@@ -1208,6 +1440,36 @@ const canvas=renderer.domElement;
 let lastX=0, lastY=0, lookTouchId=null, dragging=false;
 const joy=document.getElementById('joy'), knob=document.getElementById('knob');
 const joyR=document.getElementById('joyR'), knobR=document.getElementById('knobR');
+const jumpBtn=document.getElementById('jumpBtn');
+/* 手机跳跃键：按下只置一个「待跳」标记，起跳和清标记都在走路分支里做，
+   这样按住不放不会连跳，也不会在飞行/传送过程中攒着一次跳跃 */
+let jumpQueued=false, jumpShown=false;
+if(jumpBtn){
+  jumpBtn.addEventListener('pointerdown', e=>{
+    e.preventDefault(); e.stopPropagation();
+    jumpQueued=true; jumpBtn.classList.add('press');
+    try{ if(navigator.vibrate) navigator.vibrate(12); }catch(err){}
+  });
+  const rel=()=>jumpBtn.classList.remove('press');
+  jumpBtn.addEventListener('pointerup', rel);
+  jumpBtn.addEventListener('pointercancel', rel);
+  jumpBtn.addEventListener('pointerleave', rel);
+}
+/* 跟手摇杆：手指落在左半屏哪，圆盘就挪到哪再跟着推，
+   不用先把拇指够到固定位置。松手把圆盘放回左下角。 */
+function placeJoyBase(x,y){
+  const r=joy.getBoundingClientRect();
+  const half=(r.width||112)/2;
+  const pad=half+6;
+  const cx=Math.max(pad, Math.min(innerWidth-pad, x));
+  const cy=Math.max(pad, Math.min(innerHeight-pad, y));
+  joy.style.left=(cx-half)+'px';
+  joy.style.top=(cy-half)+'px';
+  joy.style.bottom='auto';
+}
+function resetJoyBase(){
+  joy.style.left=''; joy.style.top=''; joy.style.bottom='';
+}
 const joyVec={x:0,y:0,active:false};        // 左杆：走路的移动 / 飞行时 x=偏航 y=升降
 const joyRVec={x:0,y:0,active:false};       // 右杆：飞行时 x=左右平移 y=前后
 let joyId=null, joyStart={x:0,y:0};
@@ -1220,12 +1482,21 @@ function resetSticks(){
   joyId=null; joyRId=null;
   knob.style.transform='translate(0,0)';
   knobR.style.transform='translate(0,0)';
+  if(typeof resetJoyBase==='function') resetJoyBase();
   joyR.classList.toggle('on', flying && isTouch);
+  // 左杆的字随模式变：走路时它只管移动，别写着「升降/转向」让人误会
+  const jl=joy.querySelector('.jl');
+  if(jl) jl.textContent = flying ? 'L · 升降/转向' : '移动';
 }
 
 let mouseMoved=0, lockedOnDown=false;
 canvas.addEventListener('mousedown', e=>{
   if(!started || e.button!==0) return;
+  if(photoOn){
+    // 拍照模式：按下就进拖拽转视角，不申请指针锁定、也不点选建筑
+    mouseMoved=0; dragging=true; lastX=e.clientX; lastY=e.clientY;
+    return;
+  }
   lockedOnDown = (document.pointerLockElement===canvas);
   mouseMoved = 0;
   if(!isTouch && !lockedOnDown && canvas.requestPointerLock){
@@ -1242,6 +1513,7 @@ addEventListener('mouseup', e=>{
   const wasDragging=dragging;
   dragging=false;
   if(!started || isTouch || !wasDragging) return;
+  if(photoOn) return;                       // 拍照模式下拖动只转视角，不误触「点建筑」
   // 拖过就不算点击；没拖才算「点建筑 / 点空地走过去」
   if(mouseMoved<7){
     if(document.pointerLockElement===canvas) shoot();
@@ -1256,8 +1528,9 @@ addEventListener('mousemove', e=>{
   } else if(dragging){
     const dx=e.clientX-lastX, dy=e.clientY-lastY;
     mouseMoved += Math.abs(dx)+Math.abs(dy);
-    player.yaw -= dx*0.0035;
-    player.pitch -= dy*0.0030;
+    const k = photoOn ? 0.72 : 1;     // 拍照模式调低灵敏度，便于对构图微调
+    player.yaw -= dx*0.0035*k;
+    player.pitch -= dy*0.0030*k;
     player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
     lastX=e.clientX; lastY=e.clientY;
   }
@@ -1265,14 +1538,24 @@ addEventListener('mousemove', e=>{
 
 if(isTouch){
   joy.classList.add('on');
+  const jl0=joy.querySelector('.jl');
+  if(jl0) jl0.textContent='移动';
+  canvas.addEventListener('contextmenu', e=>e.preventDefault());
+  ['gesturestart','gesturechange'].forEach(t=>
+    document.addEventListener(t, e=>e.preventDefault(), {passive:false}));
+  const ptip=document.getElementById('photoTip');
+  if(ptip) ptip.textContent='拖动转视角 · 左摇杆走 · 工具盘换滤镜 · 快门在下方';
   canvas.addEventListener('touchstart', e=>{
     for(const t of e.changedTouches){
-      if(flying && t.clientY < innerHeight*0.30 && lookTouchId===null){
+      if(flying && !photoOn && t.clientY < innerHeight*0.30 && lookTouchId===null){
         // 大疆云台俯仰：飞行时屏幕上方单独划一块，上下滑调镜头俯仰
         lookTouchId=t.identifier; lastX=t.clientX; lastY=t.clientY;
       } else if(t.clientX < innerWidth*0.42){
-        if(joyId===null){ joyId=t.identifier; joyStart={x:t.clientX,y:t.clientY}; joyVec.active=true; }
-      } else if(flying){
+        if(joyId===null){
+          joyId=t.identifier; joyStart={x:t.clientX,y:t.clientY}; joyVec.active=true;
+          placeJoyBase(t.clientX, t.clientY);
+        }
+      } else if(flying && !photoOn){
         // 飞行：右半屏是第二根摇杆，不再转视角
         if(joyRId===null){ joyRId=t.identifier; joyRStart={x:t.clientX,y:t.clientY}; joyRVec.active=true; }
       } else if(lookTouchId===null){ lookTouchId=t.identifier; lastX=t.clientX; lastY=t.clientY; }
@@ -1283,7 +1566,8 @@ if(isTouch){
     for(const t of e.changedTouches){
       if(t.identifier===joyId){
         const dx=t.clientX-joyStart.x, dy=t.clientY-joyStart.y;
-        const m=Math.hypot(dx,dy)||1, lim=46, k=Math.min(m,lim)/m;
+        const lim=Math.max(34, (joy.getBoundingClientRect().width||112)*0.36);
+        const m=Math.hypot(dx,dy)||1, k=Math.min(m,lim)/m;
         joyVec.x=dx*k/lim; joyVec.y=dy*k/lim;
         knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
       } else if(t.identifier===joyRId){
@@ -1293,7 +1577,7 @@ if(isTouch){
         knobR.style.transform=`translate(${dx*k}px,${dy*k}px)`;
       } else if(t.identifier===lookTouchId){
         // 飞行时上方滑动是云台俯仰，机头转向交给左杆，两者不冲突
-        if(!flying) player.yaw -= (t.clientX-lastX)*0.0042;
+        if(!flying || photoOn) player.yaw -= (t.clientX-lastX)*0.0042;
         player.pitch -= (t.clientY-lastY)*0.0038;
         player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
         lastX=t.clientX; lastY=t.clientY;
@@ -1303,7 +1587,8 @@ if(isTouch){
   }, {passive:false});
   const endTouch=e=>{
     for(const t of e.changedTouches){
-      if(t.identifier===joyId){ joyId=null; joyVec.x=joyVec.y=0; joyVec.active=false; knob.style.transform='translate(0,0)'; }
+      if(t.identifier===joyId){ joyId=null; joyVec.x=joyVec.y=0; joyVec.active=false;
+        knob.style.transform='translate(0,0)'; resetJoyBase(); }
       if(t.identifier===joyRId){ joyRId=null; joyRVec.x=joyRVec.y=0; joyRVec.active=false; knobR.style.transform='translate(0,0)'; }
       if(t.identifier===lookTouchId) lookTouchId=null;
     }
@@ -1685,7 +1970,7 @@ function togglePanel(id){
 }
 function closeAllTP(){ closePanel('tp'); }
 document.getElementById('tpo').onclick=()=>{ closePanel('more'); openPanel('tp'); };
-for(const id of ['tp','help','qual','people'])
+for(const id of ['tp','help','qual','people','book'])
   document.getElementById(id).onclick=e=>{ if(e.target.id===id) closePanel(id); };
 
 /* ---------------- 建筑卡片 ---------------- */
@@ -1877,9 +2162,47 @@ function makeStudent(){
   const bag = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.14), bagM);
   bag.position.set(0, 1.05, -0.24); g.add(bag);
   // 人物不参与射线拾取：Raycaster 不检查 visible，必须显式关掉 raycast，
-  // 否则平视时准星先撞到路人的胸口，建筑和场地永远点不出来
-  g.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.raycast=()=>{}; } });
+// 否则平视时准星先撞到路人的胸口，建筑和场地永远点不出来
+g.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.raycast=()=>{}; } });
   return g;
+}
+
+/* 白模学生只有一个材质，整体染色会变成塑料人。按顶点高度涂色：
+   头顶一截深发色、往下一点肤色、其余是衣服色。路人和玩家共用这一套。 */
+function tintStudent(m, clothHex){
+  m.traverse(o => {
+    if(o.isMesh){
+      o.castShadow = true;
+      o.receiveShadow = false;
+      o.raycast = () => {};             // 和原来一样不参与拾取，否则准星会先撞到人
+      const geo = o.geometry.clone();
+      const pos = geo.attributes.position;
+      let top = -1e9, bot = 1e9;
+      for(let i = 0; i < pos.count; i++){
+        const y = pos.getY(i);
+        if(y > top) top = y;
+        if(y < bot) bot = y;
+      }
+      const H = Math.max(1e-6, top - bot);
+      const cSkin = new THREE.Color(0xe6c3a0);
+      const cHair = new THREE.Color(0x1d1a18);
+      const cShoe = new THREE.Color(0x24282e);
+      const cCloth = new THREE.Color(clothHex);
+      const cols = new Float32Array(pos.count * 3);
+      for(let i = 0; i < pos.count; i++){
+        const t = (pos.getY(i) - bot) / H;     // 0 脚底，1 头顶
+        const c = t > 0.925 ? cHair : (t > 0.845 ? cSkin : (t < 0.055 ? cShoe : cCloth));
+        cols[i*3] = c.r; cols[i*3+1] = c.g; cols[i*3+2] = c.b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      o.geometry = geo;
+      o.material = o.material.clone();
+      o.material.vertexColors = true;
+      o.material.color.set(0xffffff);
+      o.material.roughness = 0.82;
+      o.material.metallic = 0;
+    }
+  });
 }
 for(const r of ROUTES){
   const seg = [];
@@ -1913,46 +2236,14 @@ new GLTFLoader().load('assets/student.glb' + QS_, g => {
   for(const p of NPCS){
     const m = skeletonClone(tpl);
     m.scale.setScalar(scale);
-    const clothHex = UNIFORM[(Math.random() * UNIFORM.length) | 0];
-    m.traverse(o => {
-      if(o.isMesh){
-        o.castShadow = true;
-        o.receiveShadow = false;
-        o.raycast = () => {};               // 和原来一样不参与拾取，否则准星会先撞到人
-        // 白模只有一个材质，整体染色会变成塑料人。按顶点高度涂色：
-        // 头顶一截深发色、往下一点肤色、其余是衣服色
-        const geo = o.geometry.clone();
-        const pos = geo.attributes.position;
-        let top = -1e9, bot = 1e9;
-        for(let i = 0; i < pos.count; i++){
-          const y = pos.getY(i);
-          if(y > top) top = y;
-          if(y < bot) bot = y;
-        }
-        const H = Math.max(1e-6, top - bot);
-        const cSkin = new THREE.Color(0xe6c3a0);
-        const cHair = new THREE.Color(0x1d1a18);
-        const cCloth = new THREE.Color(clothHex);
-        const cols = new Float32Array(pos.count * 3);
-        for(let i = 0; i < pos.count; i++){
-          const t = (pos.getY(i) - bot) / H;     // 0 脚底，1 头顶
-          const c = t > 0.925 ? cHair : (t > 0.845 ? cSkin : cCloth);
-          cols[i*3] = c.r; cols[i*3+1] = c.g; cols[i*3+2] = c.b;
-        }
-        geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-        o.geometry = geo;
-        o.material = o.material.clone();
-        o.material.vertexColors = true;
-        o.material.color.set(0xffffff);
-        o.material.roughness = 0.82;
-        o.material.metallic = 0;
-      }
-    });
+    tintStudent(m, UNIFORM[(Math.random() * UNIFORM.length) | 0]);
     p.mesh.clear();                          // 扔掉几何占位
     p.mesh.add(m);
     p.mixer = new THREE.AnimationMixer(m);
     if(walkClip) p.mixer.clipAction(walkClip).play();
   }
+  // 玩家自己也分一份，第三人称才看得见人
+  attachPlayerAvatar(tpl, scale);
   console.log('学生模型已替换', NPCS.length, '个，动作:', Object.keys(STUDENT_CLIPS).join(','));
 }, undefined, e => console.warn('学生模型加载失败，保留几何小人', e));
 
@@ -2238,7 +2529,10 @@ function buildWinLights(){
   const g=new THREE.Group(); g.name='WINLIGHTS';
   for(const b of META.buildings){
     if(!b.w||!b.d||!b.h||b.h<7) continue;
-    const floors=Math.max(1,Math.min(6,Math.floor((b.h-2)/3.6)));
+    /* 坡屋顶楼栋的 h 含屋脊高度，窗光要按墙面高度算，否则夜里会多铺一层悬在瓦面上的窗。
+       wall_h 由 build.py 生成在 meta 里；老数据缺 wall_h 时退回到 h-ridge_h 再退回到 h。 */
+    const wallH=b.wall_h||((b.roof&&b.roof!=='flat')?(b.h-(b.ridge_h||3.0)):b.h);
+    const floors=Math.max(1,Math.min(6,Math.floor((wallH-2)/3.6)));
     const cols=Math.max(3,Math.min(8,Math.floor(b.w/4.2)));
     let n=0;
     for(let f=0;f<floors;f++){
@@ -2293,17 +2587,59 @@ function stepCampus(dt){
 
 /* ---------------- 打卡系统 ---------------- */
 const BADGES=[
-  {n:'校前广场', x:96, z:52},
-  {n:'校门', x:112, z:52},
-  {n:'四洲楼', x:-76.8, z:120},
-  {n:'室内体育馆', x:-101.2, z:30},
-  {n:'田径场', x:-40, z:-68.4},
-  {n:'食堂', x:24, z:25},
-  {n:'景观池', x:24.9, z:-35},
-  {n:'女生宿舍', x:25.8, z:-85}
+  {n:'校前广场', x:96, z:52, d:'三段钥匙花坛与校训石，进门第一眼'},
+  {n:'校门', x:112, z:52, d:'石材过梁、一整排万国旗和东端钟楼'},
+  {n:'四洲楼', x:-76.8, z:120, d:'沿南墙一字排开的四栋教学楼之一'},
+  {n:'室内体育馆', x:-101.2, z:30, d:'跑道南侧的大跨度馆，雨天体育课在这儿'},
+  {n:'田径场', x:-40, z:-68.4, d:'八道跑道围足球场，升旗台在东侧'},
+  {n:'食堂', x:24, z:25, d:'中午第四节课下课，队伍排到台阶下'},
+  {n:'景观池', x:24.9, z:-35, d:'叠石驳岸、曲桥，尽头是六角亭'},
+  {n:'女生宿舍', x:25.8, z:-85, d:'北边狭长的一栋，窗户开得很密'}
 ];
 const badgeDone=new Set();
+const BADGE_KEY='nw_badges_v1';
+
+function loadBadges(){
+  try{
+    const raw=localStorage.getItem(BADGE_KEY);
+    if(!raw) return;
+    const arr=JSON.parse(raw);
+    if(Array.isArray(arr)) arr.forEach(i=>{ if(i>=0 && i<BADGES.length) badgeDone.add(i); });
+  }catch(e){}
+}
+function saveBadges(){
+  try{ localStorage.setItem(BADGE_KEY, JSON.stringify([...badgeDone])); }catch(e){}
+}
+function syncBadgeHUD(){
+  document.querySelectorAll('#bdots .d').forEach((d,i)=>d.classList.toggle('on', badgeDone.has(i)));
+  const n=badgeDone.size, all=n===BADGES.length;
+  document.getElementById('bn').textContent = all ? n+' / '+BADGES.length+' ✓' : n+' / '+BADGES.length;
+  const mn=document.getElementById('mbookn');
+  if(mn) mn.textContent = n+'/'+BADGES.length;
+}
+function renderBook(){
+  const grid=document.getElementById('bookGrid');
+  if(!grid) return;
+  const n=badgeDone.size, all=n===BADGES.length;
+  document.getElementById('bookN').textContent=n;
+  document.getElementById('bookBar').style.width=(n/BADGES.length*100)+'%';
+  document.getElementById('bookTitle').textContent = all ? '校园通 · 全部点亮' : '打卡收集册';
+  document.getElementById('bookIntro').textContent = all
+    ? '8 个点全部走到了。这份记录存在本机，换台设备还要重新走一遍。'
+    : '校园里有 8 个打卡点，走进去就能点亮。记录会存在这台设备上，下次打开还在。';
+  grid.innerHTML='';
+  BADGES.forEach((b,i)=>{
+    const done=badgeDone.has(i);
+    const el=document.createElement('div');
+    el.className='bcard'+(done?' on':'');
+    el.innerHTML='<span class="st">'+(done?'已收集':'未收集')+'</span><b></b><small></small>';
+    el.querySelector('b').textContent=b.n;
+    el.querySelector('small').textContent=b.d;
+    grid.appendChild(el);
+  });
+}
 function initBadges(){
+  loadBadges();
   const box=document.getElementById('bdots'); box.innerHTML='';
   BADGES.forEach((b,i)=>{
     const d=document.createElement('div'); d.className='d'; d.title=b.n; box.appendChild(d);
@@ -2313,68 +2649,456 @@ function initBadges(){
     m.rotation.x=-Math.PI/2; m.position.set(b.x,0.18,b.z);
     m.userData.badge=i; m.raycast=()=>{}; scene.add(m);
     b.mesh=m;
+    if(badgeDone.has(i)) m.visible=false;      // 上次已经点亮的不再摆光圈
   });
-  document.getElementById('bn').textContent='0 / '+BADGES.length;
+  syncBadgeHUD();
+  renderBook();
 }
 function stepBadges(dt){
   BADGES.forEach((b,i)=>{
     if(b.mesh && b.mesh.visible) b.mesh.position.y=0.18+Math.sin(clock.elapsedTime*2+i)*0.04;
     if(!badgeDone.has(i) && started && !flying && !touring && Math.hypot(player.pos.x-b.x,player.pos.z-b.z)<7){
       badgeDone.add(i);
-      document.querySelectorAll('#bdots .d')[i].classList.add('on');
-      document.getElementById('bn').textContent=badgeDone.size+' / '+BADGES.length;
+      saveBadges();
+      syncBadgeHUD();
+      renderBook();
       if(b.mesh) b.mesh.visible=false;
-      toast('打卡成功　'+b.n+' ('+badgeDone.size+'/'+BADGES.length+')');
+      const n=badgeDone.size;
+      toast(n===BADGES.length ? '8 / 8 全部点亮　校园通达成 🎉' : '打卡成功　'+b.n+' ('+n+'/'+BADGES.length+')');
     }
   });
 }
+document.getElementById('badges').onclick=()=>{ renderBook(); togglePanel('book'); };
+document.getElementById('bookReset').onclick=e=>{
+  e.stopPropagation();
+  badgeDone.clear(); saveBadges(); syncBadgeHUD();
+  BADGES.forEach(b=>{ if(b.mesh) b.mesh.visible=true; });
+  renderBook();
+  toast('记录已清除');
+};
 
-/* ---------------- 拍照（带落款） ---------------- */
-function shootPhoto(){
-  toast('正在生成图片…');
+/* ---------------- 拍照模式 ---------------- */
+/* 原来只做「截图 + 右下角落款」。现在拆成一层拍照模式：
+   自由机位（WASD/QE/滚轮变焦）+ 五套滤镜 + 三分线构图 + 快门闪白，
+   导出时把滤镜一起烘进图片，并补一条底部信息条（校名 / 地点 / 时段 / 日期）。 */
+const PHOTO_FILTERS=[
+  { n:'原片', css:'none' },
+  { n:'清透', css:'saturate(1.18) contrast(1.10) brightness(1.045)' },
+  { n:'暖阳', css:'saturate(1.16) sepia(.30) contrast(1.06) brightness(1.05)' },
+  { n:'冷调', css:'saturate(1.04) contrast(1.10) brightness(.99) hue-rotate(10deg)' },
+  { n:'黑白', css:'grayscale(1) contrast(1.16) brightness(1.04)' }
+];
+let photoOn=false, photoFilter=0, photoGridOn=true, photoFov=72;
+const photoPos=new THREE.Vector3(), photoVel=new THREE.Vector3();
+const pbFilter=document.getElementById('pbFilter'), pbGrid=document.getElementById('pbGrid'),
+      pbShot=document.getElementById('pbShot'), pbExit=document.getElementById('pbExit'),
+      photoGridEl=document.getElementById('photoGrid'), photoFlashEl=document.getElementById('photoFlash');
+
+function applyPhotoFilter(){
+  const css=PHOTO_FILTERS[photoFilter].css;
+  renderer.domElement.style.filter=(photoOn && css!=='none')?css:'';
+  pbFilter.textContent='滤镜 · '+PHOTO_FILTERS[photoFilter].n;
+}
+function applyPhotoGrid(){
+  photoGridEl.classList.toggle('on', photoOn && photoGridOn);
+  pbGrid.textContent='网格 · '+(photoGridOn?'三分':'关');
+}
+function togglePhoto(){
+  if(!started) return;
+  if(photoOn){ exitPhoto(); return; }
+  photoOn=true;
+  document.body.classList.add('photo');
+  // 从当前镜头位置/朝向起步，进入瞬间画面不跳
+  photoPos.copy(camera.position);
+  photoVel.set(0,0,0);
+  camera=camP; freeCam=true;
+  photoFov=72; camP.fov=photoFov; camP.updateProjectionMatrix();
+  camP.position.copy(photoPos);
+  camP.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  if(document.pointerLockElement===canvas && document.exitPointerLock) document.exitPointerLock();
+  applyPhotoFilter(); applyPhotoGrid();
+  toast('拍照模式：空格快门，Esc 退出');
+}
+function exitPhoto(){
+  if(!photoOn) return;
+  photoOn=false; freeCam=false; camera=camP;
+  camP.fov=72; camP.updateProjectionMatrix();
+  photoVel.set(0,0,0);
+  document.body.classList.remove('photo');
+  renderer.domElement.style.filter='';
+  photoGridEl.classList.remove('on');
+  camP.position.copy(player.pos);
+  camP.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  toast('已退出拍照模式');
+}
+function stepPhoto(dt){
+  const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
+  const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+  const wish=new THREE.Vector3();
+  if(keys.KeyW||keys.ArrowUp) wish.add(fwd);
+  if(keys.KeyS||keys.ArrowDown) wish.sub(fwd);
+  if(keys.KeyD||keys.ArrowRight) wish.add(right);
+  if(keys.KeyA||keys.ArrowLeft) wish.sub(right);
+  if(joyVec.active){ wish.addScaledVector(fwd,-joyVec.y); wish.addScaledVector(right,joyVec.x); }
+  const sp=(keys.ShiftLeft||keys.ShiftRight)?26:8;
+  if(wish.lengthSq()>0) wish.normalize().multiplyScalar(sp);
+  if(keys.KeyE) wish.y+=sp;              // 升
+  if(keys.KeyQ) wish.y-=sp;              // 降
+  photoVel.lerp(wish, 1-Math.exp(-10*dt));   // 缓起缓停，方便微调构图
+  photoPos.addScaledVector(photoVel, dt);
+  photoPos.y=Math.max(0.9, Math.min(180, photoPos.y));
+  photoPos.x=Math.max(-420, Math.min(420, photoPos.x));
+  photoPos.z=Math.max(-420, Math.min(420, photoPos.z));
+  camP.position.copy(photoPos);
+  camP.rotation.set(player.pitch,player.yaw,0,'YXZ');
+}
+function photoZoneName(){
+  // 先看机位落在哪个分区里；都不在就取最近的分区，别一律写「校园」
+  let best=null, bd=1e9, near=null, nd=1e9;
+  for(const z of ZONES){
+    const d=Math.hypot(photoPos.x-z.x, photoPos.z-z.z);
+    if(d<z.r && d<bd){ bd=d; best=z; }
+    if(d<nd){ nd=d; near=z; }
+  }
+  const base=best?best.n:(near?near.n:'校园');
+  return photoPos.y>26 ? '高空·'+base : base;
+}
+function takePhoto(){
+  if(!photoOn){ togglePhoto(); return; }
+  photoFlashEl.classList.remove('go'); void photoFlashEl.offsetWidth; photoFlashEl.classList.add('go');
   requestAnimationFrame(()=>{
-    renderScene();
+    // 出图用 2 倍像素比超采样，比屏幕截图锐一档；拍完立刻恢复，不影响正常帧
+    const pr0=renderer.getPixelRatio();
+    const pr1=Math.min(3, pr0*2);
+    let bumped=false;
     try{
+      if(pr1>pr0*1.05){
+        renderer.setPixelRatio(pr1);
+        renderer.setSize(innerWidth, innerHeight, false);
+        bumped=true;
+      }
+      renderScene();
       const src=renderer.domElement;
       const c=document.createElement('canvas'); c.width=src.width; c.height=src.height;
-      const x=c.getContext('2d'); x.drawImage(src,0,0);
-      // 右下角落款
-      const s=c.width/1600, pad=26*s;
-      x.font=`${Math.round(15*s)}px system-ui,"Microsoft YaHei",sans-serif`;
+      const x=c.getContext('2d');
+      const css=PHOTO_FILTERS[photoFilter].css;
+      if(css!=='none' && 'filter' in x) x.filter=css;    // 滤镜直接烘进图里
+      x.drawImage(src,0,0);
+      x.filter='none';
+      const W=c.width, H=c.height, s=W/1600, pad=30*s;
+      // 底部压暗，保证白字在任何画面下都读得清
+      const gh=Math.round(H*0.26);
+      const g=x.createLinearGradient(0,H-gh,0,H);
+      g.addColorStop(0,'rgba(6,10,16,0)'); g.addColorStop(.6,'rgba(6,10,16,.42)'); g.addColorStop(1,'rgba(6,10,16,.70)');
+      x.fillStyle=g; x.fillRect(0,H-gh,W,gh);
+      // 左侧：校名 + 校区
+      x.textAlign='left';
+      x.fillStyle='rgba(255,255,255,.94)';
+      x.font=`600 ${Math.round(23*s)}px system-ui,"Microsoft YaHei",sans-serif`;
+      x.fillText('南昌市外国语学校', pad, H-pad-18*s);
+      x.fillStyle='rgba(255,255,255,.60)';
+      x.font=`${Math.round(12*s)}px system-ui,"Microsoft YaHei",sans-serif`;
+      x.fillText('九龙湖校区　NCFLS · JIU LONGHU', pad, H-pad);
+      // 右侧：地点 / 时段 / 日期
       x.textAlign='right';
-      x.fillStyle='rgba(255,255,255,.72)';
-      x.fillText('南昌市外国语学校九龙湖校区', c.width-pad, c.height-pad);
-      x.fillStyle='rgba(255,255,255,.42)';
-      x.font=`${Math.round(11*s)}px system-ui,sans-serif`;
+      x.fillStyle='rgba(255,255,255,.88)';
+      x.font=`${Math.round(14*s)}px system-ui,"Microsoft YaHei",sans-serif`;
+      x.fillText(photoZoneName()+'　'+TIMES[timeIdx].name, W-pad, H-pad-18*s);
+      x.fillStyle='rgba(255,255,255,.52)';
+      x.font=`${Math.round(11.5*s)}px system-ui,sans-serif`;
       const d=new Date();
-      x.fillText(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}  ${TIMES[timeIdx].name}`, c.width-pad, c.height-pad-20*s);
-      const url=c.toDataURL('image/png');
-      const a=document.createElement('a'); a.href=url;
-      a.download='南外九龙湖_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.png';
-      a.click(); toast('图片已保存');
+      x.fillText(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}  ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,
+        W-pad, H-pad);
+      // 顶部一条极细白线，像取景器
+      x.fillStyle='rgba(255,255,255,.20)';
+      x.fillRect(pad, Math.round(pad*1.5), W-pad*2, Math.max(1, Math.round(s)));
+      const a=document.createElement('a');
+      a.href=c.toDataURL('image/png');
+      a.download='南外九龙湖_'+photoZoneName()+'_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.png';
+      a.click(); toast('照片已保存');
     }catch(e){ toast('导出失败：'+e.message); }
+    finally{
+      if(bumped){
+        renderer.setPixelRatio(pr0);
+        renderer.setSize(innerWidth, innerHeight, false);
+        renderScene();
+      }
+    }
   });
 }
-document.getElementById('shot').onclick=shootPhoto;
+pbFilter.onclick=()=>{ photoFilter=(photoFilter+1)%PHOTO_FILTERS.length; applyPhotoFilter(); toast('滤镜：'+PHOTO_FILTERS[photoFilter].n); };
+pbGrid.onclick=()=>{ photoGridOn=!photoGridOn; applyPhotoGrid(); };
+pbShot.onclick=takePhoto;
+pbExit.onclick=exitPhoto;
+document.getElementById('shot').onclick=togglePhoto;
+canvas.addEventListener('wheel', e=>{
+  if(!photoOn) return;
+  e.preventDefault();
+  photoFov=Math.max(24, Math.min(92, photoFov+Math.sign(e.deltaY)*3));
+  camP.fov=photoFov; camP.updateProjectionMatrix();
+}, {passive:false});
 
 /* ---------------- 第三人称 ---------------- */
 let thirdPerson=false;
 const avatar = new THREE.Group();
+avatar.visible=false;
+scene.add(avatar);
+
+// 兜底小人：学生模型还没到（或者加载失败）时，先站着这个
+const avatarFallback = new THREE.Group();
 (function(){
-  const cloth=new THREE.MeshStandardMaterial({color:0x2f4f7a,roughness:0.88});
+  const cloth=new THREE.MeshStandardMaterial({color:0x1f3a5f,roughness:0.88});
   const dark=new THREE.MeshStandardMaterial({color:0x27323e,roughness:0.92});
   const skin=new THREE.MeshStandardMaterial({color:0xe6c3a0,roughness:0.82});
   const body=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.26,0.78,8),cloth); body.position.y=1.05;
   const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.15,0.76,7),dark); leg.position.y=0.38;
   const head=new THREE.Mesh(new THREE.SphereGeometry(0.19,10,8),skin); head.position.y=1.60;
-  avatar.add(body,leg,head); avatar.visible=false;
-  avatar.traverse(o=>{ if(o.isMesh) o.raycast=()=>{}; });
-  scene.add(avatar);
+  avatarFallback.add(body,leg,head);
+  avatarFallback.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.raycast=()=>{}; } });
+  avatar.add(avatarFallback);
 })();
+
+// 脚下定位圈：满校园都是学生，得有个东西一眼认出哪个是自己
+// 贴在实际地面（含跑道/草坪这些高出地面的垫层）+8cm，所以地面盖不住它；
+// 深度测试保持开启，这样它被自己的腿、被墙挡住的部分会正常消失，不会看成"浮在身上"
+const avatarRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.34, 0.50, 40),
+  new THREE.MeshBasicMaterial({color:0x0a6cff, transparent:true, opacity:0.26, depthWrite:false})
+);
+avatarRing.rotation.x=-Math.PI/2; avatarRing.position.y=0.06; avatarRing.raycast=()=>{};
+avatar.add(avatarRing);
+
+/* 脚下地面高度采样：场地垫层、看台踏板都比基础地面高一截（实测 -0.08 ~ +0.13），
+   定位圈得跟着实际表面走，否则会被垫层整块盖掉。
+   只在「扁平贴地」的网格里找（薄板类，排除树、灯杆、人物这些），每 6 帧采一次。 */
+const ringRay=new THREE.Raycaster();
+const _ringFrom=new THREE.Vector3(), _ringDown=new THREE.Vector3(0,-1,0);
+let ringGroundY=0, ringTick=0, ringY=0.06;
+let RING_GROUND=null, ringBuiltAt=0;
+function buildRingGround(){
+  RING_GROUND=[]; ringBuiltAt=performance.now();
+  scene.updateMatrixWorld(true);
+  const bb=new THREE.Box3();
+  scene.traverse(o=>{
+    if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry || !o.matrixWorld) return;
+    try{ bb.setFromObject(o); }catch(e){ return; }
+    if(!isFinite(bb.max.y) || !isFinite(bb.min.y)) return;
+    if(bb.max.y>1.7 || bb.max.y-bb.min.y>1.2) return;    // 只收贴地的薄板
+    RING_GROUND.push({o, x0:bb.min.x, x1:bb.max.x, z0:bb.min.z, z1:bb.max.z, y1:bb.max.y});
+  });
+}
+function sampleRingGround(){
+  if(!RING_GROUND || performance.now()-ringBuiltAt>12000) buildRingGround();
+  const px=player.pos.x, pz=player.pos.z, py=player.pos.y;
+  _ringFrom.set(px, py+1.8, pz);
+  ringRay.set(_ringFrom, _ringDown);
+  let best=null;
+  for(const g of RING_GROUND){
+    if(px<g.x0-0.6||px>g.x1+0.6||pz<g.z0-0.6||pz>g.z1+0.6) continue;
+    if(g.y1 < (best===null? -1e9 : best)) continue;
+    let hs;
+    try{ hs=ringRay.intersectObject(g.o, false); }catch(e){ g.o.userData.ringSkip=true; continue; }
+    for(const h of hs){
+      if(h.point.y<py+1.2 && (best===null||h.point.y>best)) best=h.point.y;
+    }
+  }
+  if(best!==null) ringGroundY=best;
+}
+
+let avatarReady=false, avatarMixer=null;
+const avatarActs={};
+function attachPlayerAvatar(tpl, scale){
+  const m = skeletonClone(tpl);
+  m.scale.setScalar(scale);
+  tintStudent(m, 0x2c5a8c);                 // 亮一档的校服蓝，和路人的随机色分开
+  avatar.remove(avatarFallback);
+  avatar.add(m);
+  avatarMixer = new THREE.AnimationMixer(m);
+  const clip = n => STUDENT_CLIPS[n] ? avatarMixer.clipAction(STUDENT_CLIPS[n]) : null;
+  avatarActs.idle = clip('Idle');
+  avatarActs.walk = clip('Walk') || clip('Run');
+  avatarActs.run  = clip('Run')  || avatarActs.walk;
+  for(const k in avatarActs){
+    const a=avatarActs[k];
+    if(a){ a.play(); a.setEffectiveWeight(0); }
+  }
+  if(avatarActs.idle) avatarActs.idle.setEffectiveWeight(1);
+  cacheJumpBones();        // 此刻骨骼还是绑定姿态（A 字站姿）：双脚等平、脚板水平，正好当跳跃基准
+  avatarReady=true;
+  console.log('玩家角色已就位，动作:', Object.keys(STUDENT_CLIPS).join(','));
+}
+
+// 按速度在待机 / 走 / 跑之间混：静止=Idle，4.6m/s=Walk，9.4m/s=Run
+let avatarYaw = Math.PI/2 + Math.PI;        // 角色自身朝向（和相机 yaw 解耦，见下）
+/* 跳跃姿态：模型只带 Idle/Walk/Run 三段骨骼动画，腾空时沿用走路动作会很怪，
+   所以按「起跳 / 下落 / 落地」三个状态给腿、上身、手臂叠一层程序化旋转，
+   三段权重各自平滑过渡，空中把走路动作的权重压小，姿态才读得出来。 */
+const JBONES={}, JREST={};
+let jRise=0, jFall=0, jLand=0, landT=0, wasAir=false;
+const JUMP_NARROW = -0.26;      // 腾空时大腿内收角度（弧度），把 A 字站距收到自然宽度
+function cacheJumpBones(){
+  const need=['Hips','Spine','Spine1','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','LeftArm','LeftForeArm','RightArm','RightForeArm'];
+  for(const k in JBONES) delete JBONES[k];
+  for(const k in JREST) delete JREST[k];
+  avatar.traverse(o=>{ if(o.isBone && need.indexOf(o.name)>=0){ JBONES[o.name]=o; JREST[o.name]=o.quaternion.clone(); } });
+}
+function applyJumpPose(dt){
+  if(!avatarReady) return;
+  if(!JBONES.LeftUpLeg) cacheJumpBones();
+  if(!onGround){ wasAir=true; landT=0; }
+  else if(wasAir){ wasAir=false; landT=0.26; }          // 落地缓冲 0.26 s
+  landT=Math.max(0, landT-dt);
+  const tRise=(!onGround && jumpVy>0)?1:0;
+  const tFall=(!onGround && jumpVy<=0)?1:0;
+  const tLand=(onGround && landT>0)?Math.min(1, landT/0.26):0;
+  const k=1-Math.exp(-22*dt);
+  jRise+=(tRise-jRise)*k; jFall+=(tFall-jFall)*k; jLand+=(tLand-jLand)*k;
+  if(jRise+jFall+jLand<0.004){ avatar.scale.set(1,1,1); return; }
+  /* 用四元数在「父空间 X 轴」上旋转，而不是往 Euler.x 上加：
+     骨骼本身带一点外撇角度，直接改 Euler.x 会把腿旋成外八字（看着像斜着跳）。 */
+  const _qx=new THREE.Quaternion(), _axX=new THREE.Vector3(1,0,0);
+  const add=(n,v)=>{ const b=JBONES[n]; if(b){ _qx.setFromAxisAngle(_axX, v); b.quaternion.premultiply(_qx); } };
+  /* 双腿齐平 + 脚板朝地面：把腿骨朝**绑定时那一份对称姿态**收（双脚等高、鞋底水平），
+     再绕前后轴等量内收把 A 字站距收窄，左右用同一个角度，因此永远是对称的。
+     屈膝也左右等量，脚掌反向抵消，鞋底保持水平朝下。 */
+  const legW=Math.min(1, jRise+jFall+jLand);
+  const kneeAng=(0.05*Math.min(1,jRise+jFall)+0.24*jLand)*legW;   // 左右等量微屈膝，脚掌反向抵消保持鞋底水平
+  if(legW>0.002){
+    for(const n of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot']){
+      const b=JBONES[n]; if(b && JREST[n]) b.quaternion.slerp(JREST[n], legW);
+    }
+    const _qz=new THREE.Quaternion(), _axZ=new THREE.Vector3(0,0,1);
+    const swingZ=(n,v)=>{ const b=JBONES[n]; if(b){ _qz.setFromAxisAngle(_axZ, v); b.quaternion.premultiply(_qz); } };
+    swingZ('LeftUpLeg',  JUMP_NARROW*legW);
+    swingZ('RightUpLeg',-JUMP_NARROW*legW);
+    for(const n of ['LeftLeg','RightLeg']){ const b=JBONES[n]; if(b){ _qx.setFromAxisAngle(_axX, kneeAng); b.quaternion.premultiply(_qx); } }
+    for(const n of ['LeftFoot','RightFoot']){ const b=JBONES[n]; if(b){ _qx.setFromAxisAngle(_axX, -kneeAng); b.quaternion.premultiply(_qx); } }
+  }
+  // 上身：起跳略前倾，落地压得更低
+  add('Hips', -0.03*jRise-0.08*jLand);
+  add('Spine', -0.06*jRise-0.02*jFall-0.16*jLand);
+  add('Spine1', -0.03*jRise-0.02*jFall-0.08*jLand);
+  // 手臂左右对称，只做前后摆，不交叉
+  add('LeftArm', 0.24*jRise-0.14*jFall-0.26*jLand);
+  add('RightArm', 0.24*jRise-0.14*jFall-0.26*jLand);
+  add('LeftForeArm', 0.26*jRise+0.08*jFall+0.24*jLand);
+  add('RightForeArm', 0.26*jRise+0.08*jFall+0.24*jLand);
+  /* 落地那一下的「压缩感」靠整体缩放做：膝盖弯曲没有 IK 会把脚抬离地面，
+     而整体压扁是朝脚下原点压的，脚不会离地，冲击感反而更直接。 */
+  avatar.scale.set(1+0.07*jLand-0.03*jRise, 1-0.11*jLand+0.05*jRise, 1+0.07*jLand-0.03*jRise);
+}
+function stepAvatar(dt){
+  const sp = flying ? 0 : Math.hypot(player.vel.x, player.vel.z);
+  if(avatarMixer){
+    const run = sp > 6.7, w = Math.min(1, sp/2.0) * (onGround?1:0.0);   // 腾空时关掉走路动作，姿态才对称
+    if(avatarActs.idle) avatarActs.idle.setEffectiveWeight(1-w);
+    if(avatarActs.walk) avatarActs.walk.setEffectiveWeight(run?0:w);
+    if(avatarActs.run && avatarActs.run!==avatarActs.walk) avatarActs.run.setEffectiveWeight(run?w:0);
+    if(avatarActs.walk) avatarActs.walk.timeScale = 0.80 + Math.min(sp,6.5)/6.5*0.70;
+    if(avatarActs.run)  avatarActs.run.timeScale  = 0.90 + Math.min(sp,10)/10*0.50;
+    avatarMixer.update(dt);
+    applyJumpPose(dt);                       // 必须在 mixer 之后叠，否则会被动画覆盖
+  }
+  avatar.position.copy(player.pos);
+  avatar.position.y -= EYE;                  // player.pos 是眼睛高度，脚要落回地面
+  // 定位圈永远贴在「站立地面」上：跳跃时人升起来，圈不跟着飞
+  if((ringTick=(ringTick+1)%6)===0) sampleRingGround();
+  const ringWant = ringGroundY + 0.08 - avatar.position.y;
+  ringY += (ringWant - ringY) * (1-Math.exp(-18*dt));   // 上/下台阶时平滑跟过去，不弹跳
+  avatarRing.position.y = ringY;
+  /* 朝向跟着「实际移动方向」走，而不是跟着相机：视角不动按 A 时人会往左转身跑过去。
+     用最短弧 + 指数逼近做过渡，转身不会瞬间甩过去；站着不动时保持上一次朝向。 */
+  if(sp > 0.9){
+    const tgt = Math.atan2(player.vel.x, player.vel.z);   // 模型正面朝 +Z
+    avatarYaw = angLerp(avatarYaw, tgt, 1-Math.exp(-11*dt));
+  }
+  avatar.rotation.y = avatarYaw;
+  // 贴墙时镜头会被压到人身上，这时候把人藏掉，等于临时回到第一人称；
+  // 阈值留出余量 + 收/放两个门限：镜头贴脸时人不会占满画面，也不会在门限上闪进闪出
+  const tooClose = camDist < (avatar.visible ? 1.55 : 1.95);
+  avatar.visible = thirdPerson && !flying && !touring && !tooClose;
+}
+
+/* 相机别钻墙：沿「人 → 机位」采样，只要采样点落在某栋楼的轮廓里且低于它的高度，
+   就把镜头收到这个点前面。按轮廓多边形判断，匚字形楼的天井不会被误判成实墙。 */
+const OCC=[];
+function cacheOccluders(){
+  OCC.length=0;
+  if(!META||!META.buildings) return;
+  for(const b of META.buildings){
+    const poly=b.poly;
+    if(!poly||poly.length<3) continue;
+    if(/^COR/i.test(b.id||'')) continue;     // 连廊是透空结构，镜头可以穿过去
+    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    for(const q of poly){
+      if(q[0]<x0)x0=q[0]; if(q[0]>x1)x1=q[0];
+      if(q[1]<z0)z0=q[1]; if(q[1]>z1)z1=q[1];
+    }
+    OCC.push({poly, h:(b.h||0)+0.4, x0,x1,z0,z1});
+  }
+}
+function occHit(x,z,y){
+  for(const o of OCC){
+    if(y>o.h) continue;
+    if(x<o.x0||x>o.x1||z<o.z0||z>o.z1) continue;
+    if(_inPoly(x,z,o.poly)) return true;
+  }
+  return false;
+}
+const CAM_DIST=4.35, CAM_LOOK=1.55;          // 机位距离 / 视线落在头顶上方
+let camDist=CAM_DIST;
+let camHold=0;                               // 收近之后的锁定时间，防止「挡住→放开→又挡住」来回抖
+const camPosS=new THREE.Vector3();           // 平滑后的机位
+const _camTmp=new THREE.Vector3();
+let camInit=false;
+function stepThirdCamera(dt){
+  // 抬头时镜头会绕到脚底，所以机位俯仰单独限一个范围；视线仍由 lookAt 决定
+  const yaw=player.yaw, pit=Math.max(-0.95, Math.min(0.55, player.pitch));
+  const cp=Math.cos(pit), dy=-Math.sin(pit);
+  const tx=player.pos.x, ty=player.pos.y-EYE+CAM_LOOK, tz=player.pos.z;
+  const dx=Math.sin(yaw)*cp, dz=Math.cos(yaw)*cp;
+  // 视线略高于头顶：这样准星穿过人物上空落到前方地面，第三人称照样能点地走路
+  const ly=ty+0.55;
+  let want=CAM_DIST;
+  const N=32;                                 // 采样步长 ~0.14 m；原来 10 段（0.44 m）在墙角会整档跳
+  for(let i=1;i<=N;i++){
+    const t=CAM_DIST*i/N;
+    if(occHit(tx+dx*t, tz+dz*t, ly+dy*t)){ want=Math.max(0.30, t-0.18); break; }
+  }
+  // 采样是隔一段取的，可能正好停在墙里半步，往回退到干净的位置为止
+  for(let k=0;k<6;k++){
+    if(!occHit(tx+dx*want, tz+dz*want, Math.max(0.6, ly+dy*want))) break;
+    want=Math.max(0.30, want-0.12);
+  }
+  /* 收近：被挡就一步收到位——宁可镜头猛地贴一下，也不让它留在墙里看穿楼体。
+     放开：只按 5.5 m/s 慢慢推出去，并且收近后先锁 0.35 s。
+     原来没有这把锁，贴着墙角转视角时 want 会在「挡住 / 没挡住」之间反复切，
+     镜头就被一帧一帧地拉近推远，肉眼看就是视野在闪；这才是那个 bug 的根。 */
+  if(want < camDist-0.001){
+    camDist=want;
+    camHold=0.35;
+  }else if(camHold>0){
+    camHold=Math.max(0, camHold-dt);
+  }else if(camDist<want){
+    camDist=Math.min(want, camDist+5.5*dt);
+  }
+  camDist=Math.max(0.30, Math.min(CAM_DIST, camDist));
+  /* 最后再给机位本身加一道弹性平滑：撞墙被「推一下」、或者贴墙时一次性收近，
+     都会变成 0.1 秒左右的推近，而不是整幅画面瞬移。视线仍锁在人身上。 */
+  _camTmp.set(tx+dx*camDist, Math.max(0.72, ly+dy*camDist), tz+dz*camDist);
+  if(!camInit || _camTmp.distanceToSquared(camPosS)>144){   // 传送/切视角时直接归位
+    camPosS.copy(_camTmp); camInit=true;
+  }else{
+    camPosS.lerp(_camTmp, 1-Math.exp(-16*dt));
+  }
+  camera.position.copy(camPosS);
+  camera.lookAt(tx, ly, tz);
+}
 function setThird(v){
   thirdPerson=v;
   avatar.visible=thirdPerson && !flying;
   document.getElementById('view').classList.toggle('act-on',thirdPerson);
+  if(v){ camDist=1.6; camHold=0; camInit=false; avatarYaw=player.yaw+Math.PI; }   // 切过来时镜头从近处推开、人先朝相机前方
   toast(thirdPerson?'第三人称视角':'第一人称视角');
 }
 document.getElementById('view').onclick=()=>setThird(!thirdPerson);
@@ -2393,6 +3117,7 @@ function setFlying(v){
     droneTakeoff();
   }else{
     player.pos.y=EYE;
+    jumpVy=0; onGround=true;                   // 落地回来后重新踩在地面上
     drone.landing=false;
     const wasDrone=drone.on;
     drone.on=false;
@@ -2648,6 +3373,7 @@ document.getElementById('maudio').onclick=()=>{ audioToggle(); };
 document.getElementById('mrain').onclick=()=>{ moreEl.classList.remove('on'); setRain(!raining); };
 document.getElementById('mhelp').onclick=()=>{ moreEl.classList.remove('on'); openPanel('help'); };
 document.getElementById('mpeople').onclick=()=>{ moreEl.classList.remove('on'); renderPeople(); openPanel('people'); };
+document.getElementById('mbook').onclick=()=>{ moreEl.classList.remove('on'); renderBook(); openPanel('book'); };
 document.getElementById('mshare').onclick=()=>{ moreEl.classList.remove('on'); shareView(); };
 document.getElementById('mqual').onclick=()=>{
   moreEl.classList.remove('on');
@@ -2747,18 +3473,28 @@ window.__dbg={
                 g:h.object.geometry&&h.object.geometry.type,
                 pr:(h.object.parent&&h.object.parent.name)||''})); },
   setQ(q){ qLevel=q; applyQuality(); },
+  photo(on){ if(on===undefined){ togglePhoto(); } else if(!!on!==photoOn){ togglePhoto(); } return photoOn; },
+  photoState(){ return { on:photoOn, filter:PHOTO_FILTERS[photoFilter].n, grid:photoGridOn,
+    pos:photoPos.toArray().map(n=>+n.toFixed(2)), fov:photoFov, zone:photoZoneName() }; },
+  photoMove(x,y,z){ photoPos.set(x,y,z); photoVel.set(0,0,0); camP.position.copy(photoPos); return photoPos.toArray(); },
+  setPhotoFilter(i){ photoFilter=(i|0)%PHOTO_FILTERS.length; applyPhotoFilter(); return PHOTO_FILTERS[photoFilter].n; },
   state(){ return {
     pos:[+player.pos.x.toFixed(1),+player.pos.y.toFixed(1),+player.pos.z.toFixed(1)],
     yaw:+player.yaw.toFixed(2), pitch:+player.pitch.toFixed(2),
-    time:timeIdx, timeName:TIMES[timeIdx].name, flying, thirdPerson, touring, rain:raining,
+    time:timeIdx, timeName:TIMES[timeIdx].name, flying, thirdPerson, avatarReady, camDist:+camDist.toFixed(2), touring, rain:raining,
     quality:qLevel, badges:badgeDone.size, blockers:blockers.length,
-    modelOK:MODEL_OK, started, freeCam, cam:(camera===camP?'p':(camera.type||'?')), tn:TICKN,
+    modelOK:MODEL_OK, started, freeCam, photoOn, photoFilter:PHOTO_FILTERS[photoFilter].n, cam:(camera===camP?'p':(camera.type||'?')), tn:TICKN,
     keys:Object.keys(keys).filter(k=>keys[k]),
     vel:[+player.vel.x.toFixed(2),+player.vel.z.toFixed(2)],
+    camHold:+camHold.toFixed(2), onGround, jumpVy:+jumpVy.toFixed(2), avatarYaw:+avatarYaw.toFixed(2),
     meta:META?META.buildings.length:0,
     places:allPlaces().length, tp:TPOINTS.length
   }; },
   tpList(){ return TPOINTS.map((t,i)=>({i,n:t.n,p:t.p})); },
+  third(v){ if(v!==undefined) setThird(!!v); return thirdPerson; },
+  avatarInfo(){ return { ready:avatarReady, visible:avatar.visible, mix:avatarMixer?Object.keys(avatarActs).filter(k=>avatarActs[k]).join('/'):'none',
+    pos:avatar.position.toArray().map(n=>+n.toFixed(2)), ry:+avatar.rotation.y.toFixed(2) }; },
+  ringInfo(){ return { groundY:+ringGroundY.toFixed(3), ringLocalY:+ringY.toFixed(3), n:RING_GROUND?RING_GROUND.length:-1 }; },
   audio(){ return {on:AMB.on, ready:AMB.ready, state:AC?AC.state:'none',
                    cur:{wind:+AMB.cur.wind.toFixed(3), leaf:+AMB.cur.leaf.toFixed(3),
                         crowd:+AMB.cur.crowd.toFixed(3)}}; },
@@ -2779,7 +3515,8 @@ function tick(){
 function frame(dt){
   placeOrb();
 
-  if(touring){ stepTour(dt); }
+  if(photoOn){ stepPhoto(dt); }
+  else if(touring){ stepTour(dt); }
   else if(started && camera===camP && !freeCam){
     const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
     const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
@@ -2847,12 +3584,24 @@ function frame(dt){
       }
       if(drone.on && ((droneTick=(droneTick+1)%6)===0)) droneHUD();
     }else{
-      const speed=(keys.ShiftLeft||keys.ShiftRight)?RUN:WALK;
+      // 手机摇杆推到底自动切成跑，跟游戏一样，不用另一只手去按「加速跑」
+      const push=joyVec.active ? Math.hypot(joyVec.x,joyVec.y) : 0;
+      const speed=(keys.ShiftLeft||keys.ShiftRight||push>0.92)?RUN:WALK;
       if(wish.lengthSq()>0) wish.normalize().multiplyScalar(speed);
       player.vel.lerp(wish, 1-Math.exp(-11*dt));
       player.pos.addScaledVector(player.vel, dt);
       resolve(player.pos);
-      player.pos.y=EYE;
+      /* 跳跃：落地状态下按空格起跳，竖直方向单独积分，水平移动照旧（空中也能微调方向）。
+         地面高度就是站立眼高 EYE，落回来的时候夹在 EYE，不会陷进地面。 */
+      if((keys.Space || jumpQueued) && onGround && !walkTo){ jumpVy=JUMP_V; onGround=false; }
+      jumpQueued=false;                       // 一次按键只跳一次，按住在空中不会续跳
+      if(onGround){
+        player.pos.y=EYE;
+      }else{
+        jumpVy-=GRAVITY*dt;
+        player.pos.y+=jumpVy*dt;
+        if(player.pos.y<=EYE){ player.pos.y=EYE; jumpVy=0; onGround=true; }
+      }
     }
     camera.position.copy(player.pos);
     camera.rotation.y=player.yaw;
@@ -2914,12 +3663,13 @@ function frame(dt){
   stepBeacon(dt);
   for(const w of waterMats){ if(w.map){ w.map.offset.x=(w.map.offset.x+dt*0.005)%1; } }
   if(thirdPerson && !flying && !touring){
-    avatar.position.copy(player.pos);
-    avatar.position.y-=1.7;
-    avatar.rotation.y=player.yaw;
-    camera.position.copy(player.pos).add(new THREE.Vector3(Math.sin(player.yaw)*4.2, 1.2, Math.cos(player.yaw)*4.2));
-    camera.lookAt(player.pos.x, player.pos.y+0.4, player.pos.z);
+    stepAvatar(dt);
+    if(!photoOn) stepThirdCamera(dt);       // 拍照模式由 stepPhoto 接管机位，别被第三人称相机拉回去
   }
+  // 跳跃键只在手机、且不在飞行/巡游/拍照时出现；飞行中把待跳标记清掉，落地后不会自己蹦一下
+  if(flying || photoOn){ jumpQueued=false; }
+  const wantJump = isTouch && started && !flying && !touring && !photoOn;
+  if(wantJump!==jumpShown){ jumpShown=wantJump; if(jumpBtn) jumpBtn.classList.toggle('on', wantJump); }
   renderScene();
 }
 initBadges();
@@ -2935,6 +3685,110 @@ addEventListener('resize', ()=>{
   camP.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   buildTarget();
+  updateRotateGate(); syncLandUI();
+});
+
+/* ================= 手机横屏 · 游戏模式 =================
+   进入时向浏览器要全屏，再尝试把方向锁成横屏（Android Chrome 有效）。
+   iOS Safari 不给锁，就靠竖屏引导层提醒用户转过来；转过来引导自动消失。
+   全屏 / 横屏都不支持时，页面照旧能玩，只是没有沉浸式。 */
+const mqPortrait = matchMedia('(orientation:portrait)');
+const gateEl = document.getElementById('rotateGate');
+const canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+let portraitSkip = false, wakeLock = null, inGame = false;
+try{ portraitSkip = sessionStorage.getItem('nw_portrait_skip')==='1'; }catch(e){}
+
+function fsElement(){
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function syncLandUI(){
+  const on = !!fsElement();
+  const lab = document.getElementById('landlab');
+  if(lab) lab.textContent = on ? 'ON' : 'GAME';
+  const item = document.getElementById('mland');
+  if(item) item.classList.toggle('act-on', on);
+}
+function updateRotateGate(){
+  if(!gateEl) return;
+  const need = isPhone && started && inGame && mqPortrait.matches && !portraitSkip;
+  gateEl.classList.toggle('on', need);
+  if(!need) return;
+  const go = document.getElementById('rgGo');
+  if(go) go.style.display = canFullscreen ? '' : 'none';
+  const skip = document.getElementById('rgSkip');
+  if(skip) skip.textContent = canFullscreen ? '先竖着玩' : '知道了';
+}
+async function goLandscapeFullscreen(){
+  const el = document.documentElement;
+  try{
+    if(!fsElement()){
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if(req){
+        const r = req.call(el, {navigationUI:'hide'});
+        if(r && r.then) await r;
+      }
+    }
+  }catch(e){}
+  try{
+    if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+  }catch(e){}
+  syncLandUI(); updateRotateGate();
+}
+async function exitLandscapeFullscreen(){
+  try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+  try{
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if(fsElement() && ex) await ex.call(document);
+  }catch(e){}
+  syncLandUI(); updateRotateGate();
+}
+async function requestWakeLock(){
+  if(!('wakeLock' in navigator) || wakeLock) return;
+  try{
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', ()=>{ wakeLock = null; });
+  }catch(e){ wakeLock = null; }
+}
+async function enterGameMode(){
+  if(!isPhone) return;
+  inGame = true;
+  document.body.classList.add('playing');
+  // 全屏请求必须在点击手势里发出；不 await，免得某些浏览器 Promise 不落地把后面的引导卡住
+  if(canFullscreen) goLandscapeFullscreen();
+  // 给自动锁横屏留半秒，避免 Android 上引导层闪一下又消失
+  setTimeout(updateRotateGate, 700);
+  requestWakeLock();
+  // 封面上的触摸说明在横屏时会被隐藏，进场后再补一次手势提示
+  setTimeout(()=>{ if(started && !photoOn) toast('左摇杆走 · 右半屏看 · 右下角跳'); }, 3400);
+}
+function onViewportChange(){ updateRotateGate(); syncLandUI(); }
+
+const rgGo = document.getElementById('rgGo');
+if(rgGo) rgGo.addEventListener('click', async ()=>{
+  await goLandscapeFullscreen();
+  if(mqPortrait.matches) toast('已全屏，把手机横过来就好');
+});
+const rgSkip = document.getElementById('rgSkip');
+if(rgSkip) rgSkip.addEventListener('click', ()=>{
+  portraitSkip = true;
+  try{ sessionStorage.setItem('nw_portrait_skip','1'); }catch(e){}
+  updateRotateGate();
+  toast('竖屏也能玩，转成横屏会自动适配');
+});
+const mland = document.getElementById('mland');
+if(mland && !isPhone) mland.style.display='none';
+if(mland) mland.addEventListener('click', async ()=>{
+  moreEl.classList.remove('on');
+  document.getElementById('moreb').classList.remove('open');
+  if(fsElement()) await exitLandscapeFullscreen(); else await goLandscapeFullscreen();
+});
+if(mqPortrait.addEventListener) mqPortrait.addEventListener('change', onViewportChange);
+else if(mqPortrait.addListener) mqPortrait.addListener(onViewportChange);
+addEventListener('orientationchange', ()=>setTimeout(onViewportChange, 150));
+document.addEventListener('fullscreenchange', onViewportChange);
+document.addEventListener('webkitfullscreenchange', onViewportChange);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible' && inGame) requestWakeLock();
 });
 
 /* ---------------- 进入 ---------------- */
@@ -2943,6 +3797,7 @@ document.getElementById('enter').addEventListener('click', ()=>{
   started=true;
   startAudio();
   document.body.classList.add('in');
+  if(isTouch) enterGameMode();
   const ov=document.getElementById('overlay');
   ov.style.opacity=0;
   // 立刻放行鼠标：原来等 560ms 才 display:none，这期间全屏遮罩会吃掉所有拖动；
@@ -2963,3 +3818,4 @@ addEventListener('pointerlockchange', ()=>{
 </script>
 </body>
 </html>
+
