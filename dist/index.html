@@ -907,7 +907,8 @@ const REFERENCES = [
   { name:'好慧的绿茶粉', note:'B站「滚烫的青春」BV1oc411g7NX，走廊/教室/楼梯间' },
   { name:'天地图', note:'卫星影像测距，校园尺寸实测数据' },
   { name:'招生鸟瞰图', note:'学校对外发布材料，总平面布局底图' },
-  { name:'试用同学', note:'问卷与群内反馈，帮助发现问题' }
+  { name:'试用同学', note:'问卷与群内反馈，帮助发现问题' },
+  { name:'micaelsampaio', note:'3D 角色「Low Poly School Boy (Rigged)」，CC BY 4.0 / Sketchfab，主角与学生模型' }
 ];
 function renderPeople(){
   const cd = document.getElementById('credit');
@@ -2260,37 +2261,17 @@ g.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.ray
 /* 白模学生只有一个材质，整体染色会变成塑料人。按顶点高度涂色：
    头顶一截深发色、往下一点肤色、其余是衣服色。路人和玩家共用这一套。 */
 function tintStudent(m, clothHex){
+  /* 旧模型是纯白网格，靠按身高刷顶点色出校服；
+     新模型（Low Poly School Boy, CC-BY）自带配色贴图，这里只做一点点色偏区分个体，
+     不能再刷顶点色，否则红马甲、牛仔裤、袖子全被涂成一整块纯色。 */
+  const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(clothHex), 0.16);
   m.traverse(o => {
     if(o.isMesh){
       o.castShadow = true;
       o.receiveShadow = false;
       o.raycast = () => {};             // 和原来一样不参与拾取，否则准星会先撞到人
-      const geo = o.geometry.clone();
-      const pos = geo.attributes.position;
-      let top = -1e9, bot = 1e9;
-      for(let i = 0; i < pos.count; i++){
-        const y = pos.getY(i);
-        if(y > top) top = y;
-        if(y < bot) bot = y;
-      }
-      const H = Math.max(1e-6, top - bot);
-      const cSkin = new THREE.Color(0xe6c3a0);
-      const cHair = new THREE.Color(0x1d1a18);
-      const cShoe = new THREE.Color(0x24282e);
-      const cCloth = new THREE.Color(clothHex);
-      const cols = new Float32Array(pos.count * 3);
-      for(let i = 0; i < pos.count; i++){
-        const t = (pos.getY(i) - bot) / H;     // 0 脚底，1 头顶
-        const c = t > 0.925 ? cHair : (t > 0.845 ? cSkin : (t < 0.055 ? cShoe : cCloth));
-        cols[i*3] = c.r; cols[i*3+1] = c.g; cols[i*3+2] = c.b;
-      }
-      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-      o.geometry = geo;
       o.material = o.material.clone();
-      o.material.vertexColors = true;
-      o.material.color.set(0xffffff);
-      o.material.roughness = 0.82;
-      o.material.metallic = 0;
+      o.material.color.copy(tint);
     }
   });
 }
@@ -2312,7 +2293,7 @@ for(const r of ROUTES){
 
 // 用真实学生模型替换几何小人（Quaternius Animated Human，CC0）
 const STUDENT_CLIPS = {};
-new GLTFLoader().load('assets/student.glb' + QS_, g => {
+new GLTFLoader().load('assets/student.glb?v=14' + (SC ? '&sharecode=' + encodeURIComponent(SC) : ''), g => {
   const tpl = g.scene;
   const bb = new THREE.Box3().setFromObject(tpl);
   const h = (bb.max.y - bb.min.y) || 1.8;
@@ -2365,6 +2346,14 @@ function stepNPC(dt){
     if(p.mixer){
       p.mixer.update(dt * Math.max(0.6, p.speed / 1.05));   // 走得快动画快一点
       p.mesh.position.y = 0;
+      // 路人也是同一套 T-pose 绑定，手臂同样要压下来并摆起来
+      if(!p.armBones) p.armBones = collectArmBones(p.mesh);
+      p.bob += dt * 7.5;
+      if(p.armBones.LeftArm){
+        p.mesh.updateMatrixWorld(true);
+        p.mesh.getWorldQuaternion(_qA);
+        applyArmPose(p.armBones, _qA, Math.sin(p.bob) * 0.26, 0.22);
+      }
     }else{
       p.bob += dt * 6.5;
       p.mesh.position.y = Math.abs(Math.sin(p.bob)) * 0.045;
@@ -3021,9 +3010,16 @@ function attachPlayerAvatar(tpl, scale){
   avatarActs.idle = clip('Idle');
   avatarActs.walk = clip('Walk') || clip('Run');
   avatarActs.run  = clip('Run')  || avatarActs.walk;
+  avatarActs.jump = clip('Jump');                    // 起跳/腾空/落地一整段，按空中时间拉伸播放
+  if(avatarActs.jump){
+    avatarActs.jump.setLoop(THREE.LoopOnce, 1);
+    avatarActs.jump.clampWhenFinished = true;
+    avatarActs.jump.enabled = false;
+  }
   for(const k in avatarActs){
     const a=avatarActs[k];
-    if(a){ a.play(); a.setEffectiveWeight(0); }
+    if(!a || a===avatarActs.jump) continue;
+    a.play(); a.setEffectiveWeight(0);
   }
   if(avatarActs.idle) avatarActs.idle.setEffectiveWeight(1);
   cacheJumpBones();        // 此刻骨骼还是绑定姿态（A 字站姿）：双脚等平、脚板水平，正好当跳跃基准
@@ -3038,6 +3034,7 @@ let avatarYaw = Math.PI/2 + Math.PI;        // 角色自身朝向（和相机 ya
    三段权重各自平滑过渡，空中把走路动作的权重压小，姿态才读得出来。 */
 const JBONES={}, JREST={};
 let jRise=0, jFall=0, jLand=0, landT=0, wasAir=false;
+let jumpAir=false, jumpW=0;             // 腾空状态 / Jump 片段的混合权重
 const JUMP_NARROW = -0.26;      // 腾空时大腿内收角度（弧度），把 A 字站距收到自然宽度
 function cacheJumpBones(){
   const need=['Hips','Spine','Spine1','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','LeftArm','LeftForeArm','RightArm','RightForeArm'];
@@ -3057,10 +3054,25 @@ function applyJumpPose(dt){
   const k=1-Math.exp(-22*dt);
   jRise+=(tRise-jRise)*k; jFall+=(tFall-jFall)*k; jLand+=(tLand-jLand)*k;
   if(jRise+jFall+jLand<0.004){ avatar.scale.set(1,1,1); return; }
-  /* 用四元数在「父空间 X 轴」上旋转，而不是往 Euler.x 上加：
-     骨骼本身带一点外撇角度，直接改 Euler.x 会把腿旋成外八字（看着像斜着跳）。 */
-  const _qx=new THREE.Quaternion(), _axX=new THREE.Vector3(1,0,0);
-  const add=(n,v)=>{ const b=JBONES[n]; if(b){ _qx.setFromAxisAngle(_axX, v); b.quaternion.premultiply(_qx); } };
+  /* 有 Jump 片段时，腿和上身的姿态由烘焙好的原版跳跃动画负责，
+     这里只保留落地那一压的「整体压缩」，不然两套姿态会互相打架。 */
+  if(avatarActs.jump && jumpW > 0.02){
+    avatar.scale.set(1+0.07*jLand-0.03*jRise, 1-0.11*jLand+0.05*jRise, 1+0.07*jLand-0.03*jRise);
+    return;
+  }
+  /* 旋转轴统一换算到「世界空间」再转回父骨骼空间：
+     旧模型的 Hips 局部轴恰好和世界轴一致，新模型的绑定里带了 ±90° 的坐标转换，
+     继续按父空间 X 轴转会让两条腿绕身体竖轴甩出去（会交叉）。 */
+  const _jq=new THREE.Quaternion(), _jwP=new THREE.Quaternion(), _jwAx=new THREE.Vector3();
+  const _wSide=new THREE.Vector3(1,0,0).applyQuaternion(avatar.getWorldQuaternion(_qA2)).normalize();
+  const _wFwd =new THREE.Vector3(0,0,1).applyQuaternion(avatar.getWorldQuaternion(_qA2)).normalize();
+  const add=(n, v, ax)=>{ const b=JBONES[n]; if(!b) return; addOn(b, ax||_wSide, v); };
+  function addOn(b, axWorld, v){
+    b.parent.getWorldQuaternion(_jwP);
+    _jwAx.copy(axWorld).applyQuaternion(_jwP.invert()).normalize();
+    _jq.setFromAxisAngle(_jwAx, v);
+    b.quaternion.premultiply(_jq);
+  }
   /* 双腿齐平 + 脚板朝地面：把腿骨朝**绑定时那一份对称姿态**收（双脚等高、鞋底水平），
      再绕前后轴等量内收把 A 字站距收窄，左右用同一个角度，因此永远是对称的。
      屈膝也左右等量，脚掌反向抵消，鞋底保持水平朝下。 */
@@ -3070,37 +3082,143 @@ function applyJumpPose(dt){
     for(const n of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot']){
       const b=JBONES[n]; if(b && JREST[n]) b.quaternion.slerp(JREST[n], legW);
     }
-    const _qz=new THREE.Quaternion(), _axZ=new THREE.Vector3(0,0,1);
-    const swingZ=(n,v)=>{ const b=JBONES[n]; if(b){ _qz.setFromAxisAngle(_axZ, v); b.quaternion.premultiply(_qz); } };
+    const swingZ=(n,v)=>{ const b=JBONES[n]; if(b) addOn(b, _wFwd, v); };
     swingZ('LeftUpLeg',  JUMP_NARROW*legW);
     swingZ('RightUpLeg',-JUMP_NARROW*legW);
-    for(const n of ['LeftLeg','RightLeg']){ const b=JBONES[n]; if(b){ _qx.setFromAxisAngle(_axX, kneeAng); b.quaternion.premultiply(_qx); } }
-    for(const n of ['LeftFoot','RightFoot']){ const b=JBONES[n]; if(b){ _qx.setFromAxisAngle(_axX, -kneeAng); b.quaternion.premultiply(_qx); } }
+    for(const n of ['LeftLeg','RightLeg']){ const b=JBONES[n]; if(b) addOn(b, _wSide, kneeAng); }
+    for(const n of ['LeftFoot','RightFoot']){ const b=JBONES[n]; if(b) addOn(b, _wSide, -kneeAng); }
   }
   // 上身：起跳略前倾，落地压得更低
   add('Hips', -0.03*jRise-0.08*jLand);
   add('Spine', -0.06*jRise-0.02*jFall-0.16*jLand);
   add('Spine1', -0.03*jRise-0.02*jFall-0.08*jLand);
-  // 手臂左右对称，只做前后摆，不交叉
-  add('LeftArm', 0.24*jRise-0.14*jFall-0.26*jLand);
-  add('RightArm', 0.24*jRise-0.14*jFall-0.26*jLand);
-  add('LeftForeArm', 0.26*jRise+0.08*jFall+0.24*jLand);
-  add('RightForeArm', 0.26*jRise+0.08*jFall+0.24*jLand);
+  // 手臂交给 applyArmStance 统一处理（那里按世界坐标下垂 + 摆臂）
   /* 落地那一下的「压缩感」靠整体缩放做：膝盖弯曲没有 IK 会把脚抬离地面，
      而整体压扁是朝脚下原点压的，脚不会离地，冲击感反而更直接。 */
   avatar.scale.set(1+0.07*jLand-0.03*jRise, 1-0.11*jLand+0.05*jRise, 1+0.07*jLand-0.03*jRise);
+}
+/* 新角色的绑定姿态是标准 T-pose（双臂平展），旧角色的绑定是 A-pose，
+   所以从旧模型重定向过来的 Idle/Walk/Run 只会让手臂停在平展位置。
+   这里在 mixer 之后按世界坐标把两条上臂压下来，再叠一点走路摆臂。 */
+const ARM_DROP = 1.42;              // 上臂下垂角度（弧度），接近自然垂手
+const ARM_BONES = {};
+let armPhase = 0, armSwing = 0;
+const _armSide = new THREE.Vector3();
+const _fArmX = new THREE.Vector3(1, 0, 0);   // 肘部铰链轴（前臂自身坐标系）
+const _qA = new THREE.Quaternion(), _qA2 = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qW = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _qR2 = new THREE.Quaternion(), _qShW = new THREE.Quaternion();
+/* 收集左右上臂，并把「下压」所需的常量一次算清：
+   q0 是绑定局部朝向（这套 clip 里手臂没有任何通道，所以每帧都是 q0），
+   elDir 是「上臂 → 肘」在这根骨头自身坐标系里的方向，A = q0*elDir 就是 T-pose 下垂前的方向。
+   之后每帧用闭式解 q = swing * R(A→目标) * q0，不依赖上一帧矩阵，不会自锁。 */
+function collectArmBones(root){
+  const rig = { arm:{}, fore:{} };
+  const shPos = new THREE.Vector3(), pPos = new THREE.Vector3();
+  for(const side of ['Left', 'Right']){
+    const sh = root.getObjectByName(side + 'Arm');
+    const el = root.getObjectByName(side + 'ForeArm');
+    if(!sh || !el || !sh.parent) continue;
+    sh.updateWorldMatrix(true, false);
+    sh.getWorldPosition(shPos); sh.parent.getWorldPosition(pPos);
+    rig.arm[side] = {
+      sh, el, q0: sh.quaternion.clone(),
+      A: el.position.clone().normalize().applyQuaternion(sh.quaternion).normalize(),
+      out: shPos.x - pPos.x >= 0 ? 1 : -1,
+    };
+    rig.fore[side] = { b: el, q0: el.quaternion.clone() };
+  }
+  rig.LeftArm = rig.arm.Left;                 // 老的调用点还在用 rig.LeftArm 判空
+  return rig;
+}
+/* rig：collectArmBones 的返回值；wq：角色根世界朝向；swing：这一帧的摆臂角度（正 = 左臂后摆 / 右臂前摆）；bend：肘部弯曲 */
+const _tW = new THREE.Vector3(), _vW = new THREE.Vector3(), _axW = new THREE.Vector3(), _bendQ = new THREE.Quaternion();
+function applyArmPose(rig, wq, swing, bend){
+  if(!rig || !rig.arm) return;
+  _armSide.set(1, 0, 0).applyQuaternion(wq).normalize();
+  for(const side of ['Left', 'Right']){
+    const it = rig.arm[side];
+    if(it){
+      _tW.set(_armSide.x * it.out * 0.24, -1, _armSide.z * it.out * 0.24).normalize();   // 目标：向下、略外张
+      _qP.copy(it.sh.parent.getWorldQuaternion(_qW));                                    // 肩（父骨）世界朝向
+      _vW.copy(_tW).applyQuaternion(_qP.clone().invert());                              // 目标方向换算到父骨坐标系
+      _qR.setFromUnitVectors(it.A, _vW);                                                // 把 T-pose 方向转到目标方向
+      _axW.copy(_armSide).applyQuaternion(_qP.clone().invert());                        // 摆臂轴：角色左右轴，换算到父骨坐标系
+      _qR2.setFromAxisAngle(_axW.normalize(), side === 'Left' ? swing : -swing);
+      it.sh.quaternion.copy(_qR2).multiply(_qR).multiply(it.q0);
+    }
+    const f = rig.fore[side];
+    if(f && bend && it){
+      /* 屈肘轴必须按「上臂当前这一帧的姿态」现算：手臂摆到哪儿，左右轴就转到哪儿。
+         用绑定时算好的固定轴不行，T-pose 下那根轴正好沿着骨头，转起来只是拧手臂。 */
+      _qShW.copy(it.sh.quaternion).premultiply(it.sh.parent.getWorldQuaternion(_qW));
+      _axW.copy(_armSide).applyQuaternion(_qShW.invert()).normalize();
+      _bendQ.setFromAxisAngle(_axW, side === 'Left' ? -bend : bend);   // 肘部只朝身体前方弯，不会反关节
+      f.b.quaternion.copy(f.q0).premultiply(_bendQ);
+    }
+  }
+}
+function applyArmStance(dt, sp){
+  if(!ARM_BONES.LeftArm){
+    Object.assign(ARM_BONES, collectArmBones(avatar));
+    if(!ARM_BONES.LeftArm) return;
+  }
+  armPhase += dt * (1.6 + sp * 1.15);
+  avatar.updateMatrixWorld(true);
+  avatar.getWorldQuaternion(_qA);
+  /* 摆臂不再用「自己数拍子」，而是直接量两条大腿的前后摆角：手臂跟着腿走，
+     相位永远对得上（不会出现同手同脚），而且走、跑、停三种速度下幅度自动跟着变。 */
+  const lag = 1 - Math.exp(-14 * dt);
+  /* 用「左腿摆角 − 右腿摆角」当摆臂信号：这个差值天然左右对称、也自动抵消骨盆前倾，
+     不会像单看一条腿那样变成「一直往后甩」。正 = 左腿在前 → 左臂后摆（applyArmPose 里分左右反相）。 */
+  const dev = legPitch('LeftUpLeg', 'LeftLeg') - legPitch('RightUpLeg', 'RightLeg');
+  const k = THREE.MathUtils.clamp(0.24 * sp, 0.50, 1.18);   // 走 ≈±22°，跑 ≈±60°，对齐旧模型的幅度
+  armSwing += (THREE.MathUtils.clamp(dev * k, -1.35, 1.35) - armSwing) * lag;
+  const walkSwing = armSwing;
+  /* 腾空时手臂是「两只一起前摆」，不能再跟着腿反相摆（否则一只手在后面，看着别扭） */
+  const jumpArm = 0.85 * jRise + 0.45 * jFall - 0.20 * jLand;
+  const swing = walkSwing * (1 - jumpW) + jumpArm;
+  const bend = THREE.MathUtils.clamp(0.16 + 0.048 * sp, 0.16, 0.58) + 0.90 * jRise + 0.55 * jLand;
+  applyArmPose(ARM_BONES, _qA, swing, bend);
+}
+/* 大腿「向前抬起」的角度：把髋→膝方向投到角色矢状面上，前为正 */
+const _lpA = new THREE.Vector3(), _lpB = new THREE.Vector3(), _lpD = new THREE.Vector3(), _lpF = new THREE.Vector3();
+function legPitch(upName, lowName){
+  const a = avatar.getObjectByName(upName), b = avatar.getObjectByName(lowName);
+  if(!a || !b) return 0;
+  a.getWorldPosition(_lpA); b.getWorldPosition(_lpB);
+  _lpD.subVectors(_lpB, _lpA);
+  if(_lpD.lengthSq() < 1e-8) return 0;
+  _lpD.normalize();
+  _lpF.set(0, 0, 1).applyQuaternion(_qA);              // 角色正前（模型正面 +Z）
+  return Math.atan2(_lpD.dot(_lpF), -_lpD.y);
 }
 function stepAvatar(dt){
   const sp = flying ? 0 : Math.hypot(player.vel.x, player.vel.z);
   if(avatarMixer){
     const run = sp > 6.7, w = Math.min(1, sp/2.0) * (onGround?1:0.0);   // 腾空时关掉走路动作，姿态才对称
-    if(avatarActs.idle) avatarActs.idle.setEffectiveWeight(1-w);
-    if(avatarActs.walk) avatarActs.walk.setEffectiveWeight(run?0:w);
-    if(avatarActs.run && avatarActs.run!==avatarActs.walk) avatarActs.run.setEffectiveWeight(run?w:0);
+    const ja = avatarActs.jump;
+    if(ja){
+      // 起跳 → 播 Jump；腾空期间权重拉满，落地后 0.18 s 内淡回走/待机
+      if(!onGround && !jumpAir){
+        jumpAir = true;
+        ja.reset(); ja.enabled = true;
+        ja.timeScale = 1 / Math.max(0.45, 2*JUMP_V/GRAVITY);   // 片段 1 s 按实际滞空时间拉伸
+        ja.play();
+      }else if(onGround && jumpAir){
+        jumpAir = false;
+      }
+      const want = (!onGround || jumpAir) ? 1 : 0;
+      jumpW += (want - jumpW) * (1 - Math.exp(-(want ? 26 : 9) * dt));
+      if(!want && jumpW < 0.01){ jumpW = 0; ja.enabled = false; }
+      ja.setEffectiveWeight(jumpW);
+    }
+    if(avatarActs.idle) avatarActs.idle.setEffectiveWeight((1-w)*(1-jumpW));
+    if(avatarActs.walk) avatarActs.walk.setEffectiveWeight(run?0:w*(1-jumpW));
+    if(avatarActs.run && avatarActs.run!==avatarActs.walk) avatarActs.run.setEffectiveWeight(run?w*(1-jumpW):0);
     if(avatarActs.walk) avatarActs.walk.timeScale = 0.80 + Math.min(sp,6.5)/6.5*0.70;
     if(avatarActs.run)  avatarActs.run.timeScale  = 0.90 + Math.min(sp,10)/10*0.50;
     avatarMixer.update(dt);
     applyJumpPose(dt);                       // 必须在 mixer 之后叠，否则会被动画覆盖
+    applyArmStance(dt, Math.min(sp, 9));     // 手臂从 T-pose 压回自然下垂，并带摆臂
   }
   avatar.position.copy(player.pos);
   avatar.position.y -= EYE;                  // player.pos 是眼睛高度，脚要落回地面
@@ -3278,7 +3396,8 @@ function buildBackpack(){
 }
 const backpack=buildBackpack();
 backpack.name='nwBackpack';
-backpack.position.set(0,1.10,-.168);   // 模型正面 +Z，包压在后背上（不再是浮在身后）
+backpack.scale.setScalar(.80);          // 新模型比旧模型瘦，包整体收小一点，别把后背全盖住
+backpack.position.set(0,1.06,-.162);   // 模型正面 +Z，包压在后背上（不再是浮在身后）
 backpack.rotation.x=0.03;
 backpack.visible=false;
 avatar.add(backpack);
@@ -3513,7 +3632,7 @@ let handBone=null, holdRoot=null, barState=null, heldState=null;
 const heldMeshes={};
 /* 每件东西握在手里的姿态：位置微调、朝向、缩放（挂在 avatar 下、贴着右手的坐标） */
 const HOLD_CFG={
-  medal:{p:[0,0,.075],r:[0,0,0],s:1},
+  medal:{p:[0,0,.075],r:[0,0,0],s:.62},
   chalk:{p:[0,.01,.065],r:[0,0,0],s:.95},
   ball:{p:[0,.05,.07],r:[0,0,0],s:1},
   cup:{p:[0,.02,.065],r:[0,0,0],s:.9},
@@ -3561,9 +3680,10 @@ let fpSwitch=null, fpPrevT=0;       // 换物品时的「放下 → 抬起」动
 /* 第一人称的手：右手掌 + 手腕 + 袖口 + 一整截校服袖子，沿一条斜轴接在掌根，接缝不留空 */
 function buildFpHand(){
   const g=new THREE.Group();
-  const skin=new THREE.MeshStandardMaterial({color:0xd8a284,roughness:.78});
-  const cloth=new THREE.MeshStandardMaterial({color:0x223c58,roughness:.92});   // 校服深蓝
-  const cloth2=new THREE.MeshStandardMaterial({color:0x35597c,roughness:.88});  // 袖口/袖身分层
+  const skin=new THREE.MeshStandardMaterial({color:0xe0b492,roughness:.78});
+  const cloth=new THREE.MeshStandardMaterial({color:0xe7edf4,roughness:.92});   // 校服白袖
+  const cloth2=new THREE.MeshStandardMaterial({color:0xb3182f,roughness:.88});  // 袖口红边
+  const band=new THREE.MeshStandardMaterial({color:0x1d1d24,roughness:.9});     // 袖身黑条纹
   const palm=new THREE.Mesh(new THREE.SphereGeometry(.042,16,14),skin);
   palm.scale.set(1.02,1.30,.68); g.add(palm);
   const thumb=new THREE.Mesh(new THREE.SphereGeometry(.019,10,8),skin);
@@ -3583,8 +3703,9 @@ function buildFpHand(){
   seg(.030,.046,.080,.020,skin,16);       // 手腕：上端细、整圈埋在掌心内部，看不出接缝
   seg(.053,.053,.060,-.060,cloth2,18);    // 袖口：比手腕粗一圈，一眼看出是衣服
   seg(.054,.058,.250,-.118,cloth,20);     // 袖身，往下略放宽
-  seg(.058,.059,.070,-.368,cloth2,18);    // 袖身中段一道深色，接缝更耐看
-  seg(.059,.052,.170,-.438,cloth,20);     // 再往下延伸，彻底出画
+  seg(.058,.059,.020,-.368,band,18);      // 袖身中段一道黑条，接缝更耐看
+  seg(.059,.058,.070,-.388,cloth,20);     // 黑条下面留一截白
+  seg(.059,.052,.170,-.458,cloth,20);     // 再往下延伸，彻底出画
 
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
   g.scale.setScalar(.80);
@@ -3676,6 +3797,7 @@ function updateHeldPos(){
     holdRoot.position.set(.24,.94,.14);
     return;
   }
+  handBone.updateWorldMatrix(true, false);   // 手臂是这一帧刚摆好的，不刷新骨架矩阵的话手里的东西会慢半拍、看着像飘在空中
   handBone.getWorldPosition(_handV);
   avatar.worldToLocal(_handV);
   // 往身体外侧挪一点：不然手里那件东西会被手掌/大腿挡住，第三人称看不见
@@ -3760,7 +3882,7 @@ document.querySelectorAll('#hotbar .hslot').forEach(el=>{
 });
 
 /* ---------------- 书包的重量感：跑起来会往后坠，落地会压一下 ---------------- */
-const BAG_BASE={x:0, y:1.10, z:-.168, rx:.03};
+const BAG_BASE={x:0, y:1.06, z:-.162, rx:.03};
 const bagS={x:0,y:0,z:0,vx:0,vy:0,vz:0,ry:0,vry:0};
 const _bagPrev=new THREE.Vector3();
 let _bagPrevVy=0, _bagPrevYaw=0, _bagInit=false;
@@ -3804,9 +3926,9 @@ const WEAR_KEY='nw_wear_v1';
 /* off 是「相对骨骼世界位置」在角色局部坐标里的偏移；bag 表示直接插进书包侧袋，跟着包的晃动走。
    人物正面朝 +Z、左手边是 -X，所以校徽这种佩左胸的东西取负 x。 */
 const WEAR_CFG={
-  medal:   {bone:'Spine2', off:[ .050, .004, .142], r:[0, 0, .06], s:.34, say:'校徽别在左胸'},
-  card:    {bone:'Spine2', off:[-.072,-.042, .126], r:[0,-.14,-.05], s:.54, say:'校牌挂在右胸'},
-  whistle: {bone:'Neck',   off:[ .000,-.072, .104], r:[ .08,0,0],   s:.38, say:'口哨挂在脖子上'}
+  medal:   {bone:'Spine2', off:[ .042, .020, .112], r:[0, 0, .06], s:.28, say:'校徽别在左胸'},
+  card:    {bone:'Spine2', off:[-.060,-.030, .100], r:[0,-.14,-.05], s:.42, say:'校牌挂在右胸'},
+  whistle: {bone:'Neck',   off:[ .000,-.062, .088], r:[ .08,0,0],   s:.30, say:'口哨挂在脖子上'}
 };
 const worn=new Set();
 const wearGrp={};
