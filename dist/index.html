@@ -320,6 +320,11 @@
     user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   #jumpBtn.on{display:flex}
   #jumpBtn.press{background:rgba(127,212,255,.46);transform:scale(.93)}
+  /* 触屏笔记本 / 二合一：鼠标照常用，摇杆和跳/跑键给手指让出位置 */
+  body.touch-capable #hint{bottom:194px}
+  body.touch-capable #fps{bottom:180px}
+  body.touch-capable #jumpBtn{right:100px;bottom:26px}
+  body.touch-capable #runBtn{right:100px;bottom:112px}
   /* 手机奔跑键：叠在「跳」上方。做成开关而不是按住——左手拇指要一直推摇杆，
      右手再腾一根指头压住加速键太别扭；点一下切过去，点一下收回来 */
   #runBtn{position:fixed;right:30px;bottom:122px;width:58px;height:58px;border-radius:50%;z-index:21;display:none;
@@ -759,7 +764,7 @@ body.ready #clock{opacity:1}
 
 <div class="panel" id="help"><div class="pbox">
   <h3>怎么逛</h3>
-  <p class="hint">电脑端点一下画面锁定鼠标，按 Esc 放出来。手机上左半屏按住就是跟手摇杆，右半屏拖是转视角；横屏全屏入口在「工具 · 横屏全屏」。</p>
+  <p class="hint">电脑端鼠标看、WASD 走；触屏电脑直接摸画面左半屏就是跟手摇杆，右半屏拖是转视角，右下角「跑」「跳」也能用。手机上横屏全屏入口在「工具 · 横屏全屏」。</p>
   <div class="krow"><div>手机横屏 · 全屏玩</div><div><kbd>工具盘 · 横屏全屏</kbd></div></div>
   <div class="krow"><div>前后左右</div><div><kbd>W A S D</kbd></div></div>
   <div class="krow"><div>环视</div><div><kbd>鼠标</kbd></div></div>
@@ -892,10 +897,14 @@ import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js
 import { MeshBVH } from './vendor/three-mesh-bvh.module.js';
 import { clone as skeletonClone } from './vendor/SkeletonUtils.js';
 
-// 只按主输入设备判断：带触屏的笔记本 pointer 是 fine，不能被误判成手机而禁用鼠标
+// 主输入设备：带触屏的笔记本 pointer 仍是 fine，鼠标指针锁定照常可用
 const isTouch = matchMedia('(pointer:coarse)').matches;
+// 设备是否支持触摸：触屏笔记本 / 二合一也算，不能只看主指针
+const hasTouch = isTouch || navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 // 只有手机才走横屏游戏模式；平板屏幕够大，不强制转屏
 const isPhone = isTouch && Math.min(screen.width, screen.height) <= 560;
+// 触屏电脑：保留鼠标键盘，同时把摇杆 / 跳跑键打开，并给 HUD 让位
+if(hasTouch && !isTouch) document.body.classList.add('touch-capable');
 
 /* ================= 画质档位 ================= */
 const QS = {
@@ -1546,6 +1555,7 @@ addEventListener('keyup', e=>{ keys[e.code]=false; });
 
 const canvas=renderer.domElement;
 let lastX=0, lastY=0, lookTouchId=null, dragging=false;
+let lastRunTouch=0;   // 触屏电脑上滤掉触摸合成的 mousedown
 const joy=document.getElementById('joy'), knob=document.getElementById('knob');
 const joyR=document.getElementById('joyR'), knobR=document.getElementById('knobR');
 const jumpBtn=document.getElementById('jumpBtn');
@@ -1615,7 +1625,7 @@ function resetSticks(){
   knob.style.transform='translate(0,0)';
   knobR.style.transform='translate(0,0)';
   if(typeof resetJoyBase==='function') resetJoyBase();
-  joyR.classList.toggle('on', flying && isTouch);
+  joyR.classList.toggle('on', flying && hasTouch);
   // 左杆的字随模式变：走路时它只管移动，别写着「升降/转向」让人误会
   const jl=joy.querySelector('.jl');
   if(jl) jl.textContent = flying ? 'L · 升降/转向' : '移动';
@@ -1668,16 +1678,28 @@ addEventListener('mousemove', e=>{
   }
 });
 
-if(isTouch){
+if(hasTouch){
   joy.classList.add('on');
   const jl0=joy.querySelector('.jl');
   if(jl0) jl0.textContent='移动';
+  if(!isTouch){
+    // 触屏电脑：鼠标不再是唯一输入，提示文字换成兼容说法
+    const hintEl=document.getElementById('hint');
+    if(hintEl) hintEl.innerHTML='<b>触屏</b> 左半屏走动，右半屏环视　<b>鼠标/键盘</b> 照常用';
+  }
   canvas.addEventListener('contextmenu', e=>e.preventDefault());
   ['gesturestart','gesturechange'].forEach(t=>
     document.addEventListener(t, e=>e.preventDefault(), {passive:false}));
   const ptip=document.getElementById('photoTip');
-  if(ptip) ptip.textContent='拖动转视角 · 左摇杆走 · 工具盘换滤镜 · 快门在下方';
+  if(ptip){
+    if(isTouch) ptip.textContent='拖动转视角 · 左摇杆走 · 工具盘换滤镜 · 快门在下方';
+    else ptip.textContent+='，触屏左半屏走动';
+  }
   canvas.addEventListener('touchstart', e=>{
+    if(document.pointerLockElement===canvas && document.exitPointerLock){
+      // 触屏电脑可能还锁着鼠标，先放开，免得手指拖动和鼠标视角打架
+      document.exitPointerLock();
+    }
     for(const t of e.changedTouches){
       if(flying && !photoOn && t.clientY < innerHeight*0.30 && lookTouchId===null){
         // 大疆云台俯仰：飞行时屏幕上方单独划一块，上下滑调镜头俯仰
@@ -1718,6 +1740,7 @@ if(isTouch){
     e.preventDefault();
   }, {passive:false});
   const endTouch=e=>{
+    if(e.cancelable) e.preventDefault();   // 触屏电脑别让 touchend 合成 click 去点选建筑
     for(const t of e.changedTouches){
       if(t.identifier===joyId){ joyId=null; joyVec.x=joyVec.y=0; joyVec.active=false;
         knob.style.transform='translate(0,0)'; resetJoyBase(); }
@@ -1728,11 +1751,13 @@ if(isTouch){
   canvas.addEventListener('touchend', endTouch);
   canvas.addEventListener('touchcancel', endTouch);
   const runEl=document.getElementById('run');
-  runEl.addEventListener('touchstart', e=>{ keys.ShiftLeft=true; e.preventDefault(); }, {passive:false});
-  runEl.addEventListener('touchend', e=>{ keys.ShiftLeft=false; e.preventDefault(); }, {passive:false});
-} else {
+  runEl.addEventListener('touchstart', e=>{ lastRunTouch=Date.now(); keys.ShiftLeft=true; e.preventDefault(); }, {passive:false});
+  runEl.addEventListener('touchend', e=>{ lastRunTouch=Date.now(); keys.ShiftLeft=false; e.preventDefault(); }, {passive:false});
+}
+if(!isTouch){
+  // 触屏电脑仍保留鼠标按住加速，用时间戳滤掉触摸合成的 mousedown
   const runEl=document.getElementById('run');
-  runEl.addEventListener('mousedown', ()=>keys.ShiftLeft=true);
+  runEl.addEventListener('mousedown', ()=>{ if(Date.now()-lastRunTouch>700) keys.ShiftLeft=true; });
   addEventListener('mouseup', ()=>keys.ShiftLeft=false);
   runEl.style.fontSize='12px';
 }
@@ -4990,7 +5015,7 @@ function frame(dt){
   }
   // 跳跃键只在手机、且不在飞行/巡游/拍照时出现；飞行中把待跳标记清掉，落地后不会自己蹦一下
   if(flying || photoOn){ jumpQueued=false; }
-  const wantJump = isTouch && started && !flying && !touring && !photoOn;
+  const wantJump = hasTouch && started && !flying && !touring && !photoOn;
   if(wantJump!==jumpShown){ jumpShown=wantJump; if(jumpBtn) jumpBtn.classList.toggle('on', wantJump); }
   // 「跑」和「跳」同进同出；一离开走路状态就把跑收掉，飞回来不会自己还在跑
   if(wantJump!==runShown){ runShown=wantJump; if(runBtn) runBtn.classList.toggle('on', wantJump); }
@@ -5119,7 +5144,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 
 /* ---------------- 进入 ---------------- */
-document.getElementById('enter').addEventListener('click', ()=>{
+document.getElementById('enter').addEventListener('click', e=>{
   if(!MODEL_OK) return;
   started=true;
   startAudio();
@@ -5131,11 +5156,12 @@ document.getElementById('enter').addEventListener('click', ()=>{
   // 后台标签页里定时器被节流时，遮罩甚至会一直隐形挡着。
   ov.style.pointerEvents='none';
   setTimeout(()=>ov.style.display='none', 560);
-  if(!isTouch && canvas.requestPointerLock){
+  // 用手指点「进入校园」时别锁鼠标；鼠标或键盘触发才锁
+  if(!isTouch && e.pointerType!=='touch' && canvas.requestPointerLock){
     try{ const r=canvas.requestPointerLock(); if(r && r.catch) r.catch(()=>{}); }catch(err){}
   }
   try{ if(!location.hash) history.replaceState(null,'',location.pathname+location.search+viewHash()); }catch(e){}
-  toast('点建筑看介绍，点空地会自己走过去');
+  toast(hasTouch && !isTouch ? '点建筑看介绍；触屏左半屏走动、右半屏转视角' : '点建筑看介绍，点空地会自己走过去');
 });
 addEventListener('pointerlockchange', ()=>{
   if(document.pointerLockElement!==canvas && started && !isTouch){
