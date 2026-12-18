@@ -1507,41 +1507,219 @@ def flag_deck(cx, cy):
                      cx + ox + 0.88, cy, H + ph - 0.85, fm))
     return join(o, "FLAGDECK")
 
+def _seg_dist(px, py, ax, ay, bx, by):
+    """点到线段的距离"""
+    vx, vy = bx - ax, by - ay
+    wx, wy = px - ax, py - ay
+    L2 = vx * vx + vy * vy
+    t = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, (wx * vx + wy * vy) / L2))
+    return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+
+
+def _poly_clear(px, py, pts):
+    """点在多边形内返回 0，否则返回到最近一条边的距离（世界坐标 xy）"""
+    inside = False
+    n = len(pts)
+    for i in range(n):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % n]
+        if (y1 > py) != (y2 > py):
+            if px < x1 + (py - y1) * (x2 - x1) / (y2 - y1):
+                inside = not inside
+    if inside:
+        return 0.0
+    best = 1e9
+    for i in range(n):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % n]
+        d = _seg_dist(px, py, x1, y1, x2, y2)
+        if d < best:
+            best = d
+    return best
+
+
+def green_masks():
+    """绿化要绕开的场地。全部取自 layout.py，不写死坐标。
+
+    楼用轮廓多边形（不是包围盒，匚字形才不漏），运动场/球场/广场/门口用矩形，
+    景观湖与两个环坛用椭圆。keep 是各要素自己的安全余量。
+    """
+    polys, rects, ells = [], [], []
+    for b in LY.BUILDINGS:                     # 楼体轮廓 + 散水余量
+        polys.append(([(p[0], -p[1]) for p in b['outline']], 6.5))
+    T = LY.TRACK                               # 运动场整块（含跑道外沿）
+    rects.append((T['x'] - T['w'] / 2, T['x'] + T['w'] / 2,
+                  -T['z'] - T['d'] / 2, -T['z'] + T['d'] / 2, 2.5))
+    for c in LY.COURTS:                        # 十片球场
+        rects.append((c['x'] - c['w'] / 2, c['x'] + c['w'] / 2,
+                      -c['z'] - c['d'] / 2, -c['z'] + c['d'] / 2, 2.0))
+    L = LY.LAKE                                # 景观湖 + 环形步道
+    ells.append((L['x'], -L['z'], L['w'] / 2 + 8.0, L['d'] / 2 + 8.0))
+    for k in ('big', 'small'):                 # 两个环形花坛
+        bd = LY.BED[k]
+        ells.append((bd['x'], -bd['z'], bd['r'] + 2.0, bd['r'] + 2.0))
+    P = LY.PLAZA                               # 校前广场
+    rects.append((P['x'] - P['w'] / 2, P['x'] + P['w'] / 2,
+                  -P['z'] - P['d'] / 2, -P['z'] + P['d'] / 2, 3.0))
+    EX = LY.SITE['x1'] - 11.4                  # 东墙两处门楼
+    for g in LY.GATES:
+        rects.append((EX - 15.0, EX + 3.0, -g['z'] - 11.0, -g['z'] + 11.0, 2.0))
+    st = LY.STONE                              # 校名景石
+    rects.append((st['x'] - st['depth'] / 2 - 3.0, st['x'] + st['depth'] / 2 + 3.0,
+                  -st['z'] - st['length'] / 2 - 3.0, -st['z'] + st['length'] / 2 + 3.0, 1.0))
+    return polys, rects, ells
+
+
+def green_free(px, py, pad, masks):
+    """该点能不能落树：pad 是额外退让，0 表示贴着边界也行"""
+    polys, rects, ells = masks
+    for pts, keep in polys:
+        if _poly_clear(px, py, pts) <= keep + pad:
+            return False
+    for x0, x1, y0, y1, keep in rects:
+        if (x0 - keep - pad < px < x1 + keep + pad and
+                y0 - keep - pad < py < y1 + keep + pad):
+            return False
+    for cx, cy, a, b in ells:
+        if ((px - cx) / (a + pad)) ** 2 + ((py - cy) / (b + pad)) ** 2 < 1.0:
+            return False
+    return True
+
+
 def greenery():
-    """绿化：候选点 + 预留区排除"""
+    """补绿化（原 greenery() 从未被 main() 调用，且依赖本仓库不存在的
+    blocked()/LY_TOP，等于一棵树都没生成，场地只有一块绿地毯）。
+
+    三组东西：
+      1 散植乔木：9.5m 最小间距 + 场地排除，满场铺开
+      2 围墙内侧：一圈绿篱带 + 一排行道树，把场地边线收住
+      3 东门内轴线两侧：花境 + 灌木球，进门第一眼有东西看
+
+    全部材质沿用现有 M（leaf/leaf2/leaf3/leaf4/trunk/hedge/flower*），
+    不新增材质，网页端外观层对 leaf 的色相抖动也照样生效。
+    """
     o = []
-    idx = 0
-    # 随机散布 + 11m 最小间距：网格排列会在大俯视里露出整齐的斜行，很像程序生成
-    # 预留区改正后有一批候选点被挡掉，这里把候选池放大，保持总树量与之前相当
-    random.seed(20261129)
-    cand = []
-    for _ in range(6000):
-        px = random.uniform(LY_TOP.SITE['x0'] + 12, LY_TOP.SITE['x1'] - 12)
-        py = random.uniform(-(LY_TOP.SITE['z1'] - 12), -(LY_TOP.SITE['z0'] + 12))
-        if any((px - cx_) ** 2 + (py - cy_) ** 2 < 11.0 ** 2 for cx_, cy_ in cand):
+    masks = green_masks()
+    s = LY.SITE
+    x0, x1 = s['x0'] + 8.0, s['x1'] - 8.0
+    y0, y1 = -(s['z1'] - 8.0), -(s['z0'] + 8.0)
+
+    random.seed(20261218)
+    cand, tries = [], 0
+    while len(cand) < 1200 and tries < 60000:  # 候选池：先铺点，再逐个排除
+        tries += 1
+        px = random.uniform(x0, x1)
+        py = random.uniform(y0, y1)
+        if any((px - a) ** 2 + (py - b) ** 2 < 7.5 ** 2 for a, b in cand):
             continue
         cand.append((px, py))
-        if len(cand) >= 620:
-            break
+
+    idx = 0
     for (px, py) in cand:
-        # 6.5m 退让：树干不会戳到墙根、也不会站在门前铺装正中挡镜头
-        if blocked(px, py, 6.5):
+        if not green_free(px, py, 1.2, masks):
             continue
-        o.append(tree(f"g{idx}", px, py, 0.82 + random.random() * 0.22, idx))
+        o.append(tree(f"g{idx}", px, py, 0.80 + random.random() * 0.22, idx))
         idx += 1
-    for i in range(8):
-        for sx in (-1, 1):
-            px = sx * 27.2
-            py = -74 - 10.0 * i
-            if blocked(px, py, 1.5):
+    print('  greenery: %d 散植乔木（候选 %d）' % (idx, len(cand)))
+
+    # —— 围墙内侧：绿篱带。遇门口/广场/校名石自动断开，转角各留 1m 不叠疙瘩
+    ins = 3.2
+    HGX0, HGX1 = s['x0'] + ins, s['x1'] - ins
+    HGY0, HGY1 = -(s['z1'] - ins), -(s['z0'] + ins)
+
+    def hedge_line(nm, ax, ay, bx, by, seg=15.0):
+        L = math.hypot(bx - ax, by - ay)
+        n = max(1, int(L // seg))
+        ang = math.atan2(by - ay, bx - ax)
+        ux, uy = (bx - ax) / L, (by - ay) / L
+        for k in range(n):
+            t0 = (k + 0.06) * L / n
+            t1 = (k + 0.94) * L / n
+            mx = ax + ux * (t0 + t1) / 2
+            my = ay + uy * (t0 + t1) / 2
+            if not green_free(mx, my, 0.0, masks):
                 continue
-            o.append(box(f"gsh{i}{sx}", 1.5, 7.4, 0.78, px, py, 0.39, M['hedge']))
-    for k in range(4):
-        px = -96 + 64 * (k % 2)
-        py = -100 + 36 * (k // 2)
-        if blocked(px, py, 2.0):
-            continue
-        o.append(box(f"gsod{k}", 14.0, 6.0, 0.10, px, py, 0.05, M['grassDk']))
+            o.append(box(f"{nm}{k}", t1 - t0, 2.0, 0.95, mx, my, 0.475, M['hedge'], rz=ang))
+
+    hedge_line('hgS', HGX0 + 1.0, HGY0 + 1.0, HGX1 - 1.0, HGY0 + 1.0)
+    hedge_line('hgN', HGX0 + 1.0, HGY1 - 1.0, HGX1 - 1.0, HGY1 - 1.0)
+    hedge_line('hgW', HGX0 + 1.0, HGY0 + 6.0, HGX0 + 1.0, HGY1 - 6.0)
+    hedge_line('hgE', HGX1 - 1.0, HGY0 + 6.0, HGX1 - 1.0, HGY1 - 6.0)
+
+    # —— 围墙内侧：一排行道树，间距 13m、带 1.6m 抖动，不要整齐一条线
+    RI = 9.0
+    RX0, RX1 = s['x0'] + RI, s['x1'] - RI
+    RY0, RY1 = -(s['z1'] - RI), -(s['z0'] + RI)
+
+    def tree_row(nm, ax, ay, bx, by, gap=13.0, k0=0):
+        L = math.hypot(bx - ax, by - ay)
+        n = max(1, int(L // gap))
+        put = 0
+        for k in range(n):
+            t = (k + 0.5) / n
+            px = ax + (bx - ax) * t + random.uniform(-1.6, 1.6)
+            py = ay + (by - ay) * t + random.uniform(-1.6, 1.6)
+            if not green_free(px, py, 1.6, masks):
+                continue
+            o.append(tree(f"{nm}{k}", px, py, 0.86 + random.random() * 0.20, k0 + k))
+            put += 1
+        return put
+
+    row_n = (tree_row('rwS', RX0 + 2.0, RY0, RX1 - 2.0, RY0, 13.0, 0) +
+             tree_row('rwN', RX0 + 2.0, RY1, RX1 - 2.0, RY1, 13.0, 1) +
+             tree_row('rwW', RX0, RY0 + 8.0, RX0, RY1 - 8.0, 13.0, 2) +
+             tree_row('rwE', RX1, RY0 + 8.0, RX1, RY1 - 8.0, 13.0, 3))
+    print('  greenery: %d 边线行道树' % row_n)
+
+    # —— 东门内轴线两侧：花境 + 灌木球（进门对景）
+    EX = LY.SITE['x1'] - 11.4
+    GZ = [g['z'] for g in LY.GATES if g['name'] == '东门']
+    GY = -(GZ[0] if GZ else 52.0)
+    for sgn in (-1, 1):
+        bx = EX - 16.0
+        by = GY + sgn * 9.0
+        for k in range(10):
+            a = 2 * math.pi * k / 10
+            fx = bx + 5.4 * math.cos(a) * random.uniform(0.62, 1.0)
+            fy = by + 3.1 * math.sin(a) * random.uniform(0.62, 1.0)
+            fm = (M['flowerR'], M['flowerY'], M['flowerP'], M['flowerW'])[k % 4]
+            o.append(sphere(f"ef{sgn}{k}", 0.62, fx, fy, 0.52, fm, 1.0, 1.0, 0.58, 7, 5))
+        for k in range(3):
+            o.append(sphere(f"eb{sgn}{k}", 1.12, bx + (k - 1) * 3.2, by - sgn * 3.4, 0.84,
+                            M['hedge'] if k % 2 else M['leaf2'], 1.0, 1.0, 0.76, 9, 6))
+
+    # —— 楼脚种植带：沿楼轮廓外侧 7.2m（散水外沿）铺一圈绿篱，正面（南）留空不挡门
+    fp = 0
+    for b in LY.BUILDINGS:
+        pts = [(p[0], -p[1]) for p in b['outline']]
+        zmax = max(p[1] for p in b['outline'])
+        n = len(pts)
+        for i in range(n):
+            ax_, ay_ = pts[i]
+            bx_, by_ = pts[(i + 1) % n]
+            L = math.hypot(bx_ - ax_, by_ - ay_)
+            if L < 5.0:
+                continue
+            if (-ay_) > zmax - 2.0 and (-by_) > zmax - 2.0:
+                continue                       # 正面那条边跳过
+            ux, uy = (bx_ - ax_) / L, (by_ - ay_) / L
+            nx, ny = uy, -ux
+            mx, my = (ax_ + bx_) / 2, (ay_ + by_) / 2
+            if _poly_clear(mx + nx * 2.0, my + ny * 2.0, pts) == 0.0:
+                nx, ny = -nx, -ny              # 法线朝里就翻出去
+            seg = max(1, int(L // 6.0))
+            ang = math.atan2(by_ - ay_, bx_ - ax_)
+            for k in range(seg):
+                t = (k + 0.5) / seg
+                hx = ax_ + (bx_ - ax_) * t + nx * 7.2
+                hy = ay_ + (by_ - ay_) * t + ny * 7.2
+                if not green_free(hx, hy, 0.0, masks):
+                    continue
+                o.append(box(f"fp{fp}", L / seg - 0.9, 1.4, 0.80, hx, hy, 0.40,
+                             M['hedge'], rz=ang))
+                fp += 1
+    print('  greenery: %d 段楼脚绿篱' % fp)
+
     return join(o, "GREENERY")
 
 def aprons():
@@ -1644,24 +1822,24 @@ def tree(name, x, y, s=1.0, kind=0):
 
     if sp == 1:                                   # 银杏：主干高、冠窄而高
         th = (4.30 + rnd() * 0.70) * s
-        r = (1.32 + rnd() * 0.28) * s
-        o.append(cyl(f"{name}_t", 0.18 * s, th, x, y, 0, M['trunk'], 7))
-        o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.52, m, 0.92, 0.92, 1.30, 10, 8))
-        o.append(sphere(f"{name}_c2", r * 0.74, x + r * 0.30, y - r * 0.22,
-                        th + r * 1.18, m, 0.94, 0.94, 1.18, 9, 7))
-        o.append(sphere(f"{name}_c3", r * 0.50, x - r * 0.16, y + r * 0.20,
-                        th + r * 1.82, m, 0.92, 0.92, 1.05, 8, 6))
+        r = (1.12 + rnd() * 0.22) * s
+        o.append(cyl(f"{name}_t", 0.16 * s, th, x, y, 0, M['trunk'], 7))
+        o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.52, m, 0.92, 0.92, 1.34, 10, 8))
+        o.append(sphere(f"{name}_c2", r * 0.72, x + r * 0.26, y - r * 0.18,
+                        th + r * 1.16, m, 0.94, 0.94, 1.16, 9, 7))
+        o.append(sphere(f"{name}_c3", r * 0.48, x - r * 0.14, y + r * 0.16,
+                        th + r * 1.78, m, 0.92, 0.92, 1.02, 8, 6))
         return join(o, name)
 
     if sp == 2:                                   # 桂花：冠大、几乎贴地
         th = (1.55 + rnd() * 0.35) * s
-        r = (2.55 + rnd() * 0.50) * s
-        o.append(cyl(f"{name}_t", 0.26 * s, th + 0.4, x, y, 0, M['trunk'], 8))
-        o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.42, m, 1.0, 1.0, 0.66, 11, 7))
-        o.append(sphere(f"{name}_c2", r * 0.72, x + r * 0.50, y + r * 0.26,
-                        th + r * 0.34, m, 1.0, 0.95, 0.70, 9, 6))
-        o.append(sphere(f"{name}_c3", r * 0.66, x - r * 0.46, y - r * 0.30,
-                        th + r * 0.38, m, 1.0, 0.96, 0.72, 9, 6))
+        r = (2.05 + rnd() * 0.40) * s
+        o.append(cyl(f"{name}_t", 0.24 * s, th + 0.4, x, y, 0, M['trunk'], 8))
+        o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.40, m, 1.0, 1.0, 0.62, 11, 7))
+        o.append(sphere(f"{name}_c2", r * 0.70, x + r * 0.52, y + r * 0.24,
+                        th + r * 0.32, m, 1.0, 0.95, 0.66, 9, 6))
+        o.append(sphere(f"{name}_c3", r * 0.64, x - r * 0.48, y - r * 0.28,
+                        th + r * 0.36, m, 1.0, 0.96, 0.68, 9, 6))
         return join(o, name)
 
     if sp == 3:                                   # 水杉：细高圆锥，一层层收
@@ -1684,13 +1862,18 @@ def tree(name, x, y, s=1.0, kind=0):
         return join(o, name)
 
     # sp == 0 香樟：主形态，冠幅最大，主干道两侧基本都是它
-    th = (3.05 + rnd() * 0.65) * s
-    r = (2.45 + rnd() * 0.55) * s
-    o.append(cyl(f"{name}_t", 0.21 * s, th, x, y, 0, M['trunk'], 7))
-    o.append(sphere(f"{name}_c1", r, x, y, th + r * 0.58, m, 1.0, 1.0, 0.70, 10, 7))
-    o.append(sphere(f"{name}_c2", r * 0.70, x + r * 0.56, y - r * 0.18, th + r * 1.16, m, 1.0, 0.94, 0.76, 9, 6))
-    o.append(sphere(f"{name}_c3", r * 0.60, x - r * 0.52, y + r * 0.24, th + r * 1.30, m, 1.0, 0.92, 0.74, 9, 6))
-    o.append(sphere(f"{name}_c4", r * 0.46, x + r * 0.10, y + r * 0.62, th + r * 1.02, m, 1.0, 1.0, 0.72, 8, 5))
+    th = (3.30 + rnd() * 0.60) * s
+    r = (1.90 + rnd() * 0.30) * s
+    o.append(cyl(f"{name}_t", 0.20 * s, th, x, y, 0, M['trunk'], 7))
+    o.append(sphere(f"{name}_c1", r * 0.95, x, y, th + r * 0.55, m, 1.0, 1.0, 0.72, 10, 7))
+    o.append(sphere(f"{name}_c2", r * 0.62, x + r * 0.62, y - r * 0.20,
+                    th + r * 0.95, m, 1.0, 0.94, 0.76, 9, 6))
+    o.append(sphere(f"{name}_c3", r * 0.58, x - r * 0.55, y + r * 0.28,
+                    th + r * 1.06, m, 1.0, 0.92, 0.74, 9, 6))
+    o.append(sphere(f"{name}_c4", r * 0.50, x + r * 0.12, y + r * 0.60,
+                    th + r * 1.24, m, 1.0, 1.0, 0.72, 8, 5))
+    o.append(sphere(f"{name}_c5", r * 0.44, x - r * 0.30, y - r * 0.52,
+                    th + r * 0.74, m, 1.0, 1.0, 0.70, 8, 5))
     return join(o, name)
 
 # ============================================================ 多边形楼（匚字形）
@@ -2307,6 +2490,8 @@ def main():
             print('  ok', b['id'], b['name'])
         except Exception as ex:
             print('  FAIL', b['id'], b['name'], type(ex).__name__, ex)
+
+    greenery()
 
     glb = os.path.join(OUT, 'campus.glb')
     bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=False,
