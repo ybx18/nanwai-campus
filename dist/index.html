@@ -320,6 +320,19 @@
     user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   #jumpBtn.on{display:flex}
   #jumpBtn.press{background:rgba(127,212,255,.46);transform:scale(.93)}
+  /* 手机奔跑键：叠在「跳」上方。做成开关而不是按住——左手拇指要一直推摇杆，
+     右手再腾一根指头压住加速键太别扭；点一下切过去，点一下收回来 */
+  #runBtn{position:fixed;right:30px;bottom:122px;width:58px;height:58px;border-radius:50%;z-index:21;display:none;
+    align-items:center;justify-content:center;font-size:13px;letter-spacing:.06em;color:#fff;font-weight:500;
+    text-shadow:0 1px 3px rgba(6,28,54,.45);
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.44);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 22px rgba(0,0,0,.22);touch-action:none;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+    transition:background .16s,border-color .16s,transform .12s}
+  #runBtn.on{display:flex}
+  #runBtn.act{background:rgba(122,255,196,.44);border-color:rgba(206,255,232,.8)}
+  #runBtn.press{transform:scale(.92)}
 
   /* 快捷栏：4 格，1–4 键切换手里的东西 */
   #hotbar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;display:none;gap:8px}
@@ -448,7 +461,7 @@
   body.photo #hint,body.photo #fps,body.photo #moreb,body.photo #more,
   body.photo #crosshair,body.photo #tip,body.photo #joy,body.photo #joyR,
   body.photo #clock,body.photo #loadtxt,body.photo #dronepad,
-  body.photo #jumpBtn,body.photo #hotbar,body.photo #bag{display:none!important}
+  body.photo #jumpBtn,body.photo #runBtn,body.photo #hotbar,body.photo #bag{display:none!important}
 
   @media (max-width:820px){
     #compass{top:12px;height:34px}
@@ -481,6 +494,7 @@
     #joy{width:112px;height:112px;left:18px;bottom:20px}
     #knob{width:46px;height:46px;margin:-23px 0 0 -23px}
     #jumpBtn{width:66px;height:66px;right:20px;bottom:28px;font-size:14px}
+    #runBtn{width:52px;height:52px;right:70px;bottom:104px;font-size:12px}
     #hotbar{bottom:20px;gap:6px}
     #hotbar .hslot{width:46px;height:46px;border-radius:14px}
     #hotbar .hslot small{display:none}
@@ -598,6 +612,8 @@ body.ready #clock{opacity:1}
     #knobR{width:44px;height:44px;margin:-22px 0 0 -22px}
     #jumpBtn{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
       width:62px;height:62px;font-size:12.5px}
+    #runBtn{right:calc(88px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
+      width:50px;height:50px;font-size:11.5px}
     #moreb{right:calc(22px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));
       width:44px;height:44px}
     #moreb .plus{width:14px;height:14px}
@@ -673,7 +689,7 @@ body.ready #clock{opacity:1}
 <div class="hud" id="tip"></div>
 <div class="hud" id="fps">–</div>
 
-<div id="hint"><b>拖动</b>环视　<b>WASD</b> 走动　<b>?</b> 全部按键</div>
+<div id="hint"><b>拖动</b>环视　<b>WASD</b> 走动　<b>J</b> 奔跑　<b>?</b> 全部按键</div>
 <div id="rethud"></div>
 <div id="dronepad">
   <div class="dhead"><span class="dtag">DJ · 九龙湖</span><span class="dmode" id="dmode">CINE</span><span class="drec"><i></i>REC</span></div>
@@ -714,6 +730,7 @@ body.ready #clock{opacity:1}
 <div id="joy"><span class="jl">L · 升降/转向</span><div id="knob"></div></div>
 <div id="joyR"><span class="jl">R · 前后/左右</span><div id="knobR"></div></div>
 <div id="jumpBtn">跳</div>
+<div id="runBtn">跑</div>
 
 <div id="hotbar"><div class="hslot" data-i="0"><b>1</b><span class="hi"></span><small></small></div><div class="hslot" data-i="1"><b>2</b><span class="hi"></span><small></small></div><div class="hslot" data-i="2"><b>3</b><span class="hi"></span><small></small></div><div class="hslot" data-i="3"><b>4</b><span class="hi"></span><small></small></div></div>
 
@@ -746,7 +763,7 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>手机横屏 · 全屏玩</div><div><kbd>工具盘 · 横屏全屏</kbd></div></div>
   <div class="krow"><div>前后左右</div><div><kbd>W A S D</kbd></div></div>
   <div class="krow"><div>环视</div><div><kbd>鼠标</kbd></div></div>
-  <div class="krow"><div>跑起来</div><div><kbd>Shift</kbd></div></div>
+  <div class="krow"><div>切换奔跑（走路的两倍，手机点右下「跑」）</div><div><kbd>J</kbd> <span>或按住 Shift</span></div></div>
   <div class="krow"><div>跳一下（手机右下「跳」）</div><div><kbd>空格</kbd></div></div>
   <div class="krow"><div>第一 / 第三人称</div><div><kbd>C</kbd></div></div>
   <div class="krow"><div>回到校前广场</div><div><kbd>R</kbd></div></div>
@@ -820,7 +837,7 @@ body.ready #clock{opacity:1}
       <a id="retry" href="javascript:location.reload()">重新载入</a>
     </div>
     <a id="diaglink" href="./check.html">打不开？点这里检测环境</a>
-    <div id="keys"><span class="kpc">WASD 走　鼠标看　Shift 跑　空格 跳　C 换视角　V 飞(大疆模式)　? 全部按键</span><span class="ktouch">点「进入校园」会自动全屏并引导横屏　左摇杆走　右半屏滑动看　右下角「跳」</span></div>
+    <div id="keys"><span class="kpc">WASD 走　鼠标看　J 切换奔跑　空格 跳　C 换视角　V 飞(大疆模式)　? 全部按键</span><span class="ktouch">点「进入校园」会自动全屏并引导横屏　左摇杆走　右半屏滑动看　右下角「跑」「跳」</span></div>
   </div>
   <div id="credit">高一 9 班　游博显　制作</div>
 </div>
@@ -1180,9 +1197,12 @@ scene.add(amb);
 // 正对门楼、朝西（yaw=π/2），直走就能进门。原来放在 (176,82)——门北 30m 的墙外空地，往西必被东墙挡死。
 const SPAWN = new THREE.Vector3(135, 1.7, 52);
 const player = { pos: SPAWN.clone(), yaw: Math.PI/2, pitch: 0, vel: new THREE.Vector3() };
-const EYE = 1.7, RADIUS = 0.45, WALK = 4.6, RUN = 9.4;
-const JUMP_V = 5.2, GRAVITY = 15.5;          // 起跳初速 / 重力，跳起约 0.87 m、滞空约 0.67 s
+/* 移速按「片段自身的贴地速度」定：Walk 片段 ≈1.4 m/s、Run ≈2.6 m/s（timeScale=1），
+   脚步的快慢由 timeScale 跟着速度走，选 2.3 / 4.6 时步频约 1.6~1.8 倍，滑步基本看不出来 */
+const EYE = 1.7, RADIUS = 0.45, WALK = 2.3, RUN = 4.6;
+const JUMP_V = 5.0, GRAVITY = 15.5;          // 起跳初速 / 重力，跳起约 0.81 m、滞空约 0.65 s
 let jumpVy = 0, onGround = true;             // 竖直速度、是否落地（y 平时恒为 EYE，跳起才离开）
+let jumpPrep = 0, jumpHold = 0;              // 起跳前的下蹲蓄力 0→1（脚要先弯一下再离地）
 const blockers = [];
 const BVH_LIST = [];
 let started = false, freeCam = false, flying = false, droneTick = 0;
@@ -1497,6 +1517,7 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); jumpVy=0; onGround=true; toast('已回到校门口'); } }
   if(e.code==='KeyV') setFlying(!flying);
   if(e.code==='KeyC' && !flying) setThird(!thirdPerson);
+  if(e.code==='KeyJ'){ if(!e.repeat && !flying && !photoOn) setRun(!runOn); }
   if(e.code==='KeyF'){ setOverlook(!overlook); }
   if(e.code==='KeyT') setTime(timeIdx+1);
   if(e.code==='KeyH'){ document.body.classList.toggle('clean'); toast(document.body.classList.contains('clean')?'界面已隐藏，按 H 恢复':'界面回来了'); }
@@ -1528,6 +1549,18 @@ let lastX=0, lastY=0, lookTouchId=null, dragging=false;
 const joy=document.getElementById('joy'), knob=document.getElementById('knob');
 const joyR=document.getElementById('joyR'), knobR=document.getElementById('knobR');
 const jumpBtn=document.getElementById('jumpBtn');
+const runBtn=document.getElementById('runBtn');
+/* 奔跑开关：J 键（电脑）或右下「跑」键（手机）点一下切过去，再点一下收回。
+   松开按键不会掉回走路，速度固定是走路的两倍 */
+let runOn=false, runShown=false;
+function setRun(v, quiet){
+  runOn=!!v;
+  if(runBtn){
+    runBtn.classList.toggle('act', runOn);
+    runBtn.textContent = runOn ? '奔跑' : '跑';
+  }
+  if(!quiet && !isTouch) toast(runOn?'奔跑中 · 再按 J 回到走路':'走路 · 按 J 开始奔跑');
+}
 /* 手机跳跃键：按下只置一个「待跳」标记，起跳和清标记都在走路分支里做，
    这样按住不放不会连跳，也不会在飞行/传送过程中攒着一次跳跃 */
 let jumpQueued=false, jumpShown=false;
@@ -1541,6 +1574,18 @@ if(jumpBtn){
   jumpBtn.addEventListener('pointerup', rel);
   jumpBtn.addEventListener('pointercancel', rel);
   jumpBtn.addEventListener('pointerleave', rel);
+}
+/* 手机奔跑键：点一下开始跑，再点一下回到走路 */
+if(runBtn){
+  runBtn.addEventListener('pointerdown', e=>{
+    e.preventDefault(); e.stopPropagation();
+    setRun(!runOn); runBtn.classList.add('press');
+    try{ if(navigator.vibrate) navigator.vibrate(10); }catch(err){}
+  });
+  const relRun=()=>runBtn.classList.remove('press');
+  runBtn.addEventListener('pointerup', relRun);
+  runBtn.addEventListener('pointercancel', relRun);
+  runBtn.addEventListener('pointerleave', relRun);
 }
 /* 跟手摇杆：手指落在左半屏哪，圆盘就挪到哪再跟着推，
    不用先把拇指够到固定位置。松手把圆盘放回左下角。 */
@@ -2258,13 +2303,351 @@ g.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.ray
   return g;
 }
 
+/* ---------------- 校服贴图（可以自己画） ----------------
+   原模型贴图是一张 64×64 的调色板，每个三角面的三点 UV 重合，等于「一个面取一个像素」，
+   这种图没法直接画。所以这里把校服纹理重新排成一张「人画得出来的 UV 图集」：
+   上衣 / 左袖 / 右袖 / 左裤腿 / 右裤腿 / 左鞋 / 右鞋 各占一块区域，
+   每块里再按朝向分 6 格（前·后·右·左·上·下），三角面按法线方向投影铺进去，
+   铺出来就是这块布「摊平」的样子——直接在图上画图案、画条纹、画校徽都能对上。
+   原 64×64 调色板整块留在左上角，脸、头发、手继续用它，不受影响。
+   画好的图存成 assets/uniform.png（尺寸必须 2048×1024），运行时整张铺上来当贴图。 */
+const U_TEX='assets/uniform.png';
+const U_AW=2048, U_AH=1024;
+const U_ART={x:0, y:0, w:512, h:512};              // 左上角：原调色板放大 8 倍
+const U_CW=490, U_CH=320;                          // 每个部位占的格子
+const U_CELLS={
+  torso:{x:512,y:0}, sleeveL:{x:1024,y:0}, sleeveR:{x:1536,y:0},
+  legL:{x:512,y:336}, legR:{x:1024,y:336}, shoeL:{x:1536,y:336}, shoeR:{x:512,y:672}
+};
+const U_BINS=['front','back','right','left','top','bottom'];
+const U_BW=156, U_BH=150, U_BGAP=8, U_INSET=6;
+const U_BLABEL={front:'前',back:'后',right:'右',left:'左',top:'上',bottom:'下'};
+const U_SLABEL={torso:'上衣',sleeveL:'左袖',sleeveR:'右袖',legL:'左腿',legR:'右腿',shoeL:'左鞋',shoeR:'右鞋'};
+
+/* 旧配色表：只用来给图集打底色（用户画之前先长得和现在一样） */
+const U_SKY=[86,150,210], U_WHITE=[242,246,250], U_NAVY=[27,42,72], U_SKY2=[143,196,230];
+const U_PAINT={
+  torso:{'#a12635':U_SKY,'#6e1a24':U_SKY,'#863223':U_SKY,'#3f2631':U_SKY,'#501e2b':U_SKY,'#384563':U_NAVY,'#2d1a21':U_NAVY},
+  sleeve:{'#c1cada':U_NAVY,'#191126':U_WHITE,'#0c1013':U_WHITE,'#5b6a7c':U_NAVY,'#a12635':U_NAVY,'#6e1a24':U_NAVY},
+  leg:{'#384563':U_NAVY,'#2d1a21':U_NAVY,'#4e2b24':U_WHITE,'#5b6a7c':U_SKY2,'#191126':U_NAVY,'#a12635':U_SKY}
+};
+function uColorPart(name){
+  if(/Arm|Hand|Shoulder/i.test(name)) return 'sleeve';
+  if(/UpLeg|Leg|Foot|Toe/i.test(name)) return 'leg';
+  if(/Spine|Hips|Chest|Neck/i.test(name)) return 'torso';
+  return 'other';
+}
+function uSlotOf(name){
+  if(!name) return null;
+  const L=/^L|Left|left/.test(name);
+  if(/Arm|Hand|Shoulder/i.test(name)) return L?'sleeveL':'sleeveR';
+  if(/Foot|Toe/i.test(name))          return L?'shoeL':'shoeR';
+  if(/UpLeg|Leg/i.test(name))         return L?'legL':'legR';
+  if(/Spine|Hips|Chest|Neck/i.test(name)) return 'torso';
+  return null;
+}
+/* 面法线 → 归到哪个朝向格 */
+function uBinOf(nx,ny,nz){
+  const ax=Math.abs(nx), ay=Math.abs(ny), az=Math.abs(nz);
+  if(ax>=ay && ax>=az) return nx>0?'right':'left';
+  if(ay>=ax && ay>=az) return ny>0?'top':'bottom';
+  return nz>0?'front':'back';
+}
+function uBinRect(slot,bin){
+  const c=U_CELLS[slot]; if(!c) return null;
+  const i=U_BINS.indexOf(bin);
+  const col=i%3, row=(i/3)|0;
+  return { x:c.x+U_INSET+col*(U_BW+U_BGAP), y:c.y+U_INSET+row*(U_BH+U_BGAP), w:U_BW, h:U_BH };
+}
+let _uniCanvas=null, _uniTex=null, _uniReady=false;
+function buildUniformAtlas(root){
+  const meshes=[];
+  root.traverse(o=>{ if(o.isMesh && o.material && o.material.map && o.material.map.image
+                      && o.material.map.image.width) meshes.push(o); });
+  if(!meshes.length) return;
+  const srcImg=meshes[0].material.map.image;
+  const iw=srcImg.width, ih=srcImg.height;
+  const src=document.createElement('canvas'); src.width=iw; src.height=ih;
+  const sc=src.getContext('2d'); sc.drawImage(srcImg,0,0);
+  const sd=sc.getImageData(0,0,iw,ih).data;
+
+  const atlas=document.createElement('canvas'); atlas.width=U_AW; atlas.height=U_AH;
+  const ax=atlas.getContext('2d');
+  ax.imageSmoothingEnabled=false;
+  ax.drawImage(src, U_ART.x, U_ART.y, U_ART.w, U_ART.h);   // 原调色板：脸/头发/手
+
+  /* 第一遍：分类 + 取样原始色，顺便统计每个部位的三维包围盒 */
+  const faces=[];
+  for(const o of meshes){
+    let g=o.geometry;
+    if(g.index){ g=g.toNonIndexed(); o.geometry=g; }
+    const pos=g.attributes.position, uv=g.attributes.uv;
+    const si=g.attributes.skinIndex, sw=g.attributes.skinWeight;
+    const bones=(o.isSkinnedMesh&&o.skeleton)?o.skeleton.bones.map(b=>b.name):null;
+    const tris=uv.count/3;
+    for(let t=0;t<tris;t++){
+      const vi=t*3;
+      const p0=new THREE.Vector3().fromBufferAttribute(pos,vi);
+      const p1=new THREE.Vector3().fromBufferAttribute(pos,vi+1);
+      const p2=new THREE.Vector3().fromBufferAttribute(pos,vi+2);
+      const n=new THREE.Vector3().subVectors(p1,p0).cross(new THREE.Vector3().subVectors(p2,p0));
+      let name=null;
+      if(bones&&si&&sw){
+        const ws=new Map();
+        for(let k=0;k<3;k++){
+          const v=t*3+k;
+          const pairs=[[si.getX(v),sw.getX(v)],[si.getY(v),sw.getY(v)],[si.getZ(v),sw.getZ(v)],[si.getW(v),sw.getW(v)]];
+          for(const pr2 of pairs) ws.set(pr2[0],(ws.get(pr2[0])||0)+pr2[1]);
+        }
+        let bj=-1,bw=-1;
+        for(const e of ws) if(e[1]>bw){ bw=e[1]; bj=e[0]; }
+        name=bones[bj]||null;
+      }
+      const slot=name?uSlotOf(name):null;
+      if(!slot){ faces.push({g,uv,t,vi,slot:null}); continue; }   // 脸/头发/手
+      const part=uColorPart(name);
+      const u0=uv.getX(vi), v0=uv.getY(vi);
+      const xi=Math.min(iw-1,Math.max(0,Math.floor((((u0%1)+1)%1)*iw)));
+      const yi=Math.min(ih-1,Math.max(0,Math.floor((((v0%1)+1)%1)*ih)));
+      const o4=(yi*iw+xi)*4;
+      const hex='#'+[sd[o4],sd[o4+1],sd[o4+2]].map(v=>('0'+v.toString(16)).slice(-2)).join('');
+      let col;
+      if(hex==='#e9b798') col=[233,183,152];
+      else col=(U_PAINT[part]&&U_PAINT[part][hex])||({torso:U_SKY,sleeve:U_NAVY,leg:U_NAVY})[part]||[200,200,200];
+      const bin=uBinOf(n.x,n.y,n.z);
+      faces.push({g,uv,t,vi,slot,bin,col,skin:hex==='#e9b798',p:[p0,p1,p2]});
+    }
+  }
+  /* 部位包围盒 */
+  const bb={};
+  for(const f of faces){
+    if(!f.slot) continue;
+    const b=bb[f.slot]||(bb[f.slot]={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9});
+    for(const p of f.p){
+      b.x0=Math.min(b.x0,p.x); b.x1=Math.max(b.x1,p.x);
+      b.y0=Math.min(b.y0,p.y); b.y1=Math.max(b.y1,p.y);
+      b.z0=Math.min(b.z0,p.z); b.z1=Math.max(b.z1,p.z);
+    }
+  }
+  /* 第二遍：投影 → 写 UV；填色按「先远后近」排序，
+     这样同一格里互相叠住的面，最终画出的是从该方向看得见的那一层，不会串色 */
+  const norm=(v,a,b)=>b-a<1e-6?0.5:(v-a)/(b-a);
+  /* 底板用整块干净的颜色（浅蓝上衣 / 藏青袖裤 / 白鞋），皮肤面保留肤色。
+     袖子再顺手画两道袖口白条——想换成别的图案，直接在这张图上涂就行 */
+  const U_BASE={torso:U_SKY, sleeve:U_NAVY, leg:U_NAVY, shoe:U_WHITE};
+  const slotBase=s=>U_BASE[s.replace(/L$|R$/,'')]||[200,200,200];
+  const drawList=[];
+  const vRange=new Map();
+  for(const f of faces){
+    if(!f.slot){
+      for(let k=0;k<3;k++) f.uv.setXY(f.vi+k, f.uv.getX(f.vi+k)*(U_ART.w/U_AW), f.uv.getY(f.vi+k)*(U_ART.h/U_AH));
+      continue;
+    }
+    const b=bb[f.slot], r=uBinRect(f.slot,f.bin);
+    if(!r) continue;
+    const pts=[];
+    for(const p of f.p){
+      let uu,vv;
+      if(f.bin==='front'){ uu=norm(p.x,b.x0,b.x1); vv=1-norm(p.y,b.y0,b.y1); }
+      else if(f.bin==='back'){ uu=1-norm(p.x,b.x0,b.x1); vv=1-norm(p.y,b.y0,b.y1); }
+      else if(f.bin==='right'){ uu=1-norm(p.z,b.z0,b.z1); vv=1-norm(p.y,b.y0,b.y1); }
+      else if(f.bin==='left'){ uu=norm(p.z,b.z0,b.z1); vv=1-norm(p.y,b.y0,b.y1); }
+      else if(f.bin==='top'){ uu=norm(p.x,b.x0,b.x1); vv=norm(p.z,b.z0,b.z1); }
+      else { uu=norm(p.x,b.x0,b.x1); vv=1-norm(p.z,b.z0,b.z1); }
+      const px=r.x+2+uu*(r.w-4), py=r.y+2+vv*(r.h-4);
+      pts.push([px,py]);
+      if(!f.skin){
+        const kk=f.slot+'|'+f.bin, vr=vRange.get(kk)||{lo:1e9,hi:-1e9};
+        vr.lo=Math.min(vr.lo,vv); vr.hi=Math.max(vr.hi,vv); vRange.set(kk,vr);
+      }
+      f.uv.setXY(f.vi+f.p.indexOf(p), px/U_AW, py/U_AH);
+    }
+    f.uv.needsUpdate=true;
+    const cx=(f.p[0].x+f.p[1].x+f.p[2].x)/3, cy=(f.p[0].y+f.p[1].y+f.p[2].y)/3, cz=(f.p[0].z+f.p[1].z+f.p[2].z)/3;
+    let depth=cz;
+    if(f.bin==='back') depth=-cz;
+    else if(f.bin==='top') depth=-cy;
+    else if(f.bin==='bottom') depth=cy;
+    else if(f.bin==='right') depth=-cx;
+    else if(f.bin==='left') depth=cx;
+    drawList.push({slot:f.slot, bin:f.bin, depth, pts, col:f.col, skin:f.skin});
+  }
+  drawList.sort((a,b)=> (a.skin?1:0)-(b.skin?1:0) || b.depth-a.depth);   // 皮肤（手）最后画，别被袖子盖住
+  for(const d of drawList){
+    const c=d.skin?d.col:slotBase(d.slot);
+    ax.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';
+    ax.beginPath(); ax.moveTo(d.pts[0][0],d.pts[0][1]);
+    ax.lineTo(d.pts[1][0],d.pts[1][1]); ax.lineTo(d.pts[2][0],d.pts[2][1]); ax.closePath();
+    ax.fill(); ax.strokeStyle=ax.fillStyle; ax.lineWidth=1.1; ax.stroke();
+  }
+  /* 底板到这里就是纯色块了：袖口白条、校徽、号码都可以自己往上画 */
+  for(const o of meshes) o.geometry.attributes.uv.needsUpdate=true;
+
+  _uniCanvas=atlas;
+  _uniTex=new THREE.CanvasTexture(atlas);
+  _uniTex.flipY=false;                       // 和 GLTF 原贴图保持一致，否则整张上下颠倒
+  _uniTex.colorSpace=THREE.SRGBColorSpace;
+  _uniTex.generateMipmaps=false;
+  _uniTex.minFilter=THREE.LinearFilter;
+  _uniTex.magFilter=THREE.LinearFilter;
+  _uniTex.needsUpdate=true;
+  for(const o of meshes) o.material.map=_uniTex;
+  window.__UNI={canvas:atlas, cells:U_CELLS, bins:U_BINS, rect:uBinRect, label:U_SLABEL};
+  /* 有人画好的图就盖上去；没画就先用这套底色。
+     贴之前先做两件修补：
+     ① 外扩（bleed）：画布上画笔形状之外的透明区，用最近的颜色往外铺几圈，
+        三角面边缘采样就不会再吃到空白，细白边/黑边基本消失；
+     ② 接缝融合：同一部位相邻两格（前/后/左/右）交界处取平均色过渡几像素，
+        前后片没对齐的地方就不会出现硬边。 */
+  new THREE.TextureLoader().load(U_TEX+'?v='+Date.now(), t=>{
+    const pc=document.createElement('canvas'); pc.width=U_AW; pc.height=U_AH;
+    const pg=pc.getContext('2d',{willReadFrequently:true});
+    pg.drawImage(t.image,0,0);
+    const id=pg.getImageData(0,0,U_AW,U_AH);
+    /* 半透明的描边像素（画笔的羽化）会在低模上糊出一圈白边：按 50% 一刀切干净，
+       切掉的部分交给下面的外扩补色，边缘就变成硬边，不再泛白 */
+    const dd=id.data;
+    for(let i=0;i<dd.length;i+=4){
+      const a=dd[i+3];
+      dd[i+3]= a>=128?255:0;
+    }
+    uniformBleed(dd, U_AW, U_AH, 6);
+    uniformSealGaps(dd, U_AW, U_AH, 3);
+    uniformMedian(dd, U_AW, U_AH);
+    pg.putImageData(id,0,0);
+    ax.drawImage(pc,0,0);
+    _uniTex.needsUpdate=true; _uniReady=true;
+    console.log('已载入自绘校服贴图', U_TEX);
+  }, undefined, ()=>{ _uniReady=true; });
+}
+/* 多源 BFS 外扩：透明像素一层层吃邻居的颜色，最多走 rounds 圈 */
+function uniformBleed(d, w, h, rounds){
+  const n=w*h, q=new Int32Array(n);
+  let qh=0, qt=0;
+  const filled=new Uint8Array(n);
+  for(let i=0;i<n;i++){ if(d[i*4+3]>8) filled[i]=1; }
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i=y*w+x;
+    if(!filled[i]) continue;
+    if((x>0&&!filled[i-1])||(x<w-1&&!filled[i+1])||(y>0&&!filled[i-w])||(y<h-1&&!filled[i+w])) q[qt++]=i;
+  }
+  for(let r=0;r<rounds;r++){
+    const end=qt;
+    for(let k=qh;k<end;k++){
+      const i=q[k], x=i%w, y=(i/w)|0;
+      for(const j of [x>0?i-1:-1, x<w-1?i+1:-1, y>0?i-w:-1, y<h-1?i+w:-1]){
+        if(j<0||filled[j]) continue;
+        d[j*4]=d[i*4]; d[j*4+1]=d[i*4+1]; d[j*4+2]=d[i*4+2]; d[j*4+3]=255;
+        filled[j]=1; q[qt++]=j;
+      }
+    }
+    qh=end;
+    if(qt>=n) break;
+  }
+}
+/* 细白缝闭合：低模把每个小面平铺成一格，格与格之间会留下 1~2px 的白缝，
+   贴到模型上就是沿手臂/裤缝的一圈白描边。这里只吃“细”的白：
+   3×3 邻域里白点不超过 6 个的白像素，用周围非白像素的平均色补上；
+   袖口白条、白肩块、白鞋这种成片的白不动。 */
+function uniformSealGaps(d, w, h, rounds){
+  const n=w*h, cell=new Uint8Array(n);
+  for(const k of Object.keys(U_CELLS)){ const c=U_CELLS[k];
+    for(let y=c.y;y<c.y+U_CH;y++) for(let x=c.x;x<c.x+U_CW;x++) cell[y*w+x]=1; }
+  const isLight=i=>{ if(d[i*4+3]<8) return 0;
+    const r=d[i*4], g=d[i*4+1], b=d[i*4+2];
+    const mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+    /* 灰白/浅灰都算缝（白缝两侧的过渡像素是灰的，只认纯白会漏一半） */
+    return (mn>=118 && mx-mn<=45)?1:0; };
+  for(let rd=0; rd<rounds; rd++){
+    const L=new Uint8Array(n);
+    for(let i=0;i<n;i++) L[i]=isLight(i);
+    const kill=[];
+    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
+      const i=y*w+x;
+      if(!cell[i]||!L[i]) continue;
+      let cnt=0;
+      for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) cnt+=L[i+dy*w+dx];
+      if(cnt>6) continue;
+      let r=0,g=0,b=0,c=0;
+      for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+        const j=i+dy*w+dx;
+        if(L[j]||d[j*4+3]<8) continue;
+        r+=d[j*4]; g+=d[j*4+1]; b+=d[j*4+2]; c++;
+      }
+      if(!c) continue;
+      r/=c; g/=c; b/=c;
+      /* 只在“自己明显比周围亮”时算缝，避免把浅蓝布料当缝吃掉 */
+      const lum=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114);
+      const lum2=(r*0.299+g*0.587+b*0.114);
+      if(lum-lum2<22) continue;
+      kill.push(i,r|0,g|0,b|0);
+    }
+    for(let k=0;k<kill.length;k+=4){
+      const i=kill[k];
+      d[i*4]=kill[k+1]; d[i*4+1]=kill[k+2]; d[i*4+2]=kill[k+3]; d[i*4+3]=255;
+    }
+  }
+}
+/* 1px 中值：低模上每个面只占十来个像素，画笔的边缘毛刺会被放大成锯齿，
+   中值一遍可以把锯齿抹圆、顺手清掉 1px 的杂色；成块的色块形状不变。 */
+function uniformMedian(d, w, h){
+  const n=w*h, src=new Uint8ClampedArray(d);
+  const cell=new Uint8Array(n);
+  for(const k of Object.keys(U_CELLS)){ const c=U_CELLS[k];
+    for(let y=c.y;y<c.y+U_CH;y++) for(let x=c.x;x<c.x+U_CW;x++) cell[y*w+x]=1; }
+  const rs=new Array(9), gs=new Array(9), bs=new Array(9);
+  for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
+    const i=y*w+x;
+    if(!cell[i]||src[i*4+3]<8) continue;
+    let m=0;
+    for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+      const j=i+dy*w+dx; if(src[j*4+3]<8) continue;
+      rs[m]=src[j*4]; gs[m]=src[j*4+1]; bs[m]=src[j*4+2]; m++;
+    }
+    if(m<5) continue;
+    const pick=(a)=>{ const s=a.slice(0,m).sort((p,q)=>p-q); return s[m>>1]; };
+    d[i*4]=pick(rs); d[i*4+1]=pick(gs); d[i*4+2]=pick(bs);
+  }
+}
+
+/* 导出用：把当前图集画成一张带标注的参考图（只有人看，不会贴到模型上） */
+function uniformGuide(){
+  if(!_uniCanvas) return null;
+  const c=document.createElement('canvas'); c.width=U_AW; c.height=U_AH;
+  const g=c.getContext('2d');
+  g.drawImage(_uniCanvas,0,0);
+  g.font='bold 22px system-ui,sans-serif';
+  g.textBaseline='top';
+  g.strokeStyle='#ff2d55'; g.lineWidth=3;
+  for(const k of Object.keys(U_CELLS)){
+    const cell=U_CELLS[k];
+    g.strokeRect(cell.x+1,cell.y+1,U_CW-2,U_CH-2);
+    for(const b of U_BINS){
+      const r=uBinRect(k,b);
+      g.strokeStyle='rgba(255,64,110,.75)'; g.lineWidth=1.5;
+      g.strokeRect(r.x+0.5,r.y+0.5,r.w-1,r.h-1);
+      g.fillStyle='rgba(255,255,255,.85)';
+      g.font='13px system-ui,sans-serif';
+      g.fillText(U_BLABEL[b], r.x+4, r.y+3);
+    }
+    g.fillStyle='#ff2d55'; g.font='bold 22px system-ui,sans-serif';
+    g.fillText(U_SLABEL[k], cell.x+10, cell.y+U_CH-30);
+  }
+  g.fillStyle='#ff2d55'; g.font='bold 22px system-ui,sans-serif';
+  g.fillText('原调色板（脸/头发/手，别涂）', 10, 10);
+  g.strokeStyle='#ff2d55'; g.lineWidth=3; g.strokeRect(1,1,U_ART.w-2,U_ART.h-2);
+  return c;
+}
+window.uniformGuide=uniformGuide;
+window.buildUniformAtlas=buildUniformAtlas;
+
 /* 白模学生只有一个材质，整体染色会变成塑料人。按顶点高度涂色：
    头顶一截深发色、往下一点肤色、其余是衣服色。路人和玩家共用这一套。 */
 function tintStudent(m, clothHex){
   /* 旧模型是纯白网格，靠按身高刷顶点色出校服；
      新模型（Low Poly School Boy, CC-BY）自带配色贴图，这里只做一点点色偏区分个体，
      不能再刷顶点色，否则红马甲、牛仔裤、袖子全被涂成一整块纯色。 */
-  const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(clothHex), 0.16);
+  const tint = new THREE.Color(0xffffff).lerp(new THREE.Color(clothHex), 0.10);
   m.traverse(o => {
     if(o.isMesh){
       o.castShadow = true;
@@ -2293,7 +2676,7 @@ for(const r of ROUTES){
 
 // 用真实学生模型替换几何小人（Quaternius Animated Human，CC0）
 const STUDENT_CLIPS = {};
-new GLTFLoader().load('assets/student.glb?v=14' + (SC ? '&sharecode=' + encodeURIComponent(SC) : ''), g => {
+new GLTFLoader().load('assets/student.glb?v=15' + (SC ? '&sharecode=' + encodeURIComponent(SC) : ''), g => {
   const tpl = g.scene;
   const bb = new THREE.Box3().setFromObject(tpl);
   const h = (bb.max.y - bb.min.y) || 1.8;
@@ -2301,6 +2684,7 @@ new GLTFLoader().load('assets/student.glb?v=14' + (SC ? '&sharecode=' + encodeUR
   for(const a of g.animations){
     STUDENT_CLIPS[(a.name.split('|').pop() || '').trim()] = a;
   }
+  buildUniformAtlas(tpl);                           // 先把调色板换成本校校服配色，再复制给人
   const walkClip = STUDENT_CLIPS['Walk'] || STUDENT_CLIPS['Run'] || STUDENT_CLIPS['Idle'];
   const UNIFORM = [0x2f4f7a, 0x8c3b3b, 0x3d6b52, 0x5a4a7a, 0xb0894a, 0x35566b];
 
@@ -2346,14 +2730,6 @@ function stepNPC(dt){
     if(p.mixer){
       p.mixer.update(dt * Math.max(0.6, p.speed / 1.05));   // 走得快动画快一点
       p.mesh.position.y = 0;
-      // 路人也是同一套 T-pose 绑定，手臂同样要压下来并摆起来
-      if(!p.armBones) p.armBones = collectArmBones(p.mesh);
-      p.bob += dt * 7.5;
-      if(p.armBones.LeftArm){
-        p.mesh.updateMatrixWorld(true);
-        p.mesh.getWorldQuaternion(_qA);
-        applyArmPose(p.armBones, _qA, Math.sin(p.bob) * 0.26, 0.22);
-      }
     }else{
       p.bob += dt * 6.5;
       p.mesh.position.y = Math.abs(Math.sin(p.bob)) * 0.045;
@@ -2982,6 +3358,12 @@ function buildRingGround(){
 function sampleRingGround(){
   if(!RING_GROUND || performance.now()-ringBuiltAt>12000) buildRingGround();
   const px=player.pos.x, pz=player.pos.z, py=player.pos.y;
+  /* 只认「和脚底同一层」的表面：玩家本身永远在地面上走（player.pos.y 恒为 EYE），
+     所以脚底高度 footY 是基准。路缘石、门柱基座、花坛矮墙这些薄板顶面也有 0.9m 高，
+     以前按「取最高的一块」就会让圈跳到墙头上——那正是停下来时圈突然悬浮的原因。
+     现在只在脚底 ±0.3 这一层里找，田径场垫层(+0.13)、宿舍台阶(+0.19)照旧跟得上。 */
+  const footY = py - EYE;
+  const lo = footY - 0.35, hi = footY + 0.30;
   _ringFrom.set(px, py+1.8, pz);
   ringRay.set(_ringFrom, _ringDown);
   let best=null;
@@ -2991,10 +3373,12 @@ function sampleRingGround(){
     let hs;
     try{ hs=ringRay.intersectObject(g.o, false); }catch(e){ g.o.userData.ringSkip=true; continue; }
     for(const h of hs){
-      if(h.point.y<py+1.2 && (best===null||h.point.y>best)) best=h.point.y;
+      if(h.point.y>=lo && h.point.y<=hi && (best===null||h.point.y>best)) best=h.point.y;
     }
   }
-  if(best!==null) ringGroundY=best;
+  /* 底下没东西就慢慢回落到脚底，别一直挂在旧值上；单次最多挪 12cm，不会有跳变 */
+  const target = best!==null ? best : footY;
+  ringGroundY += Math.max(-0.12, Math.min(0.12, target-ringGroundY));
 }
 
 let avatarReady=false, avatarMixer=null;
@@ -3002,7 +3386,7 @@ const avatarActs={};
 function attachPlayerAvatar(tpl, scale){
   const m = skeletonClone(tpl);
   m.scale.setScalar(scale);
-  tintStudent(m, 0x2c5a8c);                 // 亮一档的校服蓝，和路人的随机色分开
+  tintStudent(m, 0xffffff);                 // 玩家用纯白染色，校服颜色完全按贴图走
   avatar.remove(avatarFallback);
   avatar.add(m);
   avatarMixer = new THREE.AnimationMixer(m);
@@ -3010,15 +3394,9 @@ function attachPlayerAvatar(tpl, scale){
   avatarActs.idle = clip('Idle');
   avatarActs.walk = clip('Walk') || clip('Run');
   avatarActs.run  = clip('Run')  || avatarActs.walk;
-  avatarActs.jump = clip('Jump');                    // 起跳/腾空/落地一整段，按空中时间拉伸播放
-  if(avatarActs.jump){
-    avatarActs.jump.setLoop(THREE.LoopOnce, 1);
-    avatarActs.jump.clampWhenFinished = true;
-    avatarActs.jump.enabled = false;
-  }
   for(const k in avatarActs){
     const a=avatarActs[k];
-    if(!a || a===avatarActs.jump) continue;
+    if(!a) continue;
     a.play(); a.setEffectiveWeight(0);
   }
   if(avatarActs.idle) avatarActs.idle.setEffectiveWeight(1);
@@ -3034,8 +3412,7 @@ let avatarYaw = Math.PI/2 + Math.PI;        // 角色自身朝向（和相机 ya
    三段权重各自平滑过渡，空中把走路动作的权重压小，姿态才读得出来。 */
 const JBONES={}, JREST={};
 let jRise=0, jFall=0, jLand=0, landT=0, wasAir=false;
-let jumpAir=false, jumpW=0;             // 腾空状态 / Jump 片段的混合权重
-const JUMP_NARROW = -0.26;      // 腾空时大腿内收角度（弧度），把 A 字站距收到自然宽度
+const JUMP_NARROW = 0.16;       // 腾空时大腿外展角度（弧度）：正数=往两侧打开，两脚不会并到中线
 function cacheJumpBones(){
   const need=['Hips','Spine','Spine1','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','LeftArm','LeftForeArm','RightArm','RightForeArm'];
   for(const k in JBONES) delete JBONES[k];
@@ -3053,19 +3430,15 @@ function applyJumpPose(dt){
   const tLand=(onGround && landT>0)?Math.min(1, landT/0.26):0;
   const k=1-Math.exp(-22*dt);
   jRise+=(tRise-jRise)*k; jFall+=(tFall-jFall)*k; jLand+=(tLand-jLand)*k;
-  if(jRise+jFall+jLand<0.004){ avatar.scale.set(1,1,1); return; }
-  /* 有 Jump 片段时，腿和上身的姿态由烘焙好的原版跳跃动画负责，
-     这里只保留落地那一压的「整体压缩」，不然两套姿态会互相打架。 */
-  if(avatarActs.jump && jumpW > 0.02){
-    avatar.scale.set(1+0.07*jLand-0.03*jRise, 1-0.11*jLand+0.05*jRise, 1+0.07*jLand-0.03*jRise);
-    return;
-  }
+  const prep = onGround ? jumpPrep : 0;                  // 起跳前的下蹲蓄力
+  if(jRise+jFall+jLand<0.004 && prep<0.004){ avatar.scale.set(1,1,1); return; }
   /* 旋转轴统一换算到「世界空间」再转回父骨骼空间：
      旧模型的 Hips 局部轴恰好和世界轴一致，新模型的绑定里带了 ±90° 的坐标转换，
      继续按父空间 X 轴转会让两条腿绕身体竖轴甩出去（会交叉）。 */
   const _jq=new THREE.Quaternion(), _jwP=new THREE.Quaternion(), _jwAx=new THREE.Vector3();
-  const _wSide=new THREE.Vector3(1,0,0).applyQuaternion(avatar.getWorldQuaternion(_qA2)).normalize();
-  const _wFwd =new THREE.Vector3(0,0,1).applyQuaternion(avatar.getWorldQuaternion(_qA2)).normalize();
+  const _qJw=new THREE.Quaternion(); avatar.getWorldQuaternion(_qJw);
+  const _wSide=new THREE.Vector3(1,0,0).applyQuaternion(_qJw).normalize();
+  const _wFwd =new THREE.Vector3(0,0,1).applyQuaternion(_qJw).normalize();
   const add=(n, v, ax)=>{ const b=JBONES[n]; if(!b) return; addOn(b, ax||_wSide, v); };
   function addOn(b, axWorld, v){
     b.parent.getWorldQuaternion(_jwP);
@@ -3077,151 +3450,64 @@ function applyJumpPose(dt){
      再绕前后轴等量内收把 A 字站距收窄，左右用同一个角度，因此永远是对称的。
      屈膝也左右等量，脚掌反向抵消，鞋底保持水平朝下。 */
   const legW=Math.min(1, jRise+jFall+jLand);
-  const kneeAng=(0.05*Math.min(1,jRise+jFall)+0.24*jLand)*legW;   // 左右等量微屈膝，脚掌反向抵消保持鞋底水平
-  if(legW>0.002){
+  const kneeAng=(0.04*Math.min(1,jRise+jFall)+0.20*jLand)*legW;   // 左右等量微屈膝，鞋底保持朝下
+  if(legW>0.002 || prep>0.002){
+    const w=Math.max(legW, prep);
     for(const n of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot']){
-      const b=JBONES[n]; if(b && JREST[n]) b.quaternion.slerp(JREST[n], legW);
+      const b=JBONES[n]; if(b && JREST[n]) b.quaternion.slerp(JREST[n], w);
     }
     const swingZ=(n,v)=>{ const b=JBONES[n]; if(b) addOn(b, _wFwd, v); };
-    swingZ('LeftUpLeg',  JUMP_NARROW*legW);
+    const swingX=(n,v)=>{ const b=JBONES[n]; if(b) addOn(b, _wSide, v); };
+    /* 收腿要绕「角色左右轴」转（前后方向），绕前后轴转只是把两条腿往两侧掰开。
+       负角度 = 大腿往身前抬，正角度 = 小腿往后折，两边配合才是收腿。 */
+    swingZ('LeftUpLeg',  JUMP_NARROW*legW);                 // 腾空时把 A 字站距内收
     swingZ('RightUpLeg',-JUMP_NARROW*legW);
-    for(const n of ['LeftLeg','RightLeg']){ const b=JBONES[n]; if(b) addOn(b, _wSide, kneeAng); }
-    for(const n of ['LeftFoot','RightFoot']){ const b=JBONES[n]; if(b) addOn(b, _wSide, -kneeAng); }
+    const tuck = -(0.34*jRise + 0.18*jFall + 0.22*prep);    // 大腿前抬：起跳蓄力 + 空中收腿
+    swingX('LeftUpLeg', tuck); swingX('RightUpLeg', tuck);
+    const kneeAll = kneeAng + 0.60*prep + 0.80*jRise + 0.45*jFall;   // 起跳前膝盖先弯一下，空中收腿
+    for(const n of ['LeftLeg','RightLeg']){ const b=JBONES[n]; if(b) addOn(b, _wSide, kneeAll); }
   }
-  // 上身：起跳略前倾，落地压得更低
-  add('Hips', -0.03*jRise-0.08*jLand);
-  add('Spine', -0.06*jRise-0.02*jFall-0.16*jLand);
-  add('Spine1', -0.03*jRise-0.02*jFall-0.08*jLand);
-  // 手臂交给 applyArmStance 统一处理（那里按世界坐标下垂 + 摆臂）
+  // 上身：蓄力/起跳略前倾，落地压得更低
+  add('Hips', -0.10*prep-0.03*jRise-0.08*jLand);
+  add('Spine', -0.12*prep-0.06*jRise-0.02*jFall-0.16*jLand);
+  add('Spine1', -0.06*prep-0.03*jRise-0.02*jFall-0.08*jLand);
+  // 手臂：片段里是走路/站立的摆臂，起跳和下落时再补一点前上摆（左右反相，不然会像举手）
+  const armUp = 0.42*jRise + 0.16*jFall - 0.08*jLand;
+  add('LeftArm', armUp); add('RightArm', -armUp);
   /* 落地那一下的「压缩感」靠整体缩放做：膝盖弯曲没有 IK 会把脚抬离地面，
      而整体压扁是朝脚下原点压的，脚不会离地，冲击感反而更直接。 */
-  avatar.scale.set(1+0.07*jLand-0.03*jRise, 1-0.11*jLand+0.05*jRise, 1+0.07*jLand-0.03*jRise);
-}
-/* 新角色的绑定姿态是标准 T-pose（双臂平展），旧角色的绑定是 A-pose，
-   所以从旧模型重定向过来的 Idle/Walk/Run 只会让手臂停在平展位置。
-   这里在 mixer 之后按世界坐标把两条上臂压下来，再叠一点走路摆臂。 */
-const ARM_DROP = 1.42;              // 上臂下垂角度（弧度），接近自然垂手
-const ARM_BONES = {};
-let armPhase = 0, armSwing = 0;
-const _armSide = new THREE.Vector3();
-const _fArmX = new THREE.Vector3(1, 0, 0);   // 肘部铰链轴（前臂自身坐标系）
-const _qA = new THREE.Quaternion(), _qA2 = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qW = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _qR2 = new THREE.Quaternion(), _qShW = new THREE.Quaternion();
-/* 收集左右上臂，并把「下压」所需的常量一次算清：
-   q0 是绑定局部朝向（这套 clip 里手臂没有任何通道，所以每帧都是 q0），
-   elDir 是「上臂 → 肘」在这根骨头自身坐标系里的方向，A = q0*elDir 就是 T-pose 下垂前的方向。
-   之后每帧用闭式解 q = swing * R(A→目标) * q0，不依赖上一帧矩阵，不会自锁。 */
-function collectArmBones(root){
-  const rig = { arm:{}, fore:{} };
-  const shPos = new THREE.Vector3(), pPos = new THREE.Vector3();
-  for(const side of ['Left', 'Right']){
-    const sh = root.getObjectByName(side + 'Arm');
-    const el = root.getObjectByName(side + 'ForeArm');
-    if(!sh || !el || !sh.parent) continue;
-    sh.updateWorldMatrix(true, false);
-    sh.getWorldPosition(shPos); sh.parent.getWorldPosition(pPos);
-    rig.arm[side] = {
-      sh, el, q0: sh.quaternion.clone(),
-      A: el.position.clone().normalize().applyQuaternion(sh.quaternion).normalize(),
-      out: shPos.x - pPos.x >= 0 ? 1 : -1,
-    };
-    rig.fore[side] = { b: el, q0: el.quaternion.clone() };
-  }
-  rig.LeftArm = rig.arm.Left;                 // 老的调用点还在用 rig.LeftArm 判空
-  return rig;
-}
-/* rig：collectArmBones 的返回值；wq：角色根世界朝向；swing：这一帧的摆臂角度（正 = 左臂后摆 / 右臂前摆）；bend：肘部弯曲 */
-const _tW = new THREE.Vector3(), _vW = new THREE.Vector3(), _axW = new THREE.Vector3(), _bendQ = new THREE.Quaternion();
-function applyArmPose(rig, wq, swing, bend){
-  if(!rig || !rig.arm) return;
-  _armSide.set(1, 0, 0).applyQuaternion(wq).normalize();
-  for(const side of ['Left', 'Right']){
-    const it = rig.arm[side];
-    if(it){
-      _tW.set(_armSide.x * it.out * 0.24, -1, _armSide.z * it.out * 0.24).normalize();   // 目标：向下、略外张
-      _qP.copy(it.sh.parent.getWorldQuaternion(_qW));                                    // 肩（父骨）世界朝向
-      _vW.copy(_tW).applyQuaternion(_qP.clone().invert());                              // 目标方向换算到父骨坐标系
-      _qR.setFromUnitVectors(it.A, _vW);                                                // 把 T-pose 方向转到目标方向
-      _axW.copy(_armSide).applyQuaternion(_qP.clone().invert());                        // 摆臂轴：角色左右轴，换算到父骨坐标系
-      _qR2.setFromAxisAngle(_axW.normalize(), side === 'Left' ? swing : -swing);
-      it.sh.quaternion.copy(_qR2).multiply(_qR).multiply(it.q0);
-    }
-    const f = rig.fore[side];
-    if(f && bend && it){
-      /* 屈肘轴必须按「上臂当前这一帧的姿态」现算：手臂摆到哪儿，左右轴就转到哪儿。
-         用绑定时算好的固定轴不行，T-pose 下那根轴正好沿着骨头，转起来只是拧手臂。 */
-      _qShW.copy(it.sh.quaternion).premultiply(it.sh.parent.getWorldQuaternion(_qW));
-      _axW.copy(_armSide).applyQuaternion(_qShW.invert()).normalize();
-      _bendQ.setFromAxisAngle(_axW, side === 'Left' ? -bend : bend);   // 肘部只朝身体前方弯，不会反关节
-      f.b.quaternion.copy(f.q0).premultiply(_bendQ);
-    }
-  }
-}
-function applyArmStance(dt, sp){
-  if(!ARM_BONES.LeftArm){
-    Object.assign(ARM_BONES, collectArmBones(avatar));
-    if(!ARM_BONES.LeftArm) return;
-  }
-  armPhase += dt * (1.6 + sp * 1.15);
-  avatar.updateMatrixWorld(true);
-  avatar.getWorldQuaternion(_qA);
-  /* 摆臂不再用「自己数拍子」，而是直接量两条大腿的前后摆角：手臂跟着腿走，
-     相位永远对得上（不会出现同手同脚），而且走、跑、停三种速度下幅度自动跟着变。 */
-  const lag = 1 - Math.exp(-14 * dt);
-  /* 用「左腿摆角 − 右腿摆角」当摆臂信号：这个差值天然左右对称、也自动抵消骨盆前倾，
-     不会像单看一条腿那样变成「一直往后甩」。正 = 左腿在前 → 左臂后摆（applyArmPose 里分左右反相）。 */
-  const dev = legPitch('LeftUpLeg', 'LeftLeg') - legPitch('RightUpLeg', 'RightLeg');
-  const k = THREE.MathUtils.clamp(0.24 * sp, 0.50, 1.18);   // 走 ≈±22°，跑 ≈±60°，对齐旧模型的幅度
-  armSwing += (THREE.MathUtils.clamp(dev * k, -1.35, 1.35) - armSwing) * lag;
-  const walkSwing = armSwing;
-  /* 腾空时手臂是「两只一起前摆」，不能再跟着腿反相摆（否则一只手在后面，看着别扭） */
-  const jumpArm = 0.85 * jRise + 0.45 * jFall - 0.20 * jLand;
-  const swing = walkSwing * (1 - jumpW) + jumpArm;
-  const bend = THREE.MathUtils.clamp(0.16 + 0.048 * sp, 0.16, 0.58) + 0.90 * jRise + 0.55 * jLand;
-  applyArmPose(ARM_BONES, _qA, swing, bend);
-}
-/* 大腿「向前抬起」的角度：把髋→膝方向投到角色矢状面上，前为正 */
-const _lpA = new THREE.Vector3(), _lpB = new THREE.Vector3(), _lpD = new THREE.Vector3(), _lpF = new THREE.Vector3();
-function legPitch(upName, lowName){
-  const a = avatar.getObjectByName(upName), b = avatar.getObjectByName(lowName);
-  if(!a || !b) return 0;
-  a.getWorldPosition(_lpA); b.getWorldPosition(_lpB);
-  _lpD.subVectors(_lpB, _lpA);
-  if(_lpD.lengthSq() < 1e-8) return 0;
-  _lpD.normalize();
-  _lpF.set(0, 0, 1).applyQuaternion(_qA);              // 角色正前（模型正面 +Z）
-  return Math.atan2(_lpD.dot(_lpF), -_lpD.y);
+  avatar.scale.set(1+0.05*jLand-0.02*jRise+0.02*prep, 1-0.09*jLand+0.04*jRise-0.05*prep, 1+0.05*jLand-0.02*jRise+0.02*prep);
 }
 function stepAvatar(dt){
   const sp = flying ? 0 : Math.hypot(player.vel.x, player.vel.z);
   if(avatarMixer){
-    const run = sp > 6.7, w = Math.min(1, sp/2.0) * (onGround?1:0.0);   // 腾空时关掉走路动作，姿态才对称
-    const ja = avatarActs.jump;
-    if(ja){
-      // 起跳 → 播 Jump；腾空期间权重拉满，落地后 0.18 s 内淡回走/待机
-      if(!onGround && !jumpAir){
-        jumpAir = true;
-        ja.reset(); ja.enabled = true;
-        ja.timeScale = 1 / Math.max(0.45, 2*JUMP_V/GRAVITY);   // 片段 1 s 按实际滞空时间拉伸
-        ja.play();
-      }else if(onGround && jumpAir){
-        jumpAir = false;
+    /* 走↔跑不再硬切：按速度连续混权重，过渡时把「跑」的播放相位对到「走」上，
+       两段腿的节奏一致，切换那一下不会出现一前一后打结的抽帧。 */
+    const CLIP_W = 1.40, CLIP_R = 2.57;                     // 片段自带的贴地速度（实测，timeScale=1 时）
+    const w = Math.min(1, sp/1.1) * (onGround?1:0.0);       // 起步/停步淡入淡出；腾空时关掉，姿态才对称
+    const lo = WALK*0.92, hi = RUN*0.98;
+    let rm = hi > lo ? (sp - lo)/(hi - lo) : 0;
+    rm = Math.max(0, Math.min(1, rm)); rm = rm*rm*(3-2*rm); // smoothstep，中间不留台阶
+    if(avatarActs.idle) avatarActs.idle.setEffectiveWeight(1-w);
+    if(avatarActs.walk) avatarActs.walk.setEffectiveWeight(w*(1-rm));
+    if(avatarActs.run && avatarActs.run!==avatarActs.walk) avatarActs.run.setEffectiveWeight(w*rm);
+    if(avatarActs.walk){
+      /* 步频跟着实际速度走：脚在支撑期往回走的距离 ≈ 身体前进的距离，滑步就没了 */
+      avatarActs.walk.timeScale = Math.max(0.85, Math.min(2.0, sp/CLIP_W));
+      if(avatarActs.run && avatarActs.run!==avatarActs.walk && rm>0.01 && rm<0.99){
+        const wc = avatarActs.walk.getClip(), rc = avatarActs.run.getClip();
+        avatarActs.run.time = (avatarActs.walk.time / wc.duration) * rc.duration;   // 相位对齐
       }
-      const want = (!onGround || jumpAir) ? 1 : 0;
-      jumpW += (want - jumpW) * (1 - Math.exp(-(want ? 26 : 9) * dt));
-      if(!want && jumpW < 0.01){ jumpW = 0; ja.enabled = false; }
-      ja.setEffectiveWeight(jumpW);
     }
-    if(avatarActs.idle) avatarActs.idle.setEffectiveWeight((1-w)*(1-jumpW));
-    if(avatarActs.walk) avatarActs.walk.setEffectiveWeight(run?0:w*(1-jumpW));
-    if(avatarActs.run && avatarActs.run!==avatarActs.walk) avatarActs.run.setEffectiveWeight(run?w*(1-jumpW):0);
-    if(avatarActs.walk) avatarActs.walk.timeScale = 0.80 + Math.min(sp,6.5)/6.5*0.70;
-    if(avatarActs.run)  avatarActs.run.timeScale  = 0.90 + Math.min(sp,10)/10*0.50;
+    if(avatarActs.run) avatarActs.run.timeScale = Math.max(0.85, Math.min(2.0, sp/CLIP_R));
     avatarMixer.update(dt);
-    applyJumpPose(dt);                       // 必须在 mixer 之后叠，否则会被动画覆盖
-    applyArmStance(dt, Math.min(sp, 9));     // 手臂从 T-pose 压回自然下垂，并带摆臂
+    /* 模型只有 Idle/Walk/Run 三段，没有跳跃片段：起跳蓄力、腾空收腿、落地压缩
+       全部由 applyJumpPose 叠一层程序化旋转补出来，必须在 mixer 之后调用。 */
+    applyJumpPose(dt);
   }
   avatar.position.copy(player.pos);
   avatar.position.y -= EYE;                  // player.pos 是眼睛高度，脚要落回地面
+  avatar.position.y -= 0.05 * jumpPrep;      // 起跳前蹲下去那一下，整个人跟着压低一点
   // 定位圈永远贴在「站立地面」上：跳跃时人升起来，圈不跟着飞
   if((ringTick=(ringTick+1)%6)===0) sampleRingGround();
   const ringWant = ringGroundY + 0.08 - avatar.position.y;
@@ -3236,6 +3522,7 @@ function stepAvatar(dt){
   avatar.rotation.y = avatarYaw;
   updateWear();                              // 胸前的校徽/口哨跟着骨骼走
   updateBagSpring(dt);                       // 书包的重量感：跑跳时的滞后与回弹
+  updateBagStraps();                         // 背带跟着肩、胸、腰的实际位置走
   // 贴墙时镜头会被压到人身上，这时候把人藏掉，等于临时回到第一人称；
   // 阈值留出余量 + 收/放两个门限：镜头贴脸时人不会占满画面，也不会在门限上闪进闪出
   const tooClose = camDist < (avatar.visible ? 1.55 : 1.95);
@@ -3271,6 +3558,7 @@ function occHit(x,z,y){
 const CAM_DIST=4.35, CAM_LOOK=1.55;          // 机位距离 / 视线落在头顶上方
 let camDist=CAM_DIST;
 let camHold=0;                               // 收近之后的锁定时间，防止「挡住→放开→又挡住」来回抖
+let bobPhase=0, bobAmp=0, bobRollAmp=0;       // 第一人称走路/跑步的镜头微抖
 const camPosS=new THREE.Vector3();           // 平滑后的机位
 const _camTmp=new THREE.Vector3();
 let camInit=false;
@@ -3362,7 +3650,7 @@ function buildBackpack(){
   const g=new THREE.Group();
   const navy=new THREE.MeshStandardMaterial({color:0x5b7fa2,roughness:.86,emissive:0x0c1722});
   const navy2=new THREE.MeshStandardMaterial({color:0x3d5d7c,roughness:.82,emissive:0x0a1420});
-  const strap=new THREE.MeshStandardMaterial({color:0x16222f,roughness:.9});
+  const strap=new THREE.MeshStandardMaterial({color:0x2b3644,roughness:.9});
   const metal=new THREE.MeshStandardMaterial({color:0xd7b06a,metalness:.6,roughness:.34});
   const trim=new THREE.MeshStandardMaterial({color:0xe6edf4,roughness:.5});
   const body=new THREE.Mesh(roundedBoxGeo(.335,.44,.155,.07),navy); g.add(body);
@@ -3386,6 +3674,13 @@ function buildBackpack(){
     const st=new THREE.Mesh(new THREE.BoxGeometry(.048,.34,.024),strap);
     st.position.set(s*.115,-.01,.085); st.rotation.x=-.06; g.add(st);
   }
+  // 肩带下端缝在包底两侧的压片上（带子从这里收口，看着是缝死的）
+  for(const s of [-1,1]){
+    const tab=new THREE.Mesh(new THREE.BoxGeometry(.055,.048,.032),strap);
+    tab.position.set(s*.168,-.225,.048); g.add(tab);
+    const btn=new THREE.Mesh(new THREE.BoxGeometry(.020,.020,.010),metal);
+    btn.position.set(s*.168,-.225,.066); g.add(btn);
+  }
   // 两侧小袋
   for(const s of [-1,1]){
     const side=new THREE.Mesh(roundedBoxGeo(.05,.16,.10,.02),navy2);
@@ -3394,13 +3689,90 @@ function buildBackpack(){
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
   return g;
 }
+/* 背包的双肩背带：从包顶越过肩膀、顺着前胸落到腰上。
+   做法是「一串小段」，每帧按肩膀骨骼的实际位置重算路线——
+   走、跑、跳时上身起伏、前倾，背带跟着一起动，不会像贴纸一样钉在原地。 */
+const STRAP_SEG=11;
+function buildBagStraps(){
+  const g=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({color:0x2b3644,roughness:.92});
+  const geo=new THREE.BoxGeometry(.036,.062,.022);
+  for(const s of [-1,1]){
+    for(let i=0;i<STRAP_SEG;i++){
+      const m=new THREE.Mesh(geo,mat);
+      m.userData.side=s; m.userData.i=i;
+      m.castShadow=false; m.receiveShadow=false;
+      g.add(m);
+    }
+  }
+  g.name='nwBagStraps';
+  return g;
+}
+/* 每帧重排：肩关节（LeftArm/RightArm 骨骼）→ 越肩 → 前胸 → 腰 */
+const _stP=[], _stUp=new THREE.Vector3(0,1,0), _stA=new THREE.Vector3(),
+      _stTan=new THREE.Vector3(), _stQ=new THREE.Quaternion(), _stV=new THREE.Vector3(),
+      _stBag=new THREE.Vector3(), _stBagB=new THREE.Vector3();
+let _stCurve=null, _stArm=null;
+function updateBagStraps(){
+  if(!bagStraps.visible) return;
+  if(!_stArm){
+    let l=null, r=null;
+    avatar.traverse(o=>{ if(o.isBone){
+      if(!l && /(^left.*arm$|arm_l)/i.test(o.name)) l=o;
+      if(!r && /(^right.*arm$|arm_r)/i.test(o.name)) r=o;
+    }});
+    _stArm={l:l, r:r};
+  }
+  for(const side of [-1,1]){
+    const b=(side<0? _stArm.l : _stArm.r);
+    if(!b) continue;
+    b.getWorldPosition(_stA); avatar.worldToLocal(_stA);       // 肩关节，角色局部坐标
+    const ax=_stA.x, ay=_stA.y, az=_stA.z;
+    /* 起点不再悬在肩后，而是直接取书包顶部的两个挂点（包局部坐标换算过来）：
+       包一颠、一前倾，带子根跟着包走，上端永远咬在包口上。 */
+    _stBag.set(side*0.115, 0.225, 0.070).multiply(backpack.scale);
+    backpack.updateWorldMatrix(true, false);
+    _stBag.applyMatrix4(backpack.matrixWorld);
+    avatar.worldToLocal(_stBag);
+    /* 下端同理：绕过腰侧收在书包底部的挂点上，包一晃一带，下端照样咬住包底 */
+    _stBagB.set(side*0.168, -0.225, 0.048).multiply(backpack.scale);
+    _stBagB.applyMatrix4(backpack.matrixWorld);
+    avatar.worldToLocal(_stBagB);
+    // 越肩的路线：包顶 → 肩头 → 锁骨 → 前胸 → 腰侧 → 包底
+    const pts=[
+      [_stBag.x, _stBag.y, _stBag.z],
+      [ax*1.02, _stBag.y+.055, (_stBag.z+az)*0.5],
+      [ax*1.00, ay+.080, az+.010],
+      [ax*.94, ay-.010, az+.078],
+      [ax*.98, ay-.120, az+.088],
+      [ax*1.24, ay-.200, az+.072],
+      [ax*1.34, ay-.300, az+.050],
+      [_stBagB.x, _stBagB.y, _stBagB.z]
+    ].map(p=>new THREE.Vector3(p[0],p[1],p[2]));
+    if(!_stCurve) _stCurve=new THREE.CatmullRomCurve3(pts);
+    else { _stCurve.points=pts; _stCurve.updateArcLengths(); }   // 换点后要重算长度，否则段间距会沿用上一帧
+    const segLen=_stCurve.getLength()/STRAP_SEG;
+    for(const m of bagStraps.children){
+      if(m.userData.side!==side) continue;
+      const t=(m.userData.i+0.5)/STRAP_SEG;
+      _stCurve.getPoint(t, m.position);
+      _stCurve.getTangent(t, _stTan);
+      _stQ.setFromUnitVectors(_stUp, _stTan);                  // 让每段的「长轴」顺着路线
+      m.quaternion.copy(_stQ);
+      m.scale.set(1, Math.max(.6, segLen*1.15/.062), 1);
+    }
+  }
+}
 const backpack=buildBackpack();
 backpack.name='nwBackpack';
 backpack.scale.setScalar(.80);          // 新模型比旧模型瘦，包整体收小一点，别把后背全盖住
-backpack.position.set(0,1.06,-.162);   // 模型正面 +Z，包压在后背上（不再是浮在身后）
+backpack.position.set(0,1.06,-.120);   // 模型正面 +Z，包压在后背上（不再是浮在身后）
 backpack.rotation.x=0.03;
 backpack.visible=false;
 avatar.add(backpack);
+const bagStraps=buildBagStraps();
+bagStraps.visible=false;
+avatar.add(bagStraps);
 
 let _crestTex=null;
 function crestTex(){
@@ -3548,6 +3920,7 @@ function checkBagUnlock(announce){
   if(on===bagOn){ refreshBagHUD(); return; }
   bagOn=on;
   backpack.visible=on;
+  bagStraps.visible=on;
   ITEMS.forEach(it=>{ if(it.mesh) it.mesh.visible = on && !bagTaken.has(it.id); });
   fillHot();
   refreshBagHUD();
@@ -3681,9 +4054,9 @@ let fpSwitch=null, fpPrevT=0;       // 换物品时的「放下 → 抬起」动
 function buildFpHand(){
   const g=new THREE.Group();
   const skin=new THREE.MeshStandardMaterial({color:0xe0b492,roughness:.78});
-  const cloth=new THREE.MeshStandardMaterial({color:0xe7edf4,roughness:.92});   // 校服白袖
-  const cloth2=new THREE.MeshStandardMaterial({color:0xb3182f,roughness:.88});  // 袖口红边
-  const band=new THREE.MeshStandardMaterial({color:0x1d1d24,roughness:.9});     // 袖身黑条纹
+  const cloth=new THREE.MeshStandardMaterial({color:0x1b2a48,roughness:.92});   // 校服藏青袖（和第三人称贴图一致）
+  const cloth2=new THREE.MeshStandardMaterial({color:0xf2f6fa,roughness:.88});  // 袖口白条
+  const band=new THREE.MeshStandardMaterial({color:0x131d2e,roughness:.9});     // 袖身同色暗条，只当接缝
   const palm=new THREE.Mesh(new THREE.SphereGeometry(.042,16,14),skin);
   palm.scale.set(1.02,1.30,.68); g.add(palm);
   const thumb=new THREE.Mesh(new THREE.SphereGeometry(.019,10,8),skin);
@@ -3701,11 +4074,11 @@ function buildFpHand(){
     arm.add(c); return c;
   };
   seg(.030,.046,.080,.020,skin,16);       // 手腕：上端细、整圈埋在掌心内部，看不出接缝
-  seg(.053,.053,.060,-.060,cloth2,18);    // 袖口：比手腕粗一圈，一眼看出是衣服
-  seg(.054,.058,.250,-.118,cloth,20);     // 袖身，往下略放宽
-  seg(.058,.059,.020,-.368,band,18);      // 袖身中段一道黑条，接缝更耐看
-  seg(.059,.058,.070,-.388,cloth,20);     // 黑条下面留一截白
-  seg(.059,.052,.170,-.458,cloth,20);     // 再往下延伸，彻底出画
+  seg(.053,.053,.035,-.060,cloth2,18);    // 袖口白条：比手腕粗一圈，和第三人称的白袖口一致
+  seg(.054,.058,.250,-.095,cloth,20);     // 袖身，往下略放宽
+  seg(.058,.059,.020,-.345,band,18);      // 袖身中段一道同色暗条，接缝更耐看
+  seg(.059,.058,.070,-.365,cloth,20);     // 暗条下面续回袖身
+  seg(.059,.052,.170,-.435,cloth,20);     // 再往下延伸，彻底出画
 
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
   g.scale.setScalar(.80);
@@ -3778,9 +4151,14 @@ function renderHot(){
 function buildHeld(id){
   const m=buildItemMesh(id,false);
   const cfg=HOLD_CFG[id]||{p:[0,0,0],r:[0,0,0],s:1};
-  m.position.fromArray(cfg.p);
+  m.position.set(cfg.p[0]*0.4, cfg.p[1], 0);   // 第三人称只借掌心的位置：原先那套偏移是给第一人称镜头调的，照搬会飘出半只手
   m.rotation.set(cfg.r[0],cfg.r[1],cfg.r[2]);
   m.scale.setScalar(cfg.s);
+  /* 有的道具原点不在几何中心（粉笔盒就偏在一角），按包围盒把中心挪到掌心，
+     否则第三人称里会看着悬在手边外面 */
+  const bb=new THREE.Box3().setFromObject(m);
+  const ctr=bb.getCenter(new THREE.Vector3());
+  m.position.sub(new THREE.Vector3(ctr.x, ctr.y, 0));
   return m;
 }
 /* 只借右手骨的位置：每帧把手里那件东西挪到掌心前方，朝向固定（不跟着手腕乱转） */
@@ -3802,7 +4180,7 @@ function updateHeldPos(){
   avatar.worldToLocal(_handV);
   // 往身体外侧挪一点：不然手里那件东西会被手掌/大腿挡住，第三人称看不见
   const s=_handV.x>=0?1:-1;
-  holdRoot.position.set(_handV.x + s*0.03, _handV.y - 0.055, _handV.z + 0.022);
+  holdRoot.position.set(_handV.x + s*0.018, _handV.y - 0.030, _handV.z + 0.014);
 }
 function showHeld(){
   if(!holdRoot) return;
@@ -3882,7 +4260,22 @@ document.querySelectorAll('#hotbar .hslot').forEach(el=>{
 });
 
 /* ---------------- 书包的重量感：跑起来会往后坠，落地会压一下 ---------------- */
-const BAG_BASE={x:0, y:1.06, z:-.162, rx:.03};
+const BAG_BASE={x:0, y:1.06, z:-.120, rx:.03};
+/* 上身前倾多少，包就跟着压多少。跑步动作里躯干是前倾的，包要还是直挺挺立着，
+   下缘就会一点点离开后背——这是「跑起来包没贴紧」的主因。 */
+const _bagP1=new THREE.Vector3(), _bagP2=new THREE.Vector3();
+let _bagLean=null;
+function bagLean(){
+  if(!_bagLean){
+    let hips=null, neck=null;
+    avatar.traverse(o=>{ if(o.isBone){ if(!hips && o.name==='Hips') hips=o; if(!neck && o.name==='Neck') neck=o; } });
+    _bagLean={hips, neck};
+  }
+  if(!_bagLean.hips || !_bagLean.neck) return 0;
+  _bagLean.hips.getWorldPosition(_bagP1); _bagLean.neck.getWorldPosition(_bagP2);
+  avatar.worldToLocal(_bagP1); avatar.worldToLocal(_bagP2);
+  return Math.atan2(_bagP2.z-_bagP1.z, Math.max(.06, _bagP2.y-_bagP1.y));
+}
 const bagS={x:0,y:0,z:0,vx:0,vy:0,vz:0,ry:0,vry:0};
 const _bagPrev=new THREE.Vector3();
 let _bagPrevVy=0, _bagPrevYaw=0, _bagInit=false;
@@ -3905,20 +4298,24 @@ function updateBagSpring(dt){
   const c=Math.cos(-avatarYaw), s=Math.sin(-avatarYaw);
   const lax=ax*c+az*s, laz=-ax*s+az*c;
   const sp=Math.hypot(player.vel.x,player.vel.z), t=clock.elapsedTime;
-  /* 目标偏移：加速时包往反方向滞后；腾空往上飘一点、落地往下压；走路再叠一点点上下颠 */
-  const tx=Math.max(-.030, Math.min(.030, -lax*0.011));
+  /* 目标偏移：加速时包往反方向滞后；腾空往上飘、落地往下压；走跑再叠一点上下颠和左右晃。
+     摆动幅度按「和身体的相对加减速」给，不是无脑正弦，所以慢走时几乎不动、跑起来才明显 */
+  const brisk = Math.min(1, sp/2.6);            // 0=站着 1=跑起来
+  const tx=Math.max(-.030, Math.min(.030, -lax*0.010));
   const tz=Math.max(-.026, Math.min(.026, -laz*0.009));
-  let ty=Math.max(-.026, Math.min(.026, -ay*0.0045));
-  ty += jLand*0.020 - jRise*0.008 + Math.sin(t*9.0)*0.0055*Math.min(1, sp/4.2);
-  const try_=Math.max(-.24, Math.min(.24, -dyaw*1.5));
+  let ty=Math.max(-.020, Math.min(.020, -ay*0.0030));
+  ty += jLand*0.026 - jRise*0.012;
+  ty += Math.sin(t*9.0)*0.0060*brisk + Math.sin(t*4.6)*0.0020;   // 一步一颠 + 很轻的呼吸
+  const try_=Math.max(-.13, Math.min(.13, -dyaw*1.1));
   // 二阶弹簧（临界阻尼）：冲一下再回位，不会来回抖
   const step=(x,v,tg,w)=>{ v+=((tg-x)*w*w-2*w*v)*D; x+=v*D; return [x,v]; };
-  [bagS.x, bagS.vx]=step(bagS.x, bagS.vx, tx, 24);
-  [bagS.y, bagS.vy]=step(bagS.y, bagS.vy, ty, 30);
-  [bagS.z, bagS.vz]=step(bagS.z, bagS.vz, tz, 24);
-  [bagS.ry, bagS.vry]=step(bagS.ry, bagS.vry, try_, 16);
+  [bagS.x, bagS.vx]=step(bagS.x, bagS.vx, tx, 34);
+  [bagS.y, bagS.vy]=step(bagS.y, bagS.vy, ty, 38);
+  [bagS.z, bagS.vz]=step(bagS.z, bagS.vz, tz, 34);
+  [bagS.ry, bagS.vry]=step(bagS.ry, bagS.vry, try_, 22);
+  const lean=bagLean();
   backpack.position.set(BAG_BASE.x+bagS.x, BAG_BASE.y+bagS.y, BAG_BASE.z+bagS.z);
-  backpack.rotation.set(BAG_BASE.rx+bagS.z*2.2, bagS.ry, -bagS.x*2.0);
+  backpack.rotation.set(BAG_BASE.rx + lean*0.85 + bagS.z*1.8, bagS.ry, -bagS.x*1.5);
 }
 
 /* ---------------- 穿戴：捡到的纪念物能真的挂在身上，也能随时脱下 ---------------- */
@@ -3926,9 +4323,9 @@ const WEAR_KEY='nw_wear_v1';
 /* off 是「相对骨骼世界位置」在角色局部坐标里的偏移；bag 表示直接插进书包侧袋，跟着包的晃动走。
    人物正面朝 +Z、左手边是 -X，所以校徽这种佩左胸的东西取负 x。 */
 const WEAR_CFG={
-  medal:   {bone:'Spine2', off:[ .042, .020, .112], r:[0, 0, .06], s:.28, say:'校徽别在左胸'},
-  card:    {bone:'Spine2', off:[-.060,-.030, .100], r:[0,-.14,-.05], s:.42, say:'校牌挂在右胸'},
-  whistle: {bone:'Neck',   off:[ .000,-.062, .088], r:[ .08,0,0],   s:.30, say:'口哨挂在脖子上'}
+  medal:   {bone:'Spine2', off:[ .040, .016, .084], r:[0, 0, .06], s:.28, say:'校徽别在左胸'},
+  card:    {bone:'Spine2', off:[-.052,-.024, .080], r:[0,-.14,-.05], s:.42, say:'校牌挂在右胸'},
+  whistle: {bone:'Neck',   off:[ .000,-.046, .074], r:[ .08,0,0],   s:.30, say:'口哨挂在脖子上'}
 };
 const worn=new Set();
 const wearGrp={};
@@ -4478,14 +4875,26 @@ function frame(dt){
     }else{
       // 手机摇杆推到底自动切成跑，跟游戏一样，不用另一只手去按「加速跑」
       const push=joyVec.active ? Math.hypot(joyVec.x,joyVec.y) : 0;
-      const speed=(keys.ShiftLeft||keys.ShiftRight||push>0.92)?RUN:WALK;
+      const speed=(runOn||keys.ShiftLeft||keys.ShiftRight||push>0.92)?RUN:WALK;
       if(wish.lengthSq()>0) wish.normalize().multiplyScalar(speed);
       player.vel.lerp(wish, 1-Math.exp(-11*dt));
       player.pos.addScaledVector(player.vel, dt);
       resolve(player.pos);
       /* 跳跃：落地状态下按空格起跳，竖直方向单独积分，水平移动照旧（空中也能微调方向）。
          地面高度就是站立眼高 EYE，落回来的时候夹在 EYE，不会陷进地面。 */
-      if((keys.Space || jumpQueued) && onGround && !walkTo){ jumpVy=JUMP_V; onGround=false; }
+      if(onGround){
+        /* 起跳前先蹲 0.11 s：膝盖弯一下、人微微压低，再离地，比原地「弹射」自然 */
+        if(jumpQueued) jumpHold = 0.2;                       // 手机上的跳跃按钮是点一下，给个短保持
+        jumpHold = Math.max(0, jumpHold - dt);
+        if((keys.Space || jumpHold > 0) && !walkTo){
+          jumpPrep = Math.min(1, jumpPrep + dt / 0.11);
+          if(jumpPrep >= 1){ jumpVy = JUMP_V; onGround = false; jumpPrep = 0; jumpHold = 0; }
+        }else{
+          jumpPrep = Math.max(0, jumpPrep - dt / 0.09);
+        }
+      }else{
+        jumpPrep = 0;
+      }
       jumpQueued=false;                       // 一次按键只跳一次，按住在空中不会续跳
       if(onGround){
         player.pos.y=EYE;
@@ -4495,9 +4904,29 @@ function frame(dt){
         if(player.pos.y<=EYE){ player.pos.y=EYE; jumpVy=0; onGround=true; }
       }
     }
+    /* 第一人称的镜头抖动：一步一个起伏，走快了幅度和频率一起加；
+       只做几毫米到两厘米的位移 + 一点点侧倾，是「脚下有地面」的感觉，不是晃镜头。 */
+    const bspd = flying ? 0 : Math.hypot(player.vel.x, player.vel.z);
+    if(bspd>0.35 && onGround){
+      const bt = Math.max(0, Math.min(1, (bspd-WALK)/(RUN-WALK)));   // 0=走 1=跑
+      bobPhase += dt * (2.1 + 2.0*bt) * Math.PI * 2;                 // 走 ~2.1 Hz，跑 ~4.1 Hz
+      bobAmp += ((0.009 + 0.017*bt) - bobAmp) * (1-Math.exp(-9*dt));
+      bobRollAmp += ((0.004 + 0.005*bt) - bobRollAmp) * (1-Math.exp(-9*dt));
+    }else{
+      bobAmp += (0 - bobAmp) * (1-Math.exp(-9*dt));
+      bobRollAmp += (0 - bobRollAmp) * (1-Math.exp(-9*dt));
+    }
+    const bobY = Math.sin(bobPhase) * bobAmp;                         // 上下（每步一次）
+    const bobLat = Math.sin(bobPhase*0.5) * bobAmp * 0.5;             // 左右（两步一次）
+    const bobRoll = Math.sin(bobPhase*0.5) * bobRollAmp;
     camera.position.copy(player.pos);
+    camera.position.y += bobY;
+    camera.position.x += Math.cos(player.yaw) * bobLat;
+    camera.position.z -= Math.sin(player.yaw) * bobLat;
     camera.rotation.y=player.yaw;
     camera.rotation.x=player.pitch;
+    camera.rotation.z=0;
+    if(Math.abs(bobRoll)>1e-5) camera.rotateZ(bobRoll);
 
     if(!flying){
       const lp=FOOT[FOOT.length-1];
@@ -4563,6 +4992,9 @@ function frame(dt){
   if(flying || photoOn){ jumpQueued=false; }
   const wantJump = isTouch && started && !flying && !touring && !photoOn;
   if(wantJump!==jumpShown){ jumpShown=wantJump; if(jumpBtn) jumpBtn.classList.toggle('on', wantJump); }
+  // 「跑」和「跳」同进同出；一离开走路状态就把跑收掉，飞回来不会自己还在跑
+  if(wantJump!==runShown){ runShown=wantJump; if(runBtn) runBtn.classList.toggle('on', wantJump); }
+  if(!wantJump && runOn && (flying||photoOn||touring||!started)) setRun(false, true);
   if(fpRoot) updateFpHeld(dt);          // 第一人称手里的东西贴着镜头，机位定完再摆
   renderScene();
 }
