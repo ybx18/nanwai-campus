@@ -5168,6 +5168,293 @@ addEventListener('pointerlockchange', ()=>{
     tipEl.style.opacity=0;
   }
 });
+/* ================= 外观层 v1：光比 / 天空 / 材质细节 / 调色 =================
+   只改“看起来怎么样”，不动 campus.glb 的几何和碰撞。整段可以单独删除回退，
+   也可以在 URL 上加 ?look=0 关掉对比。 */
+const QLOOK = new URLSearchParams(location.search).get('look') !== '0';
+if(QLOOK) (()=>{
+  /* ---------- 1. 光比：阴影要看得见 ---------- */
+  // 原参数太阳 2.35 + 半球 0.86 + 环境 0.15，阴影区还有三成亮度，所以处处平。
+  // 现在把环境压到 0.05 一级，太阳抬到 3.0，并让太阳更低一点拉长影子。
+  const LIGHT = {
+    0:{si:2.05, hemi:0.44, amb:0.050, sp:[-190, 34,  96]},
+    1:{si:3.05, hemi:0.42, amb:0.045, sp:[ 128,104,  82]},
+    2:{si:2.00, hemi:0.26, amb:0.040, sp:[ 210, 26, -70]},
+    3:{si:0.45, hemi:0.16, amb:0.035, sp:[  90, 70,  60]}
+  };
+  for(const k in LIGHT){ const T=TIMES[+k], L=LIGHT[k]; T.si=L.si; T.hemi=L.hemi; T.amb=L.amb; T.sp=L.sp; }
+  // 空气透视：雾不能等 400m 才起，否则校区像贴在没有空气的台面上
+  TIMES[0].fn=260; TIMES[0].ff=1100;
+  TIMES[1].fn=300; TIMES[1].ff=1300;
+  TIMES[2].fn=240; TIMES[2].ff=1000;
+  TIMES[3].fn=180; TIMES[3].ff=800;
+  sun.shadow.normalBias = 0.10;     // 0.35 会漏光，阴影贴不住墙脚
+  sun.shadow.bias = -0.00025;
+  sun.shadow.radius = 2;
+  // 补光：模拟天空/地面反弹，弱、无阴影，只保背光面不死黑
+  const qFill = new THREE.DirectionalLight(0xc2d8f2, 0.30);
+  qFill.castShadow = false; scene.add(qFill);
+
+  /* ---------- 1.5 远景地面：把模型那块“浮岛”的硬边藏进雾里 ---------- */
+  // 半径 1.8km 的圆盘压在一切之下，用不受光的基础材质，远处自动被雾吃掉，
+  // 地平线变成雾色而不是模型地面的一条黑边（用受光材质会掉进阴影相机的视锥外，整片发黑）。
+  const qFloorMat = new THREE.MeshBasicMaterial({color:0x9aa094, fog:true});
+  const qFloor = new THREE.Mesh(new THREE.CircleGeometry(1800, 64), qFloorMat);
+  qFloor.rotation.x = -Math.PI/2;
+  qFloor.position.y = -1.2;
+  qFloor.name = '__qFloor';
+  scene.add(qFloor);
+
+  /* ---------- 2. 天空：加太阳、地平线霾、去 banding ---------- */
+  skyMat.uniforms.uSun  = {value:new THREE.Vector3(0.45,0.72,0.35)};
+  skyMat.uniforms.uSunI = {value:1.0};
+  skyMat.fragmentShader = `
+    varying vec3 vP;
+    uniform vec3 top, mid, bot, uSun;
+    uniform float uSunI;
+    float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+    void main(){
+      vec3 d = normalize(vP);
+      float h = d.y;
+      vec3 c = h > 0.0 ? mix(mid, top, pow(clamp(h,0.0,1.0), 0.62))
+                       : mix(mid, bot, pow(clamp(-h,0.0,1.0), 0.55));
+      // 地平线附近压饱和、抬亮度：远处楼群才会“退”进空气里
+      float haze = exp(-abs(h)*11.0);
+      c = mix(c, vec3(dot(c, vec3(0.33)))*1.02, haze*0.42);
+      // 太阳：小而硬的核心 + 一圈宽光晕
+      float sd = max(dot(d, normalize(uSun)), 0.0);
+      c += vec3(1.0,0.84,0.62) * (pow(sd, 1200.0)*2.4 + pow(sd, 9.0)*0.14) * uSunI;
+      c += (h21(gl_FragCoord.xy) - 0.5) / 255.0;     // 抖动，消掉渐变带状
+      gl_FragColor = vec4(max(c, 0.0), 1.0);
+    }`;
+  skyMat.needsUpdate = true;
+
+  /* ---------- 3. 调色：少一点高饱和，多一点层次 ---------- */
+  const G = (i,o)=>Object.assign(GRADE[i], o);
+  G(0,{sat:1.03, con:1.10, bloom:0.40, grain:0.012, vig:0.34, hi:[0.052,0.032,0.005]});
+  G(1,{sat:1.02, con:1.14, bloom:0.34, grain:0.010, vig:0.36, hi:[0.045,0.028,0.004]});
+  G(2,{sat:1.10, con:1.12, bloom:0.50, grain:0.014, vig:0.38, hi:[0.105,0.056,0.008]});
+  G(3,{sat:1.04, con:1.12, bloom:0.62, grain:0.020, vig:0.44});
+
+  /* ---------- 4. setTime 之后同步太阳方向与补光 ---------- */
+  const _setTime = setTime;
+  setTime = function(i, sync){
+    _setTime(i, sync);
+    const p = sun.position;
+    qFill.position.set(-p.x*0.55, Math.max(30, p.y*0.55), -p.z*0.55);
+    qFill.intensity = timeIdx===3 ? 0.16 : 0.30;
+    skyMat.uniforms.uSun.value.copy(p).normalize();
+    skyMat.uniforms.uSunI.value = timeIdx===3 ? 0.0 : (timeIdx===2 ? 1.5 : 1.0);
+    // 远景地面跟着雾色走，且比雾稍暗一点，才不会和天空糊成一整片
+    const fc = scene.fog.color.clone();
+    fc.multiplyScalar(timeIdx===3 ? 0.62 : 0.86);
+    qFloorMat.color.copy(fc);
+  };
+
+  /* ---------- 5. 程序化贴图 ---------- */
+  const qtex = (w,h,draw,rep)=>{
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    draw(c.getContext('2d'), w, h);
+    const t=new THREE.CanvasTexture(c);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    t.colorSpace=THREE.SRGBColorSpace;
+    t.anisotropy=8;
+    if(rep) t.repeat.set(rep,rep);
+    return t;
+  };
+  const qgray = tex=>{
+    const src=tex.image;
+    const c=document.createElement('canvas'); c.width=src.width; c.height=src.height;
+    const x=c.getContext('2d'); x.drawImage(src,0,0);
+    const d=x.getImageData(0,0,c.width,c.height), a=d.data;
+    for(let i=0;i<a.length;i+=4){ const g=(a[i]*0.299+a[i+1]*0.587+a[i+2]*0.114)|0; a[i]=a[i+1]=a[i+2]=g; }
+    x.putImageData(d,0,0);
+    const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    t.repeat.copy(tex.repeat);
+    return t;
+  };
+
+  // 抹灰墙面：细颗粒 + 竖向雨痕，几乎不发灰，只给“这是实墙”的微观信息
+  const T_PLASTER = qtex(256,256,(x,w,h)=>{
+    x.fillStyle='#f4f2ee'; x.fillRect(0,0,w,h);
+    for(let i=0;i<5600;i++){
+      const v=228+Math.random()*26|0;
+      x.fillStyle=`rgba(${v},${v-2},${v-7},.34)`;
+      x.fillRect(Math.random()*w, Math.random()*h, 2, 2);
+    }
+    for(let i=0;i<44;i++){
+      const px=Math.random()*w, ww=1+Math.random()*3;
+      const g=x.createLinearGradient(0,0,0,h);
+      g.addColorStop(0,'rgba(176,172,162,0)');
+      g.addColorStop(0.55,'rgba(176,172,162,.10)');
+      g.addColorStop(1,'rgba(176,172,162,0)');
+      x.fillStyle=g; x.fillRect(px,0,ww,h);
+    }
+  },0.42);
+
+  // 草：只有细颗粒，不放低频大斑块——大斑块一旦平铺，远景就会读成一道一道斜条纹
+  const T_GRASS = qtex(512,512,(x,w,h)=>{
+    x.fillStyle='#bcc9a0'; x.fillRect(0,0,w,h);
+    for(let i=0;i<1400;i++){                       // 细碎草簇：3~7px，各向同性
+      const r=3+Math.random()*4;
+      x.fillStyle = Math.random()<0.5 ? 'rgba(88,104,66,.14)' : 'rgba(206,220,176,.13)';
+      x.beginPath(); x.arc(Math.random()*w, Math.random()*h, r, 0, 6.2832); x.fill();
+    }
+    for(let i=0;i<26000;i++){
+      x.fillStyle = Math.random()<0.5 ? 'rgba(96,112,72,.10)' : 'rgba(212,224,184,.10)';
+      const s=1+Math.random()*2;
+      x.fillRect(Math.random()*w, Math.random()*h, s, s);
+    }
+  },1.0);
+  const T_GRASS_B = qgray(T_GRASS);
+
+  // 校外地面：城市级灰绿，带一点点路面/土色斑驳
+  const T_GROUND = qtex(256,256,(x,w,h)=>{
+    x.fillStyle='#d6d8cf'; x.fillRect(0,0,w,h);
+    for(let i=0;i<70;i++){
+      const cx=Math.random()*w, cy=Math.random()*h, r=10+Math.random()*46;
+      const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+      const dark=Math.random()<0.55;
+      g.addColorStop(0, dark?'rgba(150,152,142,.14)':'rgba(226,228,216,.12)');
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      x.fillStyle=g; x.beginPath(); x.arc(cx,cy,r,0,6.2832); x.fill();
+    }
+    for(let i=0;i<4000;i++){
+      const v=196+Math.random()*40|0;
+      x.fillStyle=`rgba(${v},${v},${v-6},.16)`;
+      x.fillRect(Math.random()*w, Math.random()*h, 2, 2);
+    }
+  },0.012);
+
+  // 幕墙：一格一窗，窗框 + 天光渐变 + 偶发窗帘
+  const T_WIN = qtex(256,128,(x,w,h)=>{
+    const cols=4, rows=2, pw=w/cols, ph=h/rows;
+    x.fillStyle='#b9bdb6'; x.fillRect(0,0,w,h);                  // 框料：比墙面略深
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const ox=i*pw, oy=j*ph;
+      const g=x.createLinearGradient(0,oy,0,oy+ph);
+      g.addColorStop(0,'rgba(146,166,182,1)');
+      g.addColorStop(0.45,'rgba(96,114,128,1)');
+      g.addColorStop(1,'rgba(46,58,68,1)');
+      x.fillStyle=g; x.fillRect(ox+4, oy+5, pw-8, ph-10);
+      if(Math.random()<0.18){                                     // 拉帘的房间
+        x.fillStyle='rgba(212,206,192,.55)';
+        x.fillRect(ox+5, oy+6, (pw-10)*(0.3+Math.random()*0.4), ph-12);
+      }
+      x.fillStyle='rgba(30,36,42,.75)';                           // 窗洞上口的一道暗边
+      x.fillRect(ox+4, oy+4, pw-8, 3);
+      x.fillStyle='#b9bdb6'; x.fillRect(ox+pw/2-1, oy, 2, ph);    // 竖梃
+    }
+  });
+
+  /* ---------- 6. 世界坐标脏污：按材质类型注入 ---------- */
+  function qinject(m, kind){
+    if(m.userData.__qinject) return;
+    m.userData.__qinject = kind;
+    m.customProgramCacheKey = ()=> 'qlook-' + kind;
+    m.onBeforeCompile = (sh)=>{
+      sh.vertexShader = 'varying vec3 vQW;\n' + sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n  vQW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      const body = kind==='wall' ? `
+        {
+          float y = vQW.y;
+          float streak = 0.5 + 0.5*sin(vQW.y*1.35 + sin(vQW.x*0.13 + vQW.z*0.09)*3.1);
+          float grain  = 0.5 + 0.5*sin(vQW.x*2.7 + vQW.z*1.9)*cos(vQW.z*2.3 - vQW.y*1.1);
+          diffuseColor.rgb *= 0.955 + 0.075*grain;
+          diffuseColor.rgb *= 1.0 - 0.055*smoothstep(0.45,0.95,streak)*smoothstep(1.5,22.0,y);
+          diffuseColor.rgb *= mix(0.78, 1.0, smoothstep(0.0, 3.6, y));   // 墙脚吃灰
+        }` : `
+        {
+          float n1 = 0.5 + 0.5*sin(vQW.x*0.028 + sin(vQW.z*0.024)*2.4)*cos(vQW.z*0.031 + sin(vQW.x*0.019)*1.7);
+          float n2 = 0.5 + 0.5*sin(vQW.x*0.21 + vQW.z*0.17);
+          diffuseColor.rgb *= mix(0.88, 1.07, n1*0.78 + n2*0.22);
+        }`;
+      // 草地贴图按世界坐标 xz 采样，一格固定 1.8m。不走 UV 是因为 BoxGeometry
+      // 每个面的 UV 都是 0..1：265m 的大场地和 20m 的小草坪会拿到完全不同的格子大小，
+      // 大到一定程度就和平铺的低频斑块一起读成斜条纹。
+      const mapChunk = kind==='grass' ? `#ifdef USE_MAP
+  diffuseColor *= texture2D( map, vQW.xz * 0.55 );
+#endif` : '#include <map_fragment>';
+      sh.fragmentShader = 'varying vec3 vQW;\n' + sh.fragmentShader.replace(
+        '#include <map_fragment>', mapChunk + '\n' + body);
+    };
+    m.needsUpdate = true;
+  }
+
+  /* ---------- 7. 套到材质上 ---------- */
+  const WALL_RE = /^(wall|wall2|wall3|white|trim|concrete|stone|stonelt|plaque|curb|bank|frameDk)$/i;
+  const GROUND_RE = /^(grass|grassdk|hedge|turf|turfdk|track|trackdk|road|roadlt|asphalt|pave|pavewarm|pavedk|path|citygnd|courtR|courtB)$/i;
+  function applyLook(){
+    let nWall=0, nGlass=0, nGround=0;
+    scene.traverse(o=>{
+      if(!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m=>{
+        const n = (m.name||'');
+        if(m.userData.__qlook) return;
+        if(/^glass/i.test(n)){
+          m.userData.__qlook = 1; nGlass++;
+          // 不贴窗格图：模型里窗洞本身是几何，再叠一层假窗框会出现“双层窗”的错位。
+          // 只把玻璃做成真玻璃：深青灰、低粗糙度、吃环境反射。
+          m.color.setHex(0x54626d);
+          m.roughness = 0.14; m.metalness = 0.55;
+          m.envMap = ENV; m.envMapIntensity = 1.25;
+          m.needsUpdate = true;
+          return;
+        }
+        if(/^(grass|grassdk|hedge)$/i.test(n)){
+          m.userData.__qlook = 1; nGround++;
+          m.color.setHex(0xa8b78a);
+          m.map = T_GRASS; m.bumpMap = null;
+          m.needsUpdate = true;
+          qinject(m,'grass');
+          return;
+        }
+        if(/^citygnd$/i.test(n)){
+          m.userData.__qlook = 1; nGround++;
+          m.color.setHex(0x9a9e92); m.roughness = 0.98;
+          m.map = T_GROUND; m.bumpMap = qgray(T_GROUND); m.bumpScale = 0.05;
+          qinject(m,'ground');
+          m.needsUpdate = true;
+          return;
+        }
+        if(/roof|solar/i.test(n)){
+          m.userData.__qlook = 1; nWall++;
+          if(!m.map){ m.map = T_GROUND; m.needsUpdate = true; }
+          if(m.roughness !== undefined && m.roughness > 0.6) m.roughness = Math.min(m.roughness, 0.78);
+          qinject(m,'wall');
+          return;
+        }
+        if(/^(leaf|tree|shrub|bush|foliage)/i.test(n)){
+          m.userData.__qlook = 1; nGround++;
+          const c = m.color.clone();
+          c.offsetHSL((Math.random()-0.5)*0.035, (Math.random()-0.5)*0.10, (Math.random()-0.5)*0.06);
+          m.color.copy(c);
+          qinject(m,'ground');
+          m.needsUpdate = true;
+          return;
+        }
+        if(WALL_RE.test(n)){
+          m.userData.__qlook = 1; nWall++;
+          // 墙面不贴平铺图（2m 一格的重复在近处一眼就穿），只挂世界空间脏污
+          qinject(m,'wall');
+          return;
+        }
+        if(GROUND_RE.test(n)){
+          m.userData.__qlook = 1; nGround++;
+          qinject(m,'ground');
+        }
+      });
+    });
+    console.log('[look] wall', nWall, 'glass', nGlass, 'ground', nGround);
+    window.__look = { apply: applyLook };
+  }
+  const qwait = ()=>{ if(MODEL_OK) applyLook(); else setTimeout(qwait, 150); };
+  qwait();
+
+  setTime(timeIdx, false);   // 用新光比重跑一次
+})();
 </script>
 </body>
 </html>
