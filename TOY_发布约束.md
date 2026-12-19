@@ -11,9 +11,12 @@ B 站 Toy 小游戏跑在受限沙箱里，和自建站点、WorkBuddy 国内托
 | WebSocket / MQTT 长连接 | `new WebSocket(...)`、`wss://` 地址 | 留言同步用的 `MqttLite`，连 `wss://broker.emqx.io:8084/mqtt` |
 | 站外 XHR / fetch | `fetch('https://<站外域名>/rest/v1/...')` 之类的 PostgREST / API 调用 | 留言持久化 `SYNC_HTTP`，三处 `fetch` 打站外数据库 |
 | 外链 | 页面内跳站外的链接、外链脚本或资源 | — |
-| 用户生成文字输入 | 文本输入框 / `<textarea>`，且把输入内容显示到页面上 | 留言板输入框 `noteText`、留言气泡 `addNoteSprite` |
+| 用户生成文字输入 | 文本输入框 / `<textarea>`，且把输入内容显示到页面上 | 留言板输入框 `noteText`、留言气泡 `addNoteSprite`、`helloName` 进校园问名字框 |
+| 文本输入未接内容检测 SDK | 页面有 `<input type="text">` 却没调用 `toy.checkInputSafety()` | 2026-12-20 的 v127987 被驳回：`input_safety_sdk_missing`，回执"未接入玩家输入内容检测 SDK" |
 
 本地静态资源请求（`campus_meta.json`、`./notes.json`、`assets/*.glb`、`vendor/`）不算站外请求，照常保留。
+
+**只要包里还留着文本输入框（哪怕只是本地搜索建筑名），就必须接入 Toy 输入安全 SDK**，否则审核按 `input_safety_sdk_missing` 直接驳回。当前包已在搜索框处接入 `toy.checkInputSafety()`（见 `index.html` 里的 `__toyCheckInput`），仅在 Toy 容器内生效，普通浏览器里静默跳过。新增任何输入框都照这个模式接。
 
 ## 二、留言功能只上这些平台
 
