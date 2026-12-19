@@ -128,6 +128,10 @@ npx wrangler@latest pages deploy ./_deploy_clean --project-name=nanwai-campus
 
 另有一个同名的 EdgeOne Pages 项目（`nanwai-campus`），默认域名有访问限制，自定义域名要等实名认证，不是线上实际入口，别对着它验收。
 
+### B 站 Toy
+
+Toy 里的版本和自建站点不是同一份包：Toy 沙箱禁止 WebSocket、站外请求、外链和用户留言输入框，所以留言功能只在自建域名与 WorkBuddy 上线，Toy 传的是剔除留言后的版本。打包与自查步骤见 [TOY_发布约束.md](TOY_发布约束.md)。
+
 ## 参与协作
 
 所有改动走分支加 Pull Request，不要直推 `main`。
