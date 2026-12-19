@@ -5,6 +5,8 @@
 
 仓库地址：<https://gitea.1536acef.top/silence/campus>
 
+> **先读 [TOY_发布约束.md](TOY_发布约束.md)**：B 站 Toy 禁止 WebSocket、站外请求、外链和用户留言输入框。往 `dist/index.html` 加这类东西，自建站点能跑，Toy 会被审核打回。`main` 里的 `dist/` 不是 Toy 包，传 Toy 前必须剔除留言模块。
+
 主分支 `main` 是线上版本。仓库维护者可以直接推送；**组员不要直推 `main`**，所有改动走分支加 Pull Request，哪怕只改一行文案。原因很简单：这个项目已经出现过一次“两个人各改一处，合并后互相覆盖”的事故。
 
 ## 一、先拿到代码
@@ -126,3 +128,11 @@ git push
 git status              # 暂存区里没有意外的文件
 git diff --stat origin/main   # 改动范围和你说的一致
 ```
+
+改了 `dist/index.html` 的，再跑一遍 Toy 红线自查（详情见 [TOY_发布约束.md](TOY_发布约束.md)）：
+
+```bash
+grep -nE "new WebSocket|wss://|/rest/v1/|<textarea|MqttLite|SYNC_HTTP|addNoteSprite|noteText" dist/index.html
+```
+
+有输出就说明 Toy 包会被打回，PR 描述里说明这是只上自建站点的功能、并告诉维护者打包时要剔除。
