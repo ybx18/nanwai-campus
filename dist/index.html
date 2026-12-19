@@ -5168,6 +5168,398 @@ addEventListener('pointerlockchange', ()=>{
     tipEl.style.opacity=0;
   }
 });
+
+/* ================= 天空与色彩：Preetham 大气散射天空 + ACES 胶片色调映射 =================
+   参考：
+   · three.js 官方 examples/jsm/objects/Sky.js（r169，MIT）：Preetham 解析天空模型 + 太阳盘，
+     官方示例配的就是 ACESFilmic + 低曝光，这里沿用同一套参数语义
+   · 校园航拍逐帧（_aerial_bili/annotated）：天顶蓝 → 地平线灰白霾；白墙中性偏暖、
+     背光面泛天光的蓝；草地深绿、跑道橙红
+   管线：
+   ① 离屏目标改 RGBA16F（HDR）。原来 UnsignedByte 在色调映射之前就把高光截死在 1.0，
+      白墙一晒太阳就一片死白，没有滚降；
+   ② 调色 pass 里先 ACESFilmic 色调映射再转 sRGB，然后才在显示空间做白平衡 / 对比 /
+      自然饱和度 / 分离色调；
+   ③ 天空换成 Preetham 散射天空，太阳方向直接取各时段的 sp（低角度自然出橙红晚霞）；
+   ④ 用当前时段的天空生成 PMREM 环境贴图，玻璃 / 金属 / 光伏板反射的是天，不再是白盒子。
+   关闭：地址栏加 ?sky=0（整段不执行，回到回滚后的原始观感）
+*/
+const QSKY = new URLSearchParams(location.search).get('sky') !== '0';
+if(QSKY) (()=>{
+  /* ---------- 0. 每个时段的天空参数 ----------
+     turb 浊度、ray 瑞利、mie 米氏系数（霾）、g 米氏前向散射、night 夜色权重、gain 亮度
+     sat 饱和度（Preetham 经 ACES 后会发灰，这里拉回清透的蓝）
+     hazePow / hazeAmt 地平线霾的收窄程度与强度；hzCool 背阳侧霾色，hzWarm 朝阳侧霾色
+     （霾色是「色调映射前」的线性值，由目标显示色反推 ACES 得到） */
+  const QSKY_T = [
+    // 0 晨：太阳 9°，薄霾、金橙晨霞
+    { turb: 6.0, ray: 2.5, mie: 0.006, g: 0.80, gain: 0.20, sat: 1.50, night: 0.0,
+      hazePow: 5.0, hazeAmt: 0.85, hzCool: [0.3600, 0.4635, 0.7545], hzWarm: [1.5379, 0.4331, 0.2100] },
+    // 1 日：太阳 53°，天顶清蓝、地平线亮白霾
+    { turb: 2.0, ray: 2.5, mie: 0.003, g: 0.80, gain: 0.1632, sat: 1.85, night: 0.0,
+      hazePow: 5.0, hazeAmt: 0.85, hzCool: [0.3482, 0.5309, 1.0155], hzWarm: [1.0155, 0.8269, 0.5649] },
+    // 2 昏：太阳 6°，紫调天顶 + 金橙晚霞
+    { turb: 6.0, ray: 2.5, mie: 0.006, g: 0.82, gain: 0.20, sat: 1.50, night: 0.0,
+      hazePow: 4.5, hazeAmt: 0.80, hzCool: [0.2866, 0.2320, 0.3311], hzWarm: [1.8642, 0.2723, 0.1373] },
+    // 3 夜：深蓝夜空
+    { turb: 2.0, ray: 1.0, mie: 0.005, g: 0.80, gain: 1.00, sat: 1.00, night: 1.0,
+      hazePow: 6.0, hazeAmt: 0.00, hzCool: [0, 0, 0], hzWarm: [0, 0, 0] }
+  ];
+
+  /* ---------- 1. HDR 离屏目标 ---------- */
+  const qgl = renderer.getContext();
+  const QHDR = !!(renderer.capabilities.isWebGL2 &&
+    (qgl.getExtension('EXT_color_buffer_float') || qgl.getExtension('EXT_color_buffer_half_float')));
+  const _qBuildTarget = buildTarget;
+  buildTarget = function(){
+    _qBuildTarget();
+    if(!QHDR || !gradeRT) return;
+    const w = gradeRT.width, h = gradeRT.height, s = gradeRT.samples;
+    gradeRT.dispose();
+    gradeRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: s, depthBuffer: true });
+    gradeRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
+    gradeRT.texture.minFilter = THREE.LinearFilter;
+    gradeRT.texture.magFilter = THREE.LinearFilter;
+    gradeMat.uniforms.tDiffuse.value = gradeRT.texture;
+    gradeMat.uniforms.uRes.value.set(w, h);
+  };
+
+  /* ---------- 2. 天空：Preetham 散射（three.js Sky.js r169 移植，MIT） ---------- */
+  const QSKY_VS = `
+    uniform vec3 sunPosition;
+    uniform float rayleigh;
+    uniform float turbidity;
+    uniform float mieCoefficient;
+    uniform vec3 up;
+    varying vec3 vWorldPosition;
+    varying vec3 vSunDirection;
+    varying float vSunfade;
+    varying vec3 vBetaR;
+    varying vec3 vBetaM;
+    varying float vSunE;
+    const float e = 2.71828182845904523536028747135266249775724709369995957;
+    const float pi = 3.141592653589793238462643383279502884197169;
+    const vec3 totalRayleigh = vec3( 5.804542996261093E-6, 1.3562911419845635E-5, 3.0265902468824876E-5 );
+    const vec3 MieConst = vec3( 1.8399918514433978E14, 2.7798023919660528E14, 4.0790479543861094E14 );
+    const float cutoffAngle = 1.6110731556870734;
+    const float steepness = 1.5;
+    const float EE = 1000.0;
+    float sunIntensity( float zenithAngleCos ) {
+      zenithAngleCos = clamp( zenithAngleCos, -1.0, 1.0 );
+      return EE * max( 0.0, 1.0 - pow( e, -( ( cutoffAngle - acos( zenithAngleCos ) ) / steepness ) ) );
+    }
+    vec3 totalMie( float T ) {
+      float c = ( 0.2 * T ) * 10E-18;
+      return 0.434 * c * MieConst;
+    }
+    void main() {
+      vec4 worldPosition = modelMatrix * vec4( position, 1.0 );
+      vWorldPosition = worldPosition.xyz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+      gl_Position.z = gl_Position.w;
+      vSunDirection = normalize( sunPosition );
+      vSunE = sunIntensity( dot( vSunDirection, up ) );
+      vSunfade = 1.0 - clamp( 1.0 - exp( ( sunPosition.y / 450000.0 ) ), 0.0, 1.0 );
+      float rayleighCoefficient = rayleigh - ( 1.0 * ( 1.0 - vSunfade ) );
+      vBetaR = totalRayleigh * rayleighCoefficient;
+      vBetaM = totalMie( turbidity ) * mieCoefficient;
+    }`;
+  const QSKY_FS = `
+    varying vec3 vWorldPosition;
+    varying vec3 vSunDirection;
+    varying float vSunfade;
+    varying vec3 vBetaR;
+    varying vec3 vBetaM;
+    varying float vSunE;
+    uniform float mieDirectionalG;
+    uniform vec3 up;
+    uniform float uNight;
+    uniform float uGain;
+    uniform float uSkySat;
+    uniform float uHazePow;
+    uniform float uHazeAmt;
+    uniform vec3 uHzCool;
+    uniform vec3 uHzWarm;
+    const float pi = 3.141592653589793238462643383279502884197169;
+    const float rayleighZenithLength = 8.4E3;
+    const float mieZenithLength = 1.25E3;
+    const float sunAngularDiameterCos = 0.999956676946448443553574619906976478926848692873900859324;
+    const float THREE_OVER_SIXTEENPI = 0.05968310365946075;
+    const float ONE_OVER_FOURPI = 0.07957747154594767;
+    float rayleighPhase( float cosTheta ) { return THREE_OVER_SIXTEENPI * ( 1.0 + pow( cosTheta, 2.0 ) ); }
+    float hgPhase( float cosTheta, float g ) {
+      float g2 = pow( g, 2.0 );
+      float inverse = 1.0 / pow( 1.0 - 2.0 * g * cosTheta + g2, 1.5 );
+      return ONE_OVER_FOURPI * ( ( 1.0 - g2 ) * inverse );
+    }
+    float qhash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+    void main() {
+      vec3 direction = normalize( vWorldPosition - cameraPosition );
+      float zenithAngle = acos( max( 0.0, dot( up, direction ) ) );
+      float inverse = 1.0 / ( cos( zenithAngle ) + 0.15 * pow( 93.885 - ( ( zenithAngle * 180.0 ) / pi ), -1.253 ) );
+      float sR = rayleighZenithLength * inverse;
+      float sM = mieZenithLength * inverse;
+      vec3 Fex = exp( -( vBetaR * sR + vBetaM * sM ) );
+      float cosTheta = dot( direction, vSunDirection );
+      float rPhase = rayleighPhase( cosTheta * 0.5 + 0.5 );
+      vec3 betaRTheta = vBetaR * rPhase;
+      float mPhase = hgPhase( cosTheta, mieDirectionalG );
+      vec3 betaMTheta = vBetaM * mPhase;
+      vec3 Lin = pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * ( 1.0 - Fex ), vec3( 1.5 ) );
+      Lin *= mix( vec3( 1.0 ), pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * Fex, vec3( 1.0 / 2.0 ) ), clamp( pow( 1.0 - dot( up, vSunDirection ), 5.0 ), 0.0, 1.0 ) );
+      vec3 L0 = vec3( 0.1 ) * Fex;
+      float sundisk = smoothstep( sunAngularDiameterCos, sunAngularDiameterCos + 0.00002, cosTheta );
+      L0 += ( vSunE * 19000.0 * Fex ) * sundisk;
+      vec3 texColor = ( Lin + L0 ) * 0.04 + vec3( 0.0, 0.0003, 0.00075 );
+      vec3 retColor = pow( texColor, vec3( 1.0 / ( 1.2 + ( 1.2 * vSunfade ) ) ) );
+      /* 亮度归一 → 饱和度：Preetham 经 ACES 后偏灰，航拍里的天是清透的蓝 */
+      float ql = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
+      retColor = max( mix( vec3( ql ), retColor, uSkySat ), 0.0 ) * uGain;
+      /* 地平线霾：视线越贴地平线越接近霾色；朝太阳方位一侧从冷白过渡到暖色（晨昏出霞） */
+      vec2 hd = normalize( direction.xz + vec2( 1e-5 ) );
+      vec2 hs = normalize( vSunDirection.xz + vec2( 1e-5 ) );
+      float sw = pow( clamp( dot( hd, hs ) * 0.5 + 0.5, 0.0, 1.0 ), 2.2 );
+      vec3 hazeCol = mix( uHzCool, uHzWarm, sw );
+      float hzK = pow( clamp( 1.0 - max( direction.y, 0.0 ), 0.0, 1.0 ), uHazePow ) * uHazeAmt;
+      retColor = mix( retColor, hazeCol, hzK );
+      /* 夜：太阳落到地平线以下后 Preetham 给出近乎全黑，这里叠一层深蓝夜色（天顶深、地平线稍亮） */
+      vec3 nightSky = mix( vec3( 0.027, 0.046, 0.094 ), vec3( 0.013, 0.027, 0.065 ), clamp( direction.y * 1.5, 0.0, 1.0 ) );
+      retColor = mix( retColor, nightSky, uNight );
+      retColor += ( qhash( gl_FragCoord.xy ) - 0.5 ) / 255.0;   // 抖动：消掉天空渐变的色带
+      gl_FragColor = vec4( max( retColor, 0.0 ), 1.0 );
+    }`;
+
+  skyMat.uniforms.turbidity = { value: 3.0 };
+  skyMat.uniforms.rayleigh = { value: 1.8 };
+  skyMat.uniforms.mieCoefficient = { value: 0.004 };
+  skyMat.uniforms.mieDirectionalG = { value: 0.80 };
+  skyMat.uniforms.sunPosition = { value: new THREE.Vector3(0.47, 0.80, 0.38) };
+  skyMat.uniforms.up = { value: new THREE.Vector3(0, 1, 0) };
+  skyMat.uniforms.uNight = { value: 0.0 };
+  skyMat.uniforms.uGain = { value: 1.0 };
+  skyMat.uniforms.uSkySat = { value: 1.0 };
+  skyMat.uniforms.uHazePow = { value: 5.0 };
+  skyMat.uniforms.uHazeAmt = { value: 0.0 };
+  skyMat.uniforms.uHzCool = { value: new THREE.Vector3(0, 0, 0) };
+  skyMat.uniforms.uHzWarm = { value: new THREE.Vector3(0, 0, 0) };
+  skyMat.vertexShader = QSKY_VS;
+  skyMat.fragmentShader = QSKY_FS;
+  skyMat.needsUpdate = true;
+
+  /* ---------- 3. 调色：ACES 胶片曲线 + 白平衡 / 自然饱和度 ---------- */
+  gradeMat.uniforms.uVib = { value: 0 };
+  gradeMat.uniforms.uWB = { value: new THREE.Vector3(1, 1, 1) };
+  gradeMat.fragmentShader = `
+    precision highp float;
+    uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uTime;
+    uniform float uExp,uCon,uSat,uGam,uVig,uGrain,uAb,uBloom,uMix,uS,uEdge,uVib;
+    uniform vec3 uSh,uHi,uWB;
+    varying vec2 vUv;
+
+    vec3 toSRGB(vec3 c){
+      c = max(c, 0.0);
+      return mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4)) - 0.055, step(vec3(0.0031308), c));
+    }
+    // three.js ACESFilmicToneMapping 同款：RRT+ODT 拟合，高光滚降而不是一刀切
+    vec3 rrtFit(vec3 v){
+      vec3 a = v*(v + 0.0245786) - 0.000090537;
+      vec3 b = v*(0.983729*v + 0.4329510) + 0.238081;
+      return a/b;
+    }
+    vec3 aces(vec3 col){
+      const mat3 inM = mat3(0.59719,0.07600,0.02840, 0.35458,0.90834,0.13383, 0.04823,0.01566,0.83777);
+      const mat3 outM = mat3(1.60475,-0.10208,-0.00327, -0.53108,1.10813,-0.07276, -0.07367,-0.00605,1.07602);
+      col *= uExp / 0.6;
+      col = inM * col;
+      col = rrtFit(col);
+      col = outM * col;
+      return clamp(col, 0.0, 1.0);
+    }
+    vec3 scurve(vec3 x, float k){
+      x = clamp(x, 0.0, 1.0);
+      vec3 s = x*x*(3.0 - 2.0*x);
+      return mix(x, s, k);
+    }
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453123); }
+
+    void main(){
+      vec2 uv = vUv, d = uv-0.5;
+      float r2 = dot(d,d), r = sqrt(r2);
+      vec2 px = 1.0/uRes;
+
+      // 边缘轻微色散
+      float ab = uAb * r2;
+      vec3 lin;
+      lin.r = texture2D(tDiffuse, uv + d*ab).r;
+      lin.g = texture2D(tDiffuse, uv).g;
+      lin.b = texture2D(tDiffuse, uv - d*ab).b;
+
+      // 边缘柔化
+      float eb = smoothstep(0.34, 0.94, r*1.32) * uEdge;
+      if(eb > 0.002){
+        float rr = (0.9 + 2.4*eb);
+        vec3 s1 = texture2D(tDiffuse, uv + vec2( 1.0, 0.6)*px*rr).rgb;
+        vec3 s2 = texture2D(tDiffuse, uv + vec2(-1.0, 0.6)*px*rr).rgb;
+        vec3 s3 = texture2D(tDiffuse, uv + vec2( 0.6,-1.0)*px*rr).rgb;
+        vec3 s4 = texture2D(tDiffuse, uv + vec2(-0.6,-1.0)*px*rr).rgb;
+        lin = mix(lin, (s1+s2+s3+s4)*0.25, eb*0.85);
+      }
+
+      // 高光光晕的采样（HDR 线性）
+      vec3 bl = texture2D(tDiffuse, uv + vec2( 1.6, 1.1)*px).rgb
+              + texture2D(tDiffuse, uv + vec2(-1.4, 1.6)*px).rgb
+              + texture2D(tDiffuse, uv + vec2( 1.2,-1.7)*px).rgb
+              + texture2D(tDiffuse, uv + vec2(-1.8,-1.2)*px).rgb;
+      bl *= 0.25;
+
+      // ① HDR → 曝光 → ACES 胶片曲线 → sRGB
+      vec3 base = toSRGB(aces(lin));
+      vec3 c = base;
+      // ② 白平衡（显示空间三通道增益）
+      c *= uWB;
+      // ③ 对比 + 胶片 S 曲线
+      c = (c - 0.45) * uCon + 0.45;
+      c = scurve(c, uS);
+      // ④ 高光光晕：线性亮度超过 1 才溢光
+      float blL = dot(bl, vec3(0.2126, 0.7152, 0.0722));
+      float bw = smoothstep(0.9, 1.9, blL);
+      c += vec3(1.0, 0.86, 0.66) * bw * uBloom * 0.5;
+      // ⑤ 饱和度 + 自然饱和度（已经很艳的颜色少补，避免草地发荧光）
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(l), c, uSat);
+      float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+      float satNow = mx > 0.001 ? (mx - mn) / mx : 0.0;
+      c = mix(vec3(l), c, 1.0 + uVib * (1.0 - satNow));
+      // ⑥ 分离色调：暗部偏冷（天光），高光偏暖（太阳）
+      c += uSh * (1.0 - smoothstep(0.0, 0.62, l));
+      c += uHi * smoothstep(0.42, 1.0, l);
+      c = pow(max(c, 0.0), vec3(uGam));
+      // ⑦ 暗角
+      float v = smoothstep(1.06, 0.16, r*1.28);
+      c *= mix(1.0, v, uVig);
+      c = mix(base, c, uMix);
+      // ⑧ 胶片颗粒
+      float n = hash(uv*uRes + fract(uTime*0.37)*vec2(53.0,29.0)) - 0.5;
+      c += n * uGrain * uMix * (0.45 + 0.55*(1.0-l));
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+    }
+  `;
+  gradeMat.needsUpdate = true;
+
+  /* ---------- 4. 四时段调色参数（曝光 / 对比 / 白平衡 / 色调） ---------- */
+  const QGRADE = [
+    // 0 晨：暖调晨光，暗部留一点蓝
+    {exp:0.90, con:1.04, sat:1.02, vib:0.16, gam:1.00, vig:0.26, grain:0.014, ab:0.00060, bloom:0.24, s:0.30, edge:0.50,
+     wb:[1.05, 1.00, 0.94], sh:[-0.002, 0.000, 0.024], hi:[0.060, 0.034, 0.006]},
+    // 1 日：中性日光，白墙不发黄
+    {exp:1.05, con:1.07, sat:1.03, vib:0.16, gam:1.00, vig:0.22, grain:0.012, ab:0.00050, bloom:0.16, s:0.34, edge:0.45,
+     wb:[1.00, 1.00, 1.00], sh:[-0.006, -0.002, 0.028], hi:[0.010, 0.007, 0.002]},
+    // 2 昏：金橙晚霞
+    {exp:0.96, con:1.06, sat:1.06, vib:0.16, gam:1.00, vig:0.30, grain:0.014, ab:0.00070, bloom:0.30, s:0.32, edge:0.50,
+     wb:[1.05, 0.99, 0.93], sh:[0.004, 0.004, 0.030], hi:[0.085, 0.044, 0.006]},
+    // 3 夜：压冷
+    {exp:0.92, con:1.08, sat:0.98, vib:0.10, gam:1.02, vig:0.40, grain:0.020, ab:0.00090, bloom:0.45, s:0.36, edge:0.60,
+     wb:[0.95, 1.00, 1.08], sh:[0.000, 0.010, 0.040], hi:[0.045, 0.030, 0.012]}
+  ];
+  QGRADE.forEach((g, i)=>Object.assign(GRADE[i], g));
+
+  const _qApplyGrade = applyGrade;
+  applyGrade = function(i){
+    _qApplyGrade(i);
+    const g = GRADE[((i % 4) + 4) % 4];
+    gradeMat.uniforms.uVib.value = g.vib || 0;
+    gradeMat.uniforms.uWB.value.set(g.wb[0], g.wb[1], g.wb[2]);
+  };
+
+  /* ---------- 5. 天空环境贴图（PMREM） ---------- */
+  const envMat = skyMat.clone();
+  const envMesh = new THREE.Mesh(new THREE.SphereGeometry(5, 32, 16), envMat);
+  const envScene = new THREE.Scene();
+  envScene.add(envMesh);
+  const envCache = {};
+
+  function qSetSky(mat, t){
+    const T = TIMES[t], C = QSKY_T[t];
+    mat.uniforms.turbidity.value = C.turb;
+    mat.uniforms.rayleigh.value = C.ray;
+    mat.uniforms.mieCoefficient.value = C.mie;
+    mat.uniforms.mieDirectionalG.value = C.g;
+    mat.uniforms.uNight.value = C.night;
+    mat.uniforms.uGain.value = C.gain;
+    mat.uniforms.uSkySat.value = C.sat;
+    mat.uniforms.uHazePow.value = C.hazePow;
+    mat.uniforms.uHazeAmt.value = C.hazeAmt;
+    mat.uniforms.uHzCool.value.set(C.hzCool[0], C.hzCool[1], C.hzCool[2]);
+    mat.uniforms.uHzWarm.value.set(C.hzWarm[0], C.hzWarm[1], C.hzWarm[2]);
+    const v = mat.uniforms.sunPosition.value;
+    if(C.night > 0) v.set(0.35, -0.22, 0.30).normalize();
+    else v.set(T.sp[0], T.sp[1], T.sp[2]).normalize();
+  }
+  function qSkyEnv(t){
+    if(!envCache[t]){
+      qSetSky(envMat, t);
+      envCache[t] = pmrem.fromScene(envScene, 0.04);
+    }
+    return envCache[t].texture;
+  }
+  function qUseEnv(tex){
+    if(!tex) return;
+    scene.traverse(o=>{
+      if(!o.isMesh || !o.material) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      for(const m of ms){
+        if(!m || !m.isMeshStandardMaterial) continue;
+        if(m.envMap && m.envMap !== tex){ m.envMap = tex; }
+      }
+    });
+  }
+
+  /* ---------- 6. 接管 setTime ---------- */
+  /* 白天把太阳光从暖黄 0xfff2d8 拉回中性白：ACES 让它暖到白墙发米黄；
+     同时把半球光的地面反弹色从橄榄绿换成中性灰（原 0x6a7358 会把暗部染黄绿） */
+  const QLIGHT = [
+    null,
+    { sun: 0xfffaf3, hemi: 0xdce9f7, gnd: 0x8a8f88, si: 2.80, hi: 0.50, ai: 0.08 },
+    null,
+    null
+  ];
+  function qApplyTime(t){
+    qSetSky(skyMat, t);
+    const C = QSKY_T[t], L = QLIGHT[t];
+    if(L){
+      sun.color.setHex(L.sun);
+      hemi.color.setHex(L.hemi);
+      hemi.groundColor.setHex(L.gnd);
+      // 光比：太阳更足、天光/环境光更少 → 背光面压下来、阴影更实，接近航拍的高反差晴日
+      sun.intensity = L.si; hemi.intensity = L.hi; amb.intensity = L.ai;
+    }
+    if(C.hazeAmt > 0){
+      // 远处雾色取地平线霾色，让地面远端的淡出与天空地平线无缝
+      const a = 0.42;
+      scene.fog.color.setRGB(
+        C.hzCool[0]*(1-a) + C.hzWarm[0]*a,
+        C.hzCool[1]*(1-a) + C.hzWarm[1]*a,
+        C.hzCool[2]*(1-a) + C.hzWarm[2]*a);
+    }
+    orb.visible = false;            // 太阳盘交给天空着色器画（带光晕、大小接近真实视角）
+    try{ qUseEnv(qSkyEnv(t)); }catch(e){ console.warn('[sky] env', e); }
+  }
+  const _qSetTime = setTime;
+  setTime = function(i, sync){
+    _qSetTime(i, sync);
+    qApplyTime(timeIdx);
+  };
+
+  /* ---------- 7. 启动 ---------- */
+  buildTarget();                    // 用 HDR 目标重建一次（原目标在 applyQuality 里建过）
+  setTime(timeIdx, false);
+
+  window.__sky = { state(){ return { on:true, hdr:QHDR, time:timeIdx, turb:QSKY_T[timeIdx].turb, ray:QSKY_T[timeIdx].ray }; } };
+
+  // 模型是异步载入的：paint() 里会重新把 envMap 指回 RoomEnvironment，载入完成后换回天空环境
+  const qWaitModel = ()=>{ if(MODEL_OK) qUseEnv(qSkyEnv(timeIdx)); else setTimeout(qWaitModel, 200); };
+  qWaitModel();
+})();
 </script>
 </body>
 </html>
