@@ -226,6 +226,40 @@
   #bag.on ~ #toast{top:auto;bottom:24px;transform:translateX(-50%) translateY(6px)}
   #bag.on ~ #toast.on{transform:translateX(-50%) translateY(0)}
 
+  /* 足球射门：中圈那颗球、点球点、球门和守门员 */
+  #shootHud{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:44;
+    display:none;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;
+    background:var(--glass-hi);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    box-shadow:var(--lift);font-size:12.5px;color:var(--ink);white-space:nowrap}
+  body.shoot #shootHud{display:flex}
+  #shootHud b{font-weight:700;color:#0a7a55;font-variant-numeric:tabular-nums}
+  #shootHud .shdiv{width:1px;height:12px;background:rgba(17,19,22,.14)}
+  #shootExit{position:fixed;right:18px;bottom:22px;z-index:45;display:none;
+    padding:11px 18px;border-radius:999px;border:1px solid rgba(17,19,22,.10);
+    background:var(--glass-hi);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    box-shadow:var(--lift);font:600 13px/1 var(--font,system-ui);color:var(--ink);cursor:pointer}
+  body.shoot #shootExit{display:block}
+  #shootExit i{font-style:normal;color:var(--ink3);font-size:11px;margin-left:6px}
+  #shootMsg{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.88);z-index:44;
+    font:700 34px/1.1 var(--font,system-ui);letter-spacing:.04em;color:#fff;opacity:0;pointer-events:none;
+    text-shadow:0 2px 20px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.35);
+    transition:opacity .18s,transform .34s cubic-bezier(.34,1.4,.64,1);white-space:nowrap}
+  #shootMsg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #shootMsg.goal{color:#7dffc0}
+  #shootMsg.save{color:#ffd166}
+  #shootMsg.miss{color:#dbe2ea}
+  #shootFade{position:fixed;inset:0;z-index:43;background:#07090c;opacity:0;pointer-events:none}
+  body.shoot #compass,body.shoot #searchwrap,body.shoot #mapwrap,body.shoot #badges,body.shoot #bagBtn,
+  body.shoot #hint,body.shoot #fps,body.shoot #moreb,body.shoot #more,
+  body.shoot #crosshair,body.shoot #tip,body.shoot #joy,body.shoot #joyR,
+  body.shoot #clock,body.shoot #jumpBtn,body.shoot #runBtn,body.shoot #hotbar,body.shoot #bag,
+  body.shoot #card{display:none!important}
+  @media (max-width:760px){
+    #shootMsg{font-size:25px}
+    #shootHud{font-size:11.5px;padding:7px 13px;gap:8px}
+    #shootExit{padding:12px 16px;font-size:12.5px;bottom:18px;right:14px}
+  }
+
   /* 建筑卡 */
   #card{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:34;
     width:min(360px,calc(100vw - 40px));padding:20px 22px 18px;border-radius:26px;
@@ -707,6 +741,10 @@ body.ready #clock{opacity:1}
   <div id="dronebar"><i></i></div>
 </div>
 <div id="toast"></div>
+<div id="shootHud"><span>点球门上要打的位置</span><span class="shdiv"></span><span>进球 <b id="shGoals">0</b> / <b id="shShots">0</b></span></div>
+<button id="shootExit">退出射门<i>Esc</i></button>
+<div id="shootMsg"></div>
+<div id="shootFade"></div>
 
 <div id="more">
   <div class="tgrid">
@@ -722,6 +760,7 @@ body.ready #clock{opacity:1}
     <button class="mitem" id="mfly">无人机模式 <i>V</i></button>
     <button class="mitem" id="maudio">环境音 <i id="audiolab">开</i></button>
     <button class="mitem" id="mrain">下一阵雨 <i></i></button>
+    <button class="mitem" id="msnow">下一场雪 <i>K</i></button>
     <button class="mitem" id="mshare">复制视角链接 <i>L</i></button>
     <button class="mitem" id="mqual">画质 <i id="qlab">高</i></button>
     <button class="mitem" id="mhelp">按键说明 <i>?</i></button>
@@ -770,6 +809,7 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>环视</div><div><kbd>鼠标</kbd></div></div>
   <div class="krow"><div>切换奔跑（走路的两倍，手机点右下「跑」）</div><div><kbd>J</kbd> <span>或按住 Shift</span></div></div>
   <div class="krow"><div>跳一下（手机右下「跳」）</div><div><kbd>空格</kbd></div></div>
+  <div class="krow"><div>下一场雪（再按一次雪停）</div><div><kbd>K</kbd></div></div>
   <div class="krow"><div>第一 / 第三人称</div><div><kbd>C</kbd></div></div>
   <div class="krow"><div>回到校前广场</div><div><kbd>R</kbd></div></div>
   <div class="krow"><div>飞起来看（大疆模式）</div><div><kbd>V</kbd></div></div>
@@ -786,6 +826,7 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>拍照模式内：快门 / 切滤镜 / 构图线</div><div><kbd>空格</kbd> <kbd>1-5</kbd> <kbd>G</kbd></div></div>
   <div class="krow"><div>打开背包（物品栏）</div><div><kbd>Tab</kbd></div></div>
   <div class="krow"><div>换手里拿的东西（也可滚轮）</div><div><kbd>1-4</kbd> <kbd>滚轮</kbd></div></div>
+  <div class="krow"><div>射门（中圈那颗足球，点它开始）</div><div><kbd>点球</kbd> <span>手机点球上的牌子 · Esc 退出</span></div></div>
   <div class="krow"><div>看某栋楼的介绍</div><div><kbd>左键</kbd></div></div>
   <div class="krow"><div>点空地自动走过去</div><div><kbd>左键</kbd></div></div>
   <div class="krow"><div>关掉面板 / 放出鼠标</div><div><kbd>Esc</kbd></div></div>
@@ -908,9 +949,9 @@ if(hasTouch && !isTouch) document.body.classList.add('touch-capable');
 
 /* ================= 画质档位 ================= */
 const QS = {
-  high:{pr:1.8, shadow:4096, fogK:1.00, cloud:16, npc:99, rain:1400, nm:'高'},
-  mid: {pr:1.25,shadow:2048, fogK:0.85, cloud:10, npc:9,  rain:900,  nm:'中'},
-  low: {pr:1.0, shadow:1024, fogK:0.62, cloud:5,  npc:5,  rain:520,  nm:'低'}
+  high:{pr:1.8, shadow:4096, fogK:1.00, cloud:16, npc:99, rain:1400, snow:2600, nm:'高'},
+  mid: {pr:1.25,shadow:2048, fogK:0.85, cloud:10, npc:9,  rain:900,  snow:1600, nm:'中'},
+  low: {pr:1.0, shadow:1024, fogK:0.62, cloud:5,  npc:5,  rain:520,  snow:900,  nm:'低'}
 };
 /* 手机直接从中档起步：先按高档渲染一帧再降，用户会先看到一次明显卡顿 */
 let qLevel = isTouch ? 'mid' : 'high';
@@ -1522,6 +1563,11 @@ const SITE_INFO = {
 const keys={};
 addEventListener('keydown', e=>{
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(SG.on){                                   // 射门时按键只认 Esc，别的都不许乱动
+    if(e.code==='Escape'){ e.preventDefault(); endShootGame(); }
+    else if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+    return;
+  }
   keys[e.code]=true;
   if(e.code==='KeyR'){ if(flying && drone.on) droneLand(); else if(!flying){ player.pos.copy(SPAWN); player.vel.set(0,0,0); jumpVy=0; onGround=true; toast('已回到校门口'); } }
   if(e.code==='KeyV') setFlying(!flying);
@@ -1537,6 +1583,7 @@ addEventListener('keydown', e=>{
     e.preventDefault();
     if(!e.repeat) toggleBagPanel();
   }
+  if(e.code==='KeyK'){ if(!e.repeat) setSnow(!snowing); }
   if(photoOn){
     if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) takePhoto(); }
     if(e.code==='KeyG'){ photoGridOn=!photoGridOn; applyPhotoGrid(); }
@@ -1634,6 +1681,11 @@ function resetSticks(){
 let mouseMoved=0, lockedOnDown=false;
 canvas.addEventListener('mousedown', e=>{
   if(!started || e.button!==0) return;
+  if(SG.on){
+    // 射门：按下只是记一下起点，抬手才算「点哪儿打哪儿」
+    mouseMoved=0; dragging=true; lastX=e.clientX; lastY=e.clientY;
+    return;
+  }
   if(photoOn){
     // 拍照模式：按下就进拖拽转视角，不申请指针锁定、也不点选建筑
     mouseMoved=0; dragging=true; lastX=e.clientX; lastY=e.clientY;
@@ -1652,6 +1704,11 @@ canvas.addEventListener('mousedown', e=>{
 });
 addEventListener('mouseup', e=>{
   if(e.button!==0) return;
+  if(SG.on){
+    const was=dragging; dragging=false;
+    if(was && mouseMoved<8) fbAimAt(e.clientX, e.clientY);
+    return;
+  }
   const wasDragging=dragging;
   dragging=false;
   if(!started || isTouch || !wasDragging) return;
@@ -1663,6 +1720,10 @@ addEventListener('mouseup', e=>{
   }
 });
 addEventListener('mousemove', e=>{
+  if(SG.on){
+    if(dragging){ mouseMoved+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY); lastX=e.clientX; lastY=e.clientY; }
+    return;
+  }
   if(document.pointerLockElement===canvas){
     player.yaw -= e.movementX*0.0022;
     player.pitch -= e.movementY*0.0020;
@@ -1701,6 +1762,8 @@ if(hasTouch){
       document.exitPointerLock();
     }
     for(const t of e.changedTouches){
+      if(tapV.id===null){ tapV.id=t.identifier; tapV.x=t.clientX; tapV.y=t.clientY; tapV.moved=0; }
+      if(SG.on) continue;                       // 射门时手指只用来瞄准
       if(flying && !photoOn && t.clientY < innerHeight*0.30 && lookTouchId===null){
         // 大疆云台俯仰：飞行时屏幕上方单独划一块，上下滑调镜头俯仰
         lookTouchId=t.identifier; lastX=t.clientX; lastY=t.clientY;
@@ -1718,6 +1781,11 @@ if(hasTouch){
   }, {passive:false});
   canvas.addEventListener('touchmove', e=>{
     for(const t of e.changedTouches){
+      if(t.identifier===tapV.id){
+        tapV.moved+=Math.abs(t.clientX-tapV.x)+Math.abs(t.clientY-tapV.y);
+        tapV.x=t.clientX; tapV.y=t.clientY;
+      }
+      if(SG.on) continue;
       if(t.identifier===joyId){
         const dx=t.clientX-joyStart.x, dy=t.clientY-joyStart.y;
         const lim=Math.max(34, (joy.getBoundingClientRect().width||112)*0.36);
@@ -1742,6 +1810,14 @@ if(hasTouch){
   const endTouch=e=>{
     if(e.cancelable) e.preventDefault();   // 触屏电脑别让 touchend 合成 click 去点选建筑
     for(const t of e.changedTouches){
+      if(t.identifier===tapV.id){
+        const tx=tapV.x, ty=tapV.y, moved=tapV.moved;
+        tapV.id=null;
+        if(moved<14){
+          if(SG.on) fbAimAt(tx, ty);
+          else if(fbPickBall(new THREE.Vector2((tx/innerWidth)*2-1, -(ty/innerHeight)*2+1))) startShootGame();
+        }
+      }
       if(t.identifier===joyId){ joyId=null; joyVec.x=joyVec.y=0; joyVec.active=false;
         knob.style.transform='translate(0,0)'; resetJoyBase(); }
       if(t.identifier===joyRId){ joyRId=null; joyRVec.x=joyRVec.y=0; joyRVec.active=false; knobR.style.transform='translate(0,0)'; }
@@ -2144,6 +2220,7 @@ let tipT=0;
 const lowV = new THREE.Vector2(0, -0.46);
 let lastHit=null;                 // 最近一次命中的交点，用来判断"脚下"还是"远处"
 function pickAt(ndc){
+  if(fbPickBall(ndc)) return 'ball';
   ray.setFromCamera(ndc, camera);
   const hits=ray.intersectObjects(scene.children, true);
   for(const h of hits){
@@ -2208,6 +2285,7 @@ const SITE_KEY={gate:'gate',plaza:'plaza',track:'track',courts:'courts',lake:'wa
 function shoot(ndc){
   const v = ndc || centerV;
   const id = pickAt(v) || (v===centerV ? pickAt(lowV) : null);
+  if(id==='ball'){ startShootGame(); return; }
   if(!id){
     const g = groundAt(v===centerV ? walkV : v);
     if(g) setWalkTarget(g.x, g.z);
@@ -4214,7 +4292,7 @@ function showHeld(){
   for(const k in heldMeshes) heldMeshes[k].visible=false;
   for(const k in fpMeshes) fpMeshes[k].visible=false;
   if(fpHand) fpHand.visible=false;
-  const ok=bagOn && !flying && !touring && !photoOn && HOT.sel>=0;
+  const ok=bagOn && !flying && !touring && !photoOn && !SG.on && HOT.sel>=0;
   const id0= ok ? HOT.slots[HOT.sel] : '';
   // 戴在身上的那一件不显示在手里（真要拿，selectHot 会先把它摘下来再拿）
   const id = (id0 && isWorn(id0)) ? '' : id0;
@@ -4525,6 +4603,7 @@ function makeRain(){
   return {pts:new THREE.Points(g,m),pos,spd,N};
 }
 function setRain(v){
+  if(v && snowing) setSnow(false);          // 雨雪不共存，谁后开谁说了算
   raining=v;
   if(raining){ if(!rainSys) rainSys=makeRain(); scene.add(rainSys.pts); toast('下雨了'); }
   else if(rainSys){ scene.remove(rainSys.pts); toast('雨停了'); }
@@ -4539,6 +4618,193 @@ function stepRain(dt){
     if(p[i*3+1]<0){ p[i*3]=player.pos.x+(Math.random()-0.5)*150; p[i*3+1]=45+Math.random()*16; p[i*3+2]=player.pos.z+(Math.random()-0.5)*150; }
   }
   rainSys.pts.geometry.attributes.position.needsUpdate=true;
+}
+
+/* ---------------- 雪天 ----------------
+   南昌冬天偶尔真会飘雪，所以做成能随手开关的一场雪，而不是第五个时段：
+   雪可以下在任何一个时段上（清晨的雪、黄昏的雪、夜里的雪都不一样）。
+   拆成三层：粒子 / 地面薄雪 / 天光雾色，缺一层就会觉得"只是在屏幕上撒白点"。
+   天光这层接到 Preetham 散射天空上：雪天要改的是散射参数（浊度、瑞利、霾色），
+   不是原来那组天顶/中天/地平线三色 uniform——那三个已经不再参与着色。 */
+const SNOW_SKY = [
+  // 晨雪：太阳还低，雪天只剩一层冷灰，云后透出一点金
+  {turb:12.0, ray:2.20, mie:0.014, g:0.74, gain:0.145, sat:0.30, night:0.0,
+   hazePow:5.0, hazeAmt:1.00, hzCool:[0.54,0.56,0.62], hzWarm:[0.78,0.68,0.56]},
+  // 日雪：天顶灰白、地平线亮灰，太阳只剩一团虚影
+  {turb:14.0, ray:2.30, mie:0.015, g:0.70, gain:0.160, sat:0.22, night:0.0,
+   hazePow:5.0, hazeAmt:1.00, hzCool:[0.60,0.64,0.70], hzWarm:[0.68,0.69,0.70]},
+  // 昏雪：暖调基本被吃掉，只剩脏紫灰
+  {turb:12.0, ray:2.00, mie:0.014, g:0.72, gain:0.145, sat:0.28, night:0.0,
+   hazePow:5.0, hazeAmt:1.00, hzCool:[0.42,0.40,0.46], hzWarm:[0.68,0.54,0.46]},
+  // 夜雪：天几乎不发光，靠雪面把一点点天光反上来
+  {turb:6.0, ray:0.80, mie:0.008, g:0.80, gain:0.90, sat:0.20, night:1.0,
+   hazePow:8.0, hazeAmt:0.45, hzCool:[0.08,0.10,0.15], hzWarm:[0.09,0.10,0.14]}
+];
+/* 退路用（地址栏 ?sky=0 时天空还是旧三色着色器） */
+const SNOW_TINT = [
+  {fog:0xc2ccd7, fn:150, ff:780, top:0x8296ac, mid:0xb7c1cc, bot:0xcdd5de, si:0.55, hemi:1.06, amb:0.30, cl:0.24}, // 晨雪
+  {fog:0xcbd5df, fn:170, ff:860, top:0x879bb0, mid:0xbcc5d0, bot:0xd2d9e0, si:0.62, hemi:1.10, amb:0.32, cl:0.26}, // 日雪
+  {fog:0xb2a7a9, fn:140, ff:760, top:0x6b7086, mid:0xb3a8aa, bot:0xd2c9c5, si:0.50, hemi:0.92, amb:0.28, cl:0.22}, // 昏雪
+  {fog:0x1b2431, fn:110, ff:620, top:0x0b1420, mid:0x1c2836, bot:0x0e1620, si:0.22, hemi:0.30, amb:0.10, cl:0.10}  // 夜雪
+];
+let snowing=false, snowSys=null, snowGround=null;
+
+function makeSnow(){
+  const N = QS[qLevel].snow;
+  const pos = new Float32Array(N*3), aSize = new Float32Array(N), aAlpha = new Float32Array(N);
+  const sy = new Float32Array(N), ph = new Float32Array(N), am = new Float32Array(N);
+  for(let i=0;i<N;i++){
+    pos[i*3]   = player.pos.x + (Math.random()-0.5)*56;
+    pos[i*3+1] = 0.4 + Math.random()*26;
+    pos[i*3+2] = player.pos.z + (Math.random()-0.5)*56;
+    // 一成多是大片雪花，其余小而密——全用同一个尺寸会像噪点
+    const big = Math.random() > 0.86;
+    aSize[i]  = big ? 0.30+Math.random()*0.18 : 0.11+Math.random()*0.10;
+    aAlpha[i] = big ? 0.78+Math.random()*0.22 : 0.55+Math.random()*0.35;
+    sy[i] = 0.75 + Math.random()*1.35;       // 落速 0.75~2.1 m/s，比雨慢一个量级才像雪
+    ph[i] = Math.random()*Math.PI*2;
+    am[i] = 0.35 + Math.random()*1.05;       // 横向飘移幅度
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aSize',  new THREE.BufferAttribute(aSize,1));
+  g.setAttribute('aAlpha', new THREE.BufferAttribute(aAlpha,1));
+  const m = new THREE.ShaderMaterial({
+    uniforms:{ uPix:{value:600} },
+    vertexShader:`
+      attribute float aSize; attribute float aAlpha;
+      uniform float uPix;
+      varying float vA;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position,1.0);
+        float d = -mv.z;
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = aSize * uPix / max(d, 0.25);
+        // 贴到镜头上的雪花直接淡掉，否则第一人称眼前会糊一片白
+        vA = aAlpha * smoothstep(0.28, 0.85, d);
+      }`,
+    fragmentShader:`
+      varying float vA;
+      void main(){
+        vec2 c = gl_PointCoord - 0.5;
+        float r = length(c);
+        if(r > 0.5) discard;
+        // 中心实、边缘虚，才有雪花那种毛边感
+        float a = smoothstep(0.5, 0.10, r) * vA;
+        gl_FragColor = vec4(1.0, 1.0, 1.0, a*0.92);
+      }`,
+    transparent:true, depthWrite:false
+  });
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false;
+  return {pts, mat:m, pos, aSize, aAlpha, sy, ph, am, N};
+}
+
+// 地面薄雪：一张随玩家走的径向渐变白盘。中心实、边缘全透明，
+// 所以看不出边界；跑道垫层比它高，垫层上照旧是原色，反而符合"刚扫过"的感觉。
+function makeSnowGround(){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g2 = cv.getContext('2d');
+  const rg = g2.createRadialGradient(128,128,6,128,128,126);
+  rg.addColorStop(0,   'rgba(255,255,255,0.92)');
+  rg.addColorStop(0.42,'rgba(255,255,255,0.62)');
+  rg.addColorStop(0.72,'rgba(255,255,255,0.24)');
+  rg.addColorStop(1,   'rgba(255,255,255,0)');
+  g2.fillStyle = rg; g2.beginPath(); g2.arc(128,128,126,0,Math.PI*2); g2.fill();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(
+    new THREE.CircleGeometry(72, 56),
+    new THREE.MeshBasicMaterial({ map:tex, color:0xeef3f8, transparent:true, opacity:0.34,
+      depthWrite:false, fog:true })
+  );
+  mesh.rotation.x = -Math.PI/2;
+  mesh.position.set(player.pos.x, 0.05, player.pos.z);
+  mesh.renderOrder = 1;
+  return mesh;
+}
+
+// 雪天的大气：把天光、雾、太阳一起压平压灰，饱和度收一点，鸟也躲起来
+function applySnowLight(){
+  applyGrade(timeIdx);
+  const s = SNOW_TINT[timeIdx];
+  scene.fog.color.setHex(s.fog); scene.fog.near = s.fn; scene.fog.far = s.ff * QS[qLevel].fogK;
+  // 天空：有 Preetham 就用散射参数，否则（?sky=0）退回旧的三色 uniform
+  if(window.__snowSky) window.__snowSky(timeIdx);
+  else {
+    skyMat.uniforms.top.value.setHex(s.top);
+    skyMat.uniforms.mid.value.setHex(s.mid);
+    skyMat.uniforms.bot.value.setHex(s.bot);
+  }
+  sun.intensity = s.si; hemi.intensity = s.hemi; amb.intensity = s.amb;
+  CLOUDS.visible = true;
+  CLOUD_MATS.forEach(m=>m.opacity = s.cl);
+  // 地面薄雪：夜里不能还是白天那种白，否则像铺了层塑料
+  if(snowGround){
+    const g = snowGround.material;
+    g.opacity = timeIdx===3 ? 0.20 : (timeIdx===2 ? 0.34 : 0.46);
+    g.color.setHex(timeIdx===3 ? 0x9fb2c8 : (timeIdx===2 ? 0xdfe3e8 : 0xf0f5fa));
+  }
+  BIRDS.forEach(b=>b.visible = false);
+  const u = gradeMat.uniforms;
+  u.uSat.value *= 0.84;                       // 雪天不该还是鲜艳的绿
+  u.uSh.value.setRGB(0.012, 0.022, 0.040);    // 暗部再推冷一点
+  u.uHi.value.setRGB(0.048, 0.052, 0.058);    // 高光去暖，雪面反光是灰白的
+}
+
+function setSnow(v){
+  v = !!v;
+  if(v === snowing) return;
+  snowing = v;
+  if(snowing){
+    if(raining) setRain(false);               // 雨雪不共存
+    if(!snowSys) snowSys = makeSnow();
+    scene.add(snowSys.pts);
+    if(!snowGround) snowGround = makeSnowGround();
+    scene.add(snowGround);
+    applySnowLight();
+    toast('下雪了');
+  }else{
+    if(snowSys) scene.remove(snowSys.pts);
+    if(snowGround) scene.remove(snowGround);
+    // 回到该时段原本的天光。走 __snowRestore 而不是 setTime，
+    // 免得 setTime 末尾再弹一条「已切换至…光」和「雪停了」叠在一起
+    if(window.__snowRestore) window.__snowRestore(timeIdx); else setTime(timeIdx, false);
+    toast('雪停了');
+  }
+  const btn = document.getElementById('msnow');
+  if(btn) btn.classList.toggle('act-on', snowing);
+}
+
+function stepSnow(dt){
+  if(!snowing || !snowSys) return;
+  const p = snowSys.pos, s = snowSys.sy, ph = snowSys.ph, am = snowSys.am, N = snowSys.N;
+  const t = performance.now()*0.001;
+  const px = player.pos.x, pz = player.pos.z, gy = player.pos.y - EYE;
+  for(let i=0;i<N;i++){
+    const j = i*3;
+    p[j+1] -= s[i]*dt;
+    p[j]   += Math.sin(t*0.85 + ph[i]) * am[i] * dt;
+    p[j+2] += Math.cos(t*0.70 + ph[i]*1.3) * am[i] * dt * 0.85;
+    // 落地、或者被玩家甩出 40 m 外，就抬回头顶重新落
+    if(p[j+1] < gy + 0.04 || Math.abs(p[j]-px) > 40 || Math.abs(p[j+2]-pz) > 40){
+      p[j]   = px + (Math.random()-0.5)*56;
+      p[j+1] = gy + 16 + Math.random()*14;
+      p[j+2] = pz + (Math.random()-0.5)*56;
+    }
+  }
+  snowSys.pts.geometry.attributes.position.needsUpdate = true;
+  // 点大小跟画布高度和当前 fov 挂钩，窗口缩放/进入拍照变焦都不会变胖变瘦
+  snowSys.mat.uniforms.uPix.value =
+    renderer.domElement.height / (2*Math.tan(THREE.MathUtils.degToRad(camera.fov)*0.5));
+  // 薄雪盘跟着脚下地面走：操场草皮比广场高一截，钉死在 y=0.05 会被整个盖住
+  if(snowGround){
+    snowGround.position.x = px;
+    snowGround.position.z = pz;
+    // 下限 0.18m：田径场草皮垫层(+0.13)、台阶(+0.19)都比码面高，
+    // 贴着 0 放会被整块地皮盖掉——半透明渐变盘抬十几厘米，肉眼看不出悬空
+    snowGround.position.y = Math.max(ringGroundY + 0.06, 0.18);
+  }
 }
 
 /* ---------------- 飞鸟 ---------------- */
@@ -4685,6 +4951,7 @@ document.addEventListener('click', e=>{
 document.getElementById('mfly').onclick=()=>{ moreEl.classList.remove('on'); setFlying(!flying); };
 document.getElementById('maudio').onclick=()=>{ audioToggle(); };
 document.getElementById('mrain').onclick=()=>{ moreEl.classList.remove('on'); setRain(!raining); };
+document.getElementById('msnow').onclick=()=>{ moreEl.classList.remove('on'); setSnow(!snowing); };
 document.getElementById('mhelp').onclick=()=>{ moreEl.classList.remove('on'); openPanel('help'); };
 document.getElementById('mpeople').onclick=()=>{ moreEl.classList.remove('on'); renderPeople(); openPanel('people'); };
 document.getElementById('mbook').onclick=()=>{ moreEl.classList.remove('on'); renderBook(); openPanel('book'); };
@@ -4707,6 +4974,7 @@ function applyQuality(){
   document.getElementById('qlab').textContent = q.nm;
   document.querySelectorAll('#qual .qrow button').forEach(b=>b.classList.toggle('on', b.dataset.q===qLevel));
   if(rainSys){ scene.remove(rainSys.pts); rainSys=null; if(raining){ rainSys=makeRain(); scene.add(rainSys.pts); } }
+  if(snowSys){ scene.remove(snowSys.pts); snowSys=null; if(snowing){ snowSys=makeSnow(); scene.add(snowSys.pts); } }
 }
 document.querySelectorAll('#qual .qrow button').forEach(b=>{
   b.onclick=()=>{ qLevel=b.dataset.q; applyQuality(); closePanel('qual'); toast('画质：'+QS[qLevel].nm); };
@@ -4795,7 +5063,7 @@ window.__dbg={
   state(){ return {
     pos:[+player.pos.x.toFixed(1),+player.pos.y.toFixed(1),+player.pos.z.toFixed(1)],
     yaw:+player.yaw.toFixed(2), pitch:+player.pitch.toFixed(2),
-    time:timeIdx, timeName:TIMES[timeIdx].name, flying, thirdPerson, avatarReady, camDist:+camDist.toFixed(2), touring, rain:raining,
+    time:timeIdx, timeName:TIMES[timeIdx].name, flying, thirdPerson, avatarReady, camDist:+camDist.toFixed(2), touring, rain:raining, snow:snowing,
     quality:qLevel, badges:badgeDone.size, blockers:blockers.length,
     modelOK:MODEL_OK, started, freeCam, photoOn, photoFilter:PHOTO_FILTERS[photoFilter].n, cam:(camera===camP?'p':(camera.type||'?')), tn:TICKN,
     keys:Object.keys(keys).filter(k=>keys[k]),
@@ -4821,6 +5089,374 @@ window.__dbg={
     camera=camP; camP.position.copy(player.pos); camP.rotation.set(player.pitch,player.yaw,0,'YXZ'); freeCam=true; }
 };
 
+/* ---------------- 足球：中圈那颗球，点它开始射门 ----------------
+   球一直待在中圈中点（球场白线的正中）。点它 → 面前 11 m 处升起一副球门和守门员，
+   球就在脚下，点球门上哪一点、球就往哪飞，守门员有 60% 的概率把球扑出去。
+   Esc 或右下「退出射门」回到原来的站位，球回到中圈。 */
+const FB = {
+  x: -72.1, z: -68.4,          // 中圈中点：内场 68×74，长轴沿 z
+  y: 0.128,                    // 草皮面高（tr_field 顶 0.11 + 割草纹）
+  goalX: -72.1,
+  goalZ: -79.4,                // 球门在球北侧 11 m：正好是点球点到门线的距离
+  goalW: 7.32, goalH: 2.44, goalD: 1.9,
+  standZ: -65.2,               // 站位：球南侧 3.2 m，正对球门
+  ballR: 0.115
+};
+
+/* 球皮：白底 + 黑五边形，远看就是一颗足球 */
+function fbBallTex(){
+  const c=document.createElement('canvas'); c.width=512; c.height=256;
+  const g=c.getContext('2d');
+  g.fillStyle='#f8f8f3'; g.fillRect(0,0,512,256);
+  const hex=(cx,cy,r,rot)=>{
+    g.beginPath();
+    for(let i=0;i<5;i++){ const a=rot+i*Math.PI*2/5;
+      const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      i?g.lineTo(x,y):g.moveTo(x,y); }
+    g.closePath();
+  };
+  g.fillStyle='#15181d';
+  const P=[[34,50],[126,36],[222,60],[318,34],[408,62],[494,96],
+           [74,152],[168,174],[262,146],[356,180],[448,158],
+           [18,210],[196,238],[300,224],[392,236]];
+  for(const [x,y] of P){ hex(x,y,29,(x*7+y*3)%100/100*6.28); g.fill(); }
+  g.strokeStyle='rgba(24,28,34,.10)'; g.lineWidth=2;
+  for(let i=0;i<10;i++){ g.beginPath(); g.arc(30+i*54,128,27,0,6.2832); g.stroke(); }
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  return t;
+}
+
+const fbBall=new THREE.Mesh(new THREE.SphereGeometry(FB.ballR,28,20),
+  new THREE.MeshStandardMaterial({map:fbBallTex(),roughness:.42,metalness:.03}));
+fbBall.position.set(FB.x, FB.y+FB.ballR, FB.z);
+fbBall.castShadow=true;
+fbBall.raycast=()=>{};                 // 拾取走自定义的光圈判定，远一点也点得中
+scene.add(fbBall);
+
+/* 地上一圈呼吸光，告诉人这儿能点 */
+const fbRing=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.026,8,36),
+  new THREE.MeshBasicMaterial({color:0x8ff0c8,transparent:true,opacity:.42,depthWrite:false,fog:false}));
+fbRing.rotation.x=-Math.PI/2;
+fbRing.position.set(FB.x, FB.y+0.02, FB.z);
+fbRing.raycast=()=>{};
+scene.add(fbRing);
+
+/* 球上方的牌子：手机上靠它找到这颗球 */
+function fbLabelSprite(){
+  const c=document.createElement('canvas'); c.width=420; c.height=110;
+  const g=c.getContext('2d');
+  g.fillStyle='rgba(252,252,254,.95)';
+  g.beginPath(); g.roundRect(4,8,412,92,46); g.fill();
+  g.strokeStyle='rgba(10,108,255,.22)'; g.lineWidth=2; g.stroke();
+  g.fillStyle='#0a7a55';
+  g.font='600 50px "Noto Sans SC",system-ui,sans-serif';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillText('足球 · 点我射门', 210, 55);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,opacity:.96});
+  const s=new THREE.Sprite(m);
+  s.scale.set(isTouch?3.10:2.55, isTouch?0.72:0.59, 1);
+  s.position.set(FB.x, FB.y+1.24, FB.z);
+  s.raycast=()=>{};
+  scene.add(s);
+  return s;
+}
+const fbLabel=fbLabelSprite();
+
+/* ---------- 球门 ---------- */
+const fbGoal=new THREE.Group();
+fbGoal.position.set(FB.goalX, FB.y, FB.goalZ);
+fbGoal.visible=false;
+scene.add(fbGoal);
+
+function fbNetTex(){
+  const c=document.createElement('canvas'); c.width=64; c.height=64;
+  const g=c.getContext('2d');
+  g.strokeStyle='rgba(255,255,255,.92)'; g.lineWidth=2;
+  g.beginPath(); g.moveTo(0,0); g.lineTo(0,64); g.moveTo(32,0); g.lineTo(32,64);
+  g.moveTo(0,0); g.lineTo(64,0); g.moveTo(0,32); g.lineTo(64,32); g.stroke();
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+(function buildGoal(){
+  const W=FB.goalW, H=FB.goalH, D=FB.goalD;
+  const post=new THREE.MeshStandardMaterial({color:0xf2f5f7,roughness:.38,metalness:.18});
+  const cyl=(r,len)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),post);
+    m.castShadow=true; m.receiveShadow=true; return m; };
+  const lp=cyl(0.058,H); lp.position.set(-W/2,H/2,0); fbGoal.add(lp);
+  const rp=cyl(0.058,H); rp.position.set( W/2,H/2,0); fbGoal.add(rp);
+  const cb=cyl(0.058,W+0.12); cb.rotation.z=Math.PI/2; cb.position.set(0,H,0); fbGoal.add(cb);
+  // 后框：高一点的盒子式网架，比斜撑好做也不容易穿帮
+  for(const s of [-1,1]){
+    const bp=cyl(0.045,H); bp.position.set(s*W/2,H/2,-D); fbGoal.add(bp);
+    const bot=cyl(0.04,D); bot.rotation.x=Math.PI/2; bot.position.set(s*W/2,0.05,-D/2); fbGoal.add(bot);
+    const top=cyl(0.04,D); top.rotation.x=Math.PI/2; top.position.set(s*W/2,H,-D/2); fbGoal.add(top);
+  }
+  const bb=cyl(0.045,W+0.1); bb.rotation.z=Math.PI/2; bb.position.set(0,H,-D); fbGoal.add(bb);
+  const bb2=cyl(0.04,W+0.1); bb2.rotation.z=Math.PI/2; bb2.position.set(0,0.05,-D); fbGoal.add(bb2);
+  // 网：三面用同一张网格贴图，按面积设重复次数
+  const net=(w,h,rw,rh)=>{
+    const t=fbNetTex(); t.repeat.set(rw,rh);
+    const m=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.5,
+      side:THREE.DoubleSide,depthWrite:false});
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);
+    p.raycast=()=>{}; return p;
+  };
+  const back=net(W,H,W/0.55,H/0.55); back.position.set(0,H/2,-D); fbGoal.add(back);
+  const top=net(W,D,W/0.55,D/0.55); top.rotation.x=-Math.PI/2; top.position.set(0,H,-D/2); fbGoal.add(top);
+  for(const s of [-1,1]){
+    const side=net(D,H,D/0.55,H/0.55); side.rotation.y=Math.PI/2;
+    side.position.set(s*W/2,H/2,-D/2); fbGoal.add(side);
+  }
+  fbGoal.traverse(o=>{ if(o.isMesh) o.raycast=()=>{}; });
+})();
+
+/* ---------- 守门员 ---------- */
+const fbKeeper=(function(){
+  const g=new THREE.Group();
+  const kit=new THREE.MeshStandardMaterial({color:0x36d68c,roughness:.72});
+  const kit2=new THREE.MeshStandardMaterial({color:0x159c63,roughness:.75});
+  const dark=new THREE.MeshStandardMaterial({color:0x1e242c,roughness:.86});
+  const skin=new THREE.MeshStandardMaterial({color:0xe9bb92,roughness:.9});
+  const glove=new THREE.MeshStandardMaterial({color:0xffef9e,roughness:.55});
+  const add=(m,x,y,z)=>{ m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; g.add(m); return m; };
+  add(new THREE.Mesh(new THREE.CapsuleGeometry(0.21,0.44,4,12),kit), 0,1.13,0);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.135,16,12),skin), 0,1.60,0);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.143,16,10,0,6.2832,0,Math.PI*0.56),dark), 0,1.62,0);
+  for(const s of [-1,1]){
+    add(new THREE.Mesh(new THREE.CapsuleGeometry(0.082,0.5,4,8),dark), s*0.11,0.34,0);
+    const arm=add(new THREE.Mesh(new THREE.CapsuleGeometry(0.072,0.44,4,8),kit2), s*0.33,1.22,0.02);
+    arm.rotation.z=s*0.62;
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.093,10,8),glove), s*0.56,1.44,0.05);
+  }
+  g.traverse(o=>{ if(o.isMesh) o.raycast=()=>{}; });
+  g.visible=false;
+  scene.add(g);
+  return g;
+})();
+fbKeeper.position.set(FB.goalX, FB.y, FB.goalZ+0.55);
+
+/* ---------- 射门状态 ---------- */
+const SG={
+  on:false, phase:'idle',        // idle | pop | fly | result
+  t:0, t2:0, dur:0.46, wait:0,
+  from:new THREE.Vector3(), to:new THREE.Vector3(), arc:0.16,
+  onTarget:false, saved:false,
+  kx0:0, kx1:0, kz:0, ky:0, kdur:0.40,
+  shots:0, goals:0, msgT:0,
+  prev:{pos:new THREE.Vector3(), yaw:0, pitch:0, third:false}
+};
+const tapV={id:null,x:0,y:0,moved:0};      // 手指落点：抬手时挪得少就算一次点击
+const shGoalsEl=document.getElementById('shGoals');
+const shShotsEl=document.getElementById('shShots');
+const shMsgEl=document.getElementById('shootMsg');
+const shFadeEl=document.getElementById('shootFade');
+
+const shExitEl=document.getElementById('shootExit');
+if(shExitEl){
+  shExitEl.addEventListener('click', ()=>{ endShootGame(); });
+  if(isTouch){ const i=shExitEl.querySelector('i'); if(i) i.style.display='none'; }
+}
+function fbHUD(){ if(shGoalsEl) shGoalsEl.textContent=SG.goals; if(shShotsEl) shShotsEl.textContent=SG.shots; }
+function fbMsg(txt,kind){
+  if(!shMsgEl) return;
+  shMsgEl.textContent=txt;
+  shMsgEl.className='on '+(kind||'');
+  clearTimeout(SG.msgT);
+  SG.msgT=setTimeout(()=>{ shMsgEl.className=''; }, 1250);
+}
+function fbFade(){
+  if(!shFadeEl) return;
+  shFadeEl.style.transition='none'; shFadeEl.style.opacity='1';
+  requestAnimationFrame(()=>{
+    shFadeEl.style.transition='opacity .32s ease';
+    requestAnimationFrame(()=>{ shFadeEl.style.opacity='0'; });
+  });
+}
+
+function startShootGame(){
+  if(SG.on || !started || photoOn || touring || freeCam) return;
+  if(flying){ toast('先落地再射门'); return; }
+  SG.on=true; SG.phase='pop'; SG.t=0; SG.wait=0;
+  SG.prev.pos.copy(player.pos); SG.prev.yaw=player.yaw; SG.prev.pitch=player.pitch;
+  SG.prev.third=thirdPerson;
+  if(thirdPerson) setThird(false);
+  if(document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+  for(const k in keys) keys[k]=false;
+  joyVec.x=joyVec.y=0; joyVec.active=false;
+  walkTo=null; if(walkRing) walkRing.visible=false;
+  closeCard();
+  player.pos.set(FB.x, EYE, FB.standZ);
+  player.vel.set(0,0,0);
+  player.yaw=0; player.pitch=-0.10;
+  onGround=true; jumpVy=0;
+  fbBall.position.set(FB.x, FB.y+FB.ballR, FB.z);
+  fbBall.rotation.set(0.2,0.4,0.1);
+  fbKeeper.position.set(FB.goalX, FB.y, FB.goalZ+0.55);
+  fbKeeper.rotation.set(0,0,0);
+  fbGoal.visible=true; fbKeeper.visible=true;
+  fbGoal.scale.setScalar(0.86); fbKeeper.scale.setScalar(0.86);
+  document.body.classList.add('shoot');
+  fbHUD();
+  fbFade();
+  if(typeof showHeld==='function') showHeld();
+  toast('点球门上想打的位置，球就往那儿飞');
+}
+
+function endShootGame(){
+  if(!SG.on) return;
+  SG.on=false; SG.phase='idle';
+  document.body.classList.remove('shoot');
+  fbGoal.visible=false; fbKeeper.visible=false;
+  fbKeeper.rotation.set(0,0,0);
+  fbBall.position.set(FB.x, FB.y+FB.ballR, FB.z);
+  player.pos.copy(SG.prev.pos);
+  player.yaw=SG.prev.yaw; player.pitch=SG.prev.pitch;
+  player.vel.set(0,0,0);
+  if(SG.prev.third) setThird(true);
+  if(shMsgEl) shMsgEl.className='';
+  fbFade();
+  if(typeof showHeld==='function') showHeld();
+}
+
+/* 点哪儿打哪儿：把屏幕坐标打到门线所在平面上 */
+function fbAimAt(cx, cy){
+  if(!SG.on || SG.phase!=='idle') return;
+  const ndc=new THREE.Vector2((cx/innerWidth)*2-1, -(cy/innerHeight)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const plane=new THREE.Plane(new THREE.Vector3(0,0,1), -FB.goalZ);
+  const hit=new THREE.Vector3();
+  if(!ray.ray.intersectPlane(plane, hit)){ toast('朝球门方向点'); return; }
+  const gx=FB.goalX;
+  // 允许打偏：横向 ±9 m、高度 0.1–4.2 m，超出就飞出去
+  hit.x=Math.max(gx-9, Math.min(gx+9, hit.x));
+  hit.y=Math.max(0.12, Math.min(4.2, hit.y));
+
+  const halfW=FB.goalW/2-0.09;
+  SG.onTarget = Math.abs(hit.x-gx)<=halfW && hit.y<=FB.goalH-0.10;
+  SG.saved = SG.onTarget && Math.random()<0.6;   // 守门员 60% 扑出
+
+  SG.from.copy(fbBall.position);
+  SG.shots++; fbHUD();
+
+  const side = (hit.x>=gx) ? 1 : -1;             // 球在球门的哪一侧
+  if(SG.saved){
+    const kx=Math.max(gx-3.25, Math.min(gx+3.25, hit.x));
+    const ky=Math.max(0.40, Math.min(2.10, hit.y));
+    SG.to.set(kx, ky, FB.goalZ+0.30);
+    SG.kx0=fbKeeper.position.x;
+    SG.kx1=Math.max(gx-3.40, Math.min(gx+3.40, kx-0.56*side));   // 挪过去让手套正好够到球
+    SG.kz=-0.32*side; SG.ky=Math.max(0, ky-1.30)*0.55;
+    SG.arc=0.06;
+  }else{
+    SG.to.set(hit.x, hit.y, FB.goalZ-(SG.onTarget?0.95:3.0));
+    SG.kx0=fbKeeper.position.x;
+    SG.kx1=gx-side*(1.5+Math.random()*0.8);     // 扑向另一边，差一点够不着
+    SG.kz=-1.02*side; SG.ky=0.42;
+    SG.arc=0.14;
+  }
+  SG.phase='fly'; SG.t2=0; SG.wait=0;
+  fbKeeper.position.y=FB.y;
+  fbKeeper.rotation.z=0;
+}
+
+/* 射门时的机位：脚钉在原地，只留一点点呼吸感 */
+function stepShoot(dt){
+  if(SG.phase==='pop'){
+    SG.t=Math.min(1,SG.t+dt/0.30);
+    const e=1-Math.pow(1-SG.t,3);
+    fbGoal.scale.setScalar(0.86+0.14*e);
+    fbKeeper.scale.setScalar(0.86+0.14*e);
+    if(SG.t>=1) SG.phase='idle';
+  }
+  if(SG.phase==='fly'){
+    SG.t2+=dt;
+    const t=Math.min(1,SG.t2/SG.dur);
+    fbBall.position.lerpVectors(SG.from, SG.to, t);
+    fbBall.position.y+=Math.sin(Math.PI*t)*SG.arc;
+    fbBall.rotation.x+=dt*26; fbBall.rotation.z+=dt*11;
+    const kt=Math.min(1,SG.t2/SG.kdur);
+    const ke=1-Math.pow(1-kt,3);
+    fbKeeper.position.x=SG.kx0+(SG.kx1-SG.kx0)*ke;
+    fbKeeper.rotation.z=SG.kz*ke;
+    fbKeeper.position.y=FB.y+SG.ky*ke;
+    if(t>=1){
+      SG.phase='result';
+      if(SG.saved){ SG.wait=1.05; fbMsg('被扑出去了','save'); }
+      else if(SG.onTarget){ SG.goals++; fbHUD(); SG.wait=1.25; fbMsg('进球！','goal'); }
+      else { SG.wait=0.95; fbMsg('偏出球门','miss'); }
+      fbKeeper.position.x=SG.kx1;
+    }
+  }else if(SG.phase==='result'){
+    // 扑住的球抱在手里不掉；进球、打飞的球落下去
+    const gy=FB.y+FB.ballR;
+    if(!SG.saved && fbBall.position.y>gy)
+      fbBall.position.y=Math.max(gy, fbBall.position.y-dt*4.2);
+    SG.wait-=dt;
+    if(SG.wait<=0){
+      fbBall.position.set(FB.x, FB.y+FB.ballR, FB.z);
+      fbBall.rotation.set(0.2,0.4,0.1);
+      fbKeeper.position.set(FB.goalX, FB.y, FB.goalZ+0.55);
+      fbKeeper.rotation.set(0,0,0);
+      SG.phase='idle';
+    }
+  }else{
+    // 待机：守门员小幅度晃动
+    fbKeeper.position.y=FB.y+Math.sin(performance.now()*0.0022)*0.018;
+    fbKeeper.rotation.z=Math.sin(performance.now()*0.0016)*0.02;
+  }
+  camera.position.copy(player.pos);
+  camera.position.y+=Math.sin(performance.now()*0.0011)*0.004;
+  camera.rotation.y=player.yaw;
+  camera.rotation.x=player.pitch;
+  camera.rotation.z=0;
+}
+
+/* 平时：球慢慢转，光圈呼吸，牌子按距离淡入淡出 */
+function fbIdle(dt){
+  fbLabel.visible=!SG.on && started && !photoOn && !flying;
+  if(SG.on) return;
+  fbBall.rotation.y+=dt*0.55;
+  const t=performance.now()*0.001;
+  fbRing.material.opacity=0.26+0.16*(0.5+0.5*Math.sin(t*2.4));
+  fbRing.scale.setScalar(1+0.05*Math.sin(t*2.4));
+  const d=camera.position.distanceTo(fbBall.position);
+  const show=fbLabel.visible && d<95;
+  fbLabel.visible=show;
+  if(show){
+    fbLabel.material.opacity=Math.max(0, Math.min(1, 1-(d-52)/42));
+    // 牌子按距离缩放，远近都是一个屏幕大小；手机上视角更广，给得更大
+    const w=Math.min(9, Math.max(0.9, d*(isTouch?0.33:0.20)));
+    fbLabel.scale.set(w, w*(110/420), 1);
+    fbLabel.position.y=FB.y+0.55+w*(110/420)*0.5+Math.sin(t*1.8)*0.03;
+  }
+  fbBall.visible=true;
+}
+
+/* 点到球没有：用一个比球大一圈的判定，远处也点得中 */
+function fbPickBall(ndc){
+  if(SG.on || !started) return false;
+  ray.setFromCamera(ndc, camera);
+  const o=ray.ray.origin, d=ray.ray.direction;
+  // 球本身和它正上方的牌子都算命中，手机上点牌子也能进球
+  const ball=new THREE.Vector3().subVectors(fbBall.position,o);
+  const pb=ball.dot(d);
+  if(pb>0 && pb<=140){
+    const perp=Math.sqrt(Math.max(0,ball.lengthSq()-pb*pb));
+    if(perp<Math.max(0.8, pb*0.040)) return true;
+  }
+  const lab=new THREE.Vector3().subVectors(fbLabel.position,o);
+  const pl=lab.dot(d);
+  if(pl>0 && pl<=140){
+    const perp=Math.sqrt(Math.max(0,lab.lengthSq()-pl*pl));
+    if(perp<Math.max(1.3, pl*0.20)) return true;      // 牌子整块都可点
+  }
+  return false;
+}
+
 function tick(){
   requestAnimationFrame(tick);
   TICKN++;
@@ -4831,6 +5467,7 @@ function frame(dt){
 
   if(photoOn){ stepPhoto(dt); }
   else if(touring){ stepTour(dt); }
+  else if(SG.on){ stepShoot(dt); }
   else if(started && camera===camP && !freeCam){
     const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
     const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
@@ -5003,24 +5640,26 @@ function frame(dt){
   stepBadges(dt);
   stepItems(dt);
   stepRain(dt);
+  stepSnow(dt);
   stepBirds(dt);
   stepCones(dt);
   stepCampus(dt);
   stepAmbient(dt);
   stepBeacon(dt);
   for(const w of waterMats){ if(w.map){ w.map.offset.x=(w.map.offset.x+dt*0.005)%1; } }
-  if(thirdPerson && !flying && !touring){
+  if(thirdPerson && !flying && !touring && !SG.on){
     stepAvatar(dt);
     if(!photoOn) stepThirdCamera(dt);       // 拍照模式由 stepPhoto 接管机位，别被第三人称相机拉回去
   }
   // 跳跃键只在手机、且不在飞行/巡游/拍照时出现；飞行中把待跳标记清掉，落地后不会自己蹦一下
   if(flying || photoOn){ jumpQueued=false; }
-  const wantJump = hasTouch && started && !flying && !touring && !photoOn;
+  const wantJump = hasTouch && started && !flying && !touring && !photoOn && !SG.on;
   if(wantJump!==jumpShown){ jumpShown=wantJump; if(jumpBtn) jumpBtn.classList.toggle('on', wantJump); }
   // 「跑」和「跳」同进同出；一离开走路状态就把跑收掉，飞回来不会自己还在跑
   if(wantJump!==runShown){ runShown=wantJump; if(runBtn) runBtn.classList.toggle('on', wantJump); }
   if(!wantJump && runOn && (flying||photoOn||touring||!started)) setRun(false, true);
   if(fpRoot) updateFpHeld(dt);          // 第一人称手里的东西贴着镜头，机位定完再摆
+  fbIdle(dt);                           // 中圈那颗球：自转、光圈呼吸、牌子按距离淡入
   renderScene();
 }
 initBadges();
@@ -5548,6 +6187,49 @@ if(QSKY) (()=>{
   setTime = function(i, sync){
     _qSetTime(i, sync);
     qApplyTime(timeIdx);
+  };
+
+  /* ---------- 8. 雪天接到散射天空上 ----------
+     雪天要改的是散射参数本身，不是已经失效的 top/mid/bot 三色；
+     并且必须排在 qApplyTime 之后，否则按 T 切时段时会被晴天参数盖回去。 */
+  const snowSkyInto = (mat, k, T)=>{
+    const u = mat.uniforms;
+    u.turbidity.value = k.turb; u.rayleigh.value = k.ray;
+    u.mieCoefficient.value = k.mie; u.mieDirectionalG.value = k.g;
+    u.uNight.value = k.night; u.uGain.value = k.gain; u.uSkySat.value = k.sat;
+    u.uHazePow.value = k.hazePow; u.uHazeAmt.value = k.hazeAmt;
+    u.uHzCool.value.set(k.hzCool[0], k.hzCool[1], k.hzCool[2]);
+    u.uHzWarm.value.set(k.hzWarm[0], k.hzWarm[1], k.hzWarm[2]);
+    const v = u.sunPosition.value;
+    if(k.night > 0) v.set(0.35, -0.22, 0.30).normalize();
+    else v.set(T.sp[0], T.sp[1], T.sp[2]).normalize();
+  };
+  const snowEnvCache = {};
+  window.__snowSky = function(t){
+    const k = SNOW_SKY[t], T = TIMES[t];
+    snowSkyInto(skyMat, k, T);
+    if(!snowEnvCache[t]){
+      snowSkyInto(envMat, k, T);
+      snowEnvCache[t] = pmrem.fromScene(envScene, 0.04);
+    }
+    // 玻璃 / 金属 / 光伏板的环境反射也换成雪天，否则还在反一片蓝天
+    try{ qUseEnv(snowEnvCache[t].texture); }catch(e){ console.warn('[snow] env', e); }
+  };
+  window.__snowRestore = function(t){
+    const T = TIMES[t];
+    applyGrade(t);
+    scene.fog.color.setHex(T.fog);
+    scene.fog.near = T.fn; scene.fog.far = T.ff * QS[qLevel].fogK;
+    sun.intensity = T.si; hemi.intensity = T.hemi; amb.intensity = T.amb;
+    qApplyTime(t);
+    CLOUDS.visible = t !== 3;
+    { const k = t===2?1.0:(t===0?0.86:0.55); CLOUD_MATS.forEach(m=>m.opacity = 0.13*k); }
+    BIRDS.forEach(b=>b.visible = true);
+  };
+  const _qSetTimeSnow = setTime;
+  setTime = function(i, sync){
+    _qSetTimeSnow(i, sync);
+    if(snowing) applySnowLight();        // 下雪时按 T 切时段，雪天光要压回去
   };
 
   /* ---------- 7. 启动 ---------- */
