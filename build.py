@@ -1383,13 +1383,32 @@ def court_one(cx, cy, w, d, kind='basket'):
         base, inner = M['turf'], M['courtR']
     o.append(box("co_s", w, d, 0.12, cx, cy, 0.06, base))
     o.append(box("co_i", w - 4.0, d - 3.0, 0.015, cx, cy, 0.128, inner))
-    o.append(box("co_m", 0.10, d - 3.0, 0.015, cx, cy, 0.132, M['white']))
+    long_y = d >= w          # 长轴哪边更长，球架与中线就跟哪边
+    # 中线垂直于长轴：长轴沿 Y 时中线沿 X（原实现按长轴沿 X 写死，四种球场都反了）
+    if long_y:
+        o.append(box("co_m", w - 4.0, 0.10, 0.015, cx, cy, 0.132, M['white']))
+    else:
+        o.append(box("co_m", 0.10, d - 3.0, 0.015, cx, cy, 0.132, M['white']))
     o.append(ring_pts("co_c", capsule(cx, cy, 0.2, min(w, d) * 0.16),
                       capsule(cx, cy, 0.2, min(w, d) * 0.15), 0.128, 0.138, M['white']))
     if kind in ('basket', 'courtside'):
-        for sx in (-1, 1):
-            o.append(cyl(f"co_ho{sx}", 0.22, 3.05, cx + sx * (w / 2 - 0.9), cy, 0, M['steel'], 10))
-            o.append(box(f"co_bk{sx}", 0.10, 1.7, 1.0, cx + sx * (w / 2 - 0.9), cy, 3.3, M['white']))
+        # 球架在长轴两端的端线内 0.9 m：立柱 3.05 m、板 1.8×1.05 中心 3.35 m、
+        # 筐高 3.05 m（规范值），筐心距板面 0.425 m（0.05 板厚 + 0.15 空隙 + 0.225 筐半径）
+        for s in (-1, 1):
+            if long_y:
+                px, py = cx, cy + s * (d / 2 - 0.9)
+                o.append(cyl(f"co_ho{s}", 0.22, 3.05, px, py, 0, M['steel'], 10))
+                o.append(box(f"co_bk{s}", 1.8, 0.10, 1.05, px, py, 3.35, M['white']))
+                o.append(box(f"co_ar{s}", 0.10, 0.30, 0.05, px, py - s * 0.18, 3.04, M['steel']))
+                o.append(ring_disc(f"co_ri{s}", px, py - s * 0.425, 0.245, 0.185,
+                                   3.02, 3.08, M['steel'], seg=20))
+            else:
+                px, py = cx + s * (w / 2 - 0.9), cy
+                o.append(cyl(f"co_ho{s}", 0.22, 3.05, px, py, 0, M['steel'], 10))
+                o.append(box(f"co_bk{s}", 0.10, 1.8, 1.05, px, py, 3.35, M['white']))
+                o.append(box(f"co_ar{s}", 0.30, 0.10, 0.05, px - s * 0.18, py, 3.04, M['steel']))
+                o.append(ring_disc(f"co_ri{s}", px - s * 0.425, py, 0.245, 0.185,
+                                   3.02, 3.08, M['steel'], seg=20))
     else:
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -2504,3 +2523,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
