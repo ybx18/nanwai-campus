@@ -194,6 +194,62 @@
   .breset{display:inline-block;margin-top:16px;font-size:11px;color:#9aa0a8;cursor:pointer;
     background:none;border:0;padding:2px 0;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
   .breset:hover{color:#6f757d}
+  /* 留言板 */
+  #note .pbox{width:min(600px,92vw)}
+  #note .bhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+  #note .bhead h3{margin-bottom:0}
+  #note .bnum{font-size:11.5px;color:#6f757d;font-variant-numeric:tabular-nums}
+  #note .bnum b{font-size:17px;color:#0b0d10;margin-right:2px}
+  #note .bintro{font-size:12px;color:#6f757d;line-height:1.75;margin:2px 0 12px}
+  .nlist{display:flex;flex-direction:column;gap:8px;margin:2px 0 14px;max-height:34vh;overflow:auto}
+  .nlist::-webkit-scrollbar{width:0}
+  .nitem{padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.74);
+    border:1px solid rgba(0,0,0,.055);font-size:13px;line-height:1.62;color:#14161a}
+  .nrow{display:flex;align-items:baseline;gap:7px}
+  .nrow b{font-weight:600;flex:1;min-width:0}
+  .nn{font-size:11.5px;color:#6c727b;white-space:nowrap;margin-left:2px}
+  .nd{font-size:11px;color:#8a9099;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .nempty{font-size:12.5px;color:#8a9099;padding:16px 0;text-align:center;line-height:1.8}
+  .nform{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ninp{flex:1 1 140px;min-width:0;padding:10px 13px;border-radius:12px;border:1px solid rgba(0,0,0,.10);
+    background:rgba(255,255,255,.92);font-size:13px;font-family:inherit;color:#14161a;outline:none;
+    -webkit-appearance:none}
+  .ninp:focus{border-color:#0A6CFF;box-shadow:0 0 0 3px rgba(10,108,255,.12)}
+  .ninp.nm{flex:0 0 92px}
+  .nbtn{padding:10px 17px;border-radius:12px;border:0;background:#0A6CFF;color:#fff;font-size:13px;
+    font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .nbtn:active{transform:scale(.97)}
+  .nfoot{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+  .lnk{border:0;background:none;padding:0;font-size:12px;color:#0A6CFF;font-family:inherit;cursor:pointer}
+  .lnk.danger{color:#c05a4a}
+  /* 进校园先问名字 */
+  /* 用 display 切换而不是 opacity 过渡：合成层没刷新时，透明层的命中测试会落空，
+     低端机上就会点不动按钮。display 一变，布局和层都立刻重建。 */
+  .hello{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+    background:rgba(10,14,22,.58)}
+  .hello.on{display:flex}
+  /* 只淡入、不做位移：低端设备上 transform 过渡可能卡在中间，卡片就点不到了 */
+  .hbox{position:relative;z-index:1;width:min(420px,88vw);box-sizing:border-box;padding:24px 24px 20px;border-radius:22px;
+    background:rgba(255,255,255,.95);box-shadow:0 30px 80px rgba(6,12,26,.30)}
+  .htag{font-size:11px;letter-spacing:.14em;color:#0A6CFF;font-weight:600}
+  .hbox h2{margin:9px 0 6px;font-size:21px;letter-spacing:-.01em;color:#0b0d10}
+  .hbox p{margin:0 0 16px;font-size:12.5px;line-height:1.8;color:#6f757d}
+  .hbox input{width:100%;box-sizing:border-box;padding:13px 15px;border-radius:14px;
+    border:1px solid rgba(0,0,0,.12);background:#fff;font-family:inherit;font-size:16px;
+    color:#0b0d10;outline:none}
+  .hbox input:focus{border-color:#0A6CFF;box-shadow:0 0 0 3px rgba(10,108,255,.13)}
+  .hgo{margin-top:12px;width:100%;padding:13px;border:0;border-radius:14px;background:#0A6CFF;
+    color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+  .hgo:active{transform:scale(.985)}
+  .hskip{margin-top:12px;text-align:center;font-size:12px;color:#8a9099}
+  .hskip b{color:#0A6CFF;font-weight:500;cursor:pointer}
+  .nme{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:12px;color:#6f757d}
+  .nme b{color:#0b0d10;font-size:13px;font-weight:600}
+  .nstat{margin-left:auto;font-size:11px;color:#8a9099;font-variant-numeric:tabular-nums}
+  .nstat.on{color:#2f9e5c}
+  .mitem .mdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#cfd4db;
+    margin-right:7px;vertical-align:1px;transition:background .35s}
+  .mitem .mdot.on{background:#2fbf6a}
 
   /* 物品栏 */
   #bag .pbox{width:min(620px,92vw)}
@@ -710,6 +766,32 @@ body.ready #clock{opacity:1}
 <div id="badges" class="clickable" title="打开打卡收集册"><div class="t">校园打卡</div><div class="dots" id="bdots"></div><div class="n" id="bn">0 / 8</div></div>
 <button id="bagBtn" title="打开背包（Tab）"><span class="bl">背包</span><b id="bagBtnN">未解锁</b><kbd>Tab</kbd></button>
 
+<div class="hello" id="hello"><div class="hbox">
+  <div class="htag">南昌外国语学校 · 九龙湖</div>
+  <h2>你叫什么名字？</h2>
+  <p>留言会署上这个名字，别人进校园一眼看到是谁写的。不想留名就点下面跳过。</p>
+  <input id="helloName" maxlength="8" placeholder="名字或昵称，8 个字以内" autocomplete="off">
+  <button class="hgo" id="helloGo">进校园</button>
+  <div class="hskip">先随便逛逛 <b id="helloSkip">跳过</b></div>
+</div></div>
+
+<div class="panel" id="note"><div class="pbox">
+  <div class="bhead"><h3>留言板</h3><span class="bnum"><b id="noteN">0</b> 条</span></div>
+  <p class="bintro" id="noteIntro">站到哪就在哪写一句，话会变成气泡浮在那片空中，走近才看得清。
+    写下去就同步给所有人，别人进校园也能看到。公共频道，别写电话、住址这类信息。</p>
+  <div class="nme">我是 <b id="noteMe">匿名</b><button class="lnk" id="noteRename">改名</button>
+    <span class="nstat" id="noteStat">连接中…</span></div>
+  <div id="noteList" class="nlist"></div>
+  <div class="nform">
+    <input id="noteText" class="ninp" maxlength="40" placeholder="在这儿写一句…">
+    <button id="noteSend" class="nbtn">留在这儿</button>
+  </div>
+  <div class="nfoot">
+    <button class="lnk" id="noteExport">导出我的留言</button>
+    <button class="lnk danger" id="noteClear">删掉我写的</button>
+  </div>
+</div></div>
+
 <div class="panel" id="book"><div class="pbox">
   <div class="bhead"><h3 id="bookTitle">打卡收集册</h3><span class="bnum"><b id="bookN">0</b> / 8</span></div>
   <p class="bintro" id="bookIntro">校园里有 8 个打卡点，走进去就能点亮。记录会存在这台设备上，下次打开还在。</p>
@@ -764,6 +846,7 @@ body.ready #clock{opacity:1}
     <button class="mitem" id="mshare">复制视角链接 <i>L</i></button>
     <button class="mitem" id="mqual">画质 <i id="qlab">高</i></button>
     <button class="mitem" id="mhelp">按键说明 <i>?</i></button>
+    <button class="mitem" id="mnote"><span class="mdot" id="netdot"></span>留言板 <i id="mnoten">0</i></button>
     <button class="mitem" id="mbook">打卡收集册 <i id="mbookn">0/8</i></button>
     <button class="mitem" id="mbag">物品栏 <i id="mbagn">0/8</i></button>
     <button class="mitem" id="mpeople">共建名单 <i></i></button>
@@ -1584,6 +1667,7 @@ addEventListener('keydown', e=>{
     if(!e.repeat) toggleBagPanel();
   }
   if(e.code==='KeyK'){ if(!e.repeat) setSnow(!snowing); }
+  if(e.code==='KeyM'){ if(!e.repeat) openNotes(); }
   if(photoOn){
     if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) takePhoto(); }
     if(e.code==='KeyG'){ photoGridOn=!photoGridOn; applyPhotoGrid(); }
@@ -1693,6 +1777,9 @@ canvas.addEventListener('mousedown', e=>{
   }
   lockedOnDown = (document.pointerLockElement===canvas);
   mouseMoved = 0;
+  if(ballInHand() && !shotFlying()){        // 手里有球：左键改成蓄力，不再点建筑
+    ballCharge=true; shotCharge=0; initBallUI(); shotPowerBar(true,0);
+  }
   if(!isTouch && !lockedOnDown && canvas.requestPointerLock){
     // 有的浏览器或内嵌预览会拒绝指针锁定，失败就靠下面的拖拽转视角
     try{
@@ -1711,6 +1798,12 @@ addEventListener('mouseup', e=>{
   }
   const wasDragging=dragging;
   dragging=false;
+  if(ballCharge){                      // 松开左键＝投篮，这一下不当作「点建筑」
+    ballCharge=false;
+    const c=shotCharge; shotCharge=0; shotPowerBar(false);
+    if(ballInHand() && !shotFlying()){ shotCharge=c; throwBall(); shotCharge=0; }
+    return;
+  }
   if(!started || isTouch || !wasDragging) return;
   if(photoOn) return;                       // 拍照模式下拖动只转视角，不误触「点建筑」
   // 拖过就不算点击；没拖才算「点建筑 / 点空地走过去」
@@ -2207,7 +2300,7 @@ function togglePanel(id){
 }
 function closeAllTP(){ closePanel('tp'); }
 document.getElementById('tpo').onclick=()=>{ closePanel('more'); openPanel('tp'); };
-for(const id of ['tp','help','qual','people','book','bag'])
+for(const id of ['tp','help','qual','people','book','bag','note'])
   document.getElementById(id).onclick=e=>{ if(e.target.id===id) closePanel(id); };
 
 /* ---------------- 建筑卡片 ---------------- */
@@ -2284,6 +2377,7 @@ function angLerp(a,b,t){
 const SITE_KEY={gate:'gate',plaza:'plaza',track:'track',courts:'courts',lake:'water'};
 function shoot(ndc){
   const v = ndc || centerV;
+  if(pickNote(v)) return;          // 点到留言气泡，先给那条留言
   const id = pickAt(v) || (v===centerV ? pickAt(lowV) : null);
   if(id==='ball'){ startShootGame(); return; }
   if(!id){
@@ -2324,6 +2418,539 @@ function toast(msg){
   el.textContent=msg; el.classList.add('on');
   clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'), 2200);
 }
+
+/* ---------------- 留言板 ----------------
+   站到哪儿就在哪儿留一句话，气泡浮在那片空中，走近才看清、走远就淡掉。
+   实时同步走公共 MQTT broker：一条留言就是 topic 下的一条 retained 消息，
+   新玩家进来订阅一次就收到全部历史，同时在线的人之间是即时推送。
+   broker 连不上就退回只存本机，不挡着玩。 */
+const NOTE_KEY='nw_notes_v1', NOTE_NAME_KEY='nw_notes_name';
+const NOTE_MAXCH=40, NOTE_SHOW=80;
+const NET_PREFIX='nw/campus/notes/v2/';
+const NET_BROKERS=['wss://broker.emqx.io:8084/mqtt'];
+// 有后端就把地址和 anon key 填这里（Supabase 的 REST 接口）；留空则只用上面那个实时通道
+const SYNC_HTTP={ url:'', key:'', table:'notes' };
+let NOTES=[], noteGroup=null, noteSprites=[];
+
+const TD=new TextDecoder(), TE=new TextEncoder();
+const u2s=u=>TD.decode(u);
+
+function noteId(){ return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function okNote(o){ return !!o && typeof o.text==='string' && isFinite(o.x) && isFinite(o.z); }
+function escNote(s){ return String(s).replace(/[<>&"]/g, m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[m])); }
+
+function getMyName(){ try{ return (localStorage.getItem(NOTE_NAME_KEY)||'').trim().slice(0,8); }catch(e){ return ''; } }
+function setMyName(v){ try{ v? localStorage.setItem(NOTE_NAME_KEY, v) : localStorage.removeItem(NOTE_NAME_KEY); }catch(e){} renderMe(); }
+function renderMe(){ const el=document.getElementById('noteMe'); if(el) el.textContent=getMyName()||'匿名'; }
+
+function loadNotes(){
+  try{
+    const a=JSON.parse(localStorage.getItem(NOTE_KEY)||'[]');
+    if(Array.isArray(a)) NOTES = a.filter(okNote);
+  }catch(e){}
+}
+function saveNotes(){
+  // 不只存自己写的：本机也留一份见过的全部，换服务器 / retained 被清时还能捞回来
+  try{ localStorage.setItem(NOTE_KEY, JSON.stringify(NOTES.slice(-200))); }catch(e){}
+}
+
+/* ---- 一个够用的 MQTT 3.1.1 客户端（只做 QoS0 + retain，够留言用） ---- */
+class MqttLite{
+  constructor(url, onMsg, onClose){ this.url=url; this.onMsg=onMsg; this.onClose=onClose;
+    this.ws=null; this.buf=new Uint8Array(0); this.pid=1; this.ptm=0; }
+  _str(s){ const b=TE.encode(s), o=new Uint8Array(2+b.length); o[0]=b.length>>8; o[1]=b.length&255; o.set(b,2); return o; }
+  _rem(n){ const a=[]; do{ let d=n%128; n=Math.floor(n/128); if(n) d|=128; a.push(d); }while(n); return new Uint8Array(a); }
+  _pkt(t, body){ const h=this._rem(body.length), o=new Uint8Array(1+h.length+body.length); o[0]=t; o.set(h,1); o.set(body,1+h.length); return o; }
+  _raw(u){ if(this.ws && this.ws.readyState===1){ try{ this.ws.send(u); return true; }catch(e){} } return false; }
+  connect(){
+    return new Promise((res, rej)=>{
+      let ws;
+      try{ ws=new WebSocket(this.url, 'mqtt'); }catch(e){ return rej(e); }
+      ws.binaryType='arraybuffer'; this.ws=ws;
+      let done=false, tm=0;
+      const fin=(ok, err)=>{ if(done) return; done=true; clearTimeout(tm); ok? res() : rej(err||new Error('fail')); };
+      this._fin=fin;
+      tm=setTimeout(()=>{ try{ ws.close(); }catch(e){} fin(false, new Error('timeout')); }, 9000);
+      ws.onopen=()=>{
+        const vh=new Uint8Array([0,4,77,81,84,84, 4, 2, 0, 30]);   // MQTT 3.1.1 / cleanSession / keepalive 30s
+        const cid=this._str('nc'+Math.random().toString(36).slice(2,11));
+        const b=new Uint8Array(vh.length+cid.length); b.set(vh); b.set(cid, vh.length);
+        this._raw(this._pkt(0x10, b));
+      };
+      ws.onmessage=ev=>{ this._feed(new Uint8Array(ev.data)); };
+      ws.onerror=()=>{};
+      ws.onclose=()=>{ clearTimeout(tm); this._stopPing();
+        if(!done){ fin(false, new Error('closed')); return; }
+        if(this.onClose) this.onClose(); };
+    });
+  }
+  _feed(u8){
+    if(!u8 || !u8.length) return;
+    const b=new Uint8Array(this.buf.length+u8.length); b.set(this.buf); b.set(u8, this.buf.length); this.buf=b;
+    for(;;){
+      if(this.buf.length<2) return;
+      let mul=1, len=0, i=1, ok=false;
+      for(; i<this.buf.length && i<5; i++){
+        const d=this.buf[i]; len+=(d&127)*mul; mul*=128;
+        if(!(d&128)){ ok=true; i++; break; }
+      }
+      if(!ok) return;
+      const tot=i+len;
+      if(this.buf.length<tot) return;
+      const h=this.buf[0], body=this.buf.subarray(i, tot);
+      this.buf=this.buf.slice(tot);
+      this._evt(h, body);
+    }
+  }
+  _evt(h, body){
+    const type=h>>4, fl=h&15;
+    if(type===2){                                  // CONNACK
+      if(body[1]===0){ this._startPing(); if(this._fin) this._fin(true); }
+      else if(this._fin) this._fin(false, new Error('connack '+body[1]));
+      return;
+    }
+    if(type===3){                                  // PUBLISH
+      const nl=(body[0]<<8)|body[1];
+      const topic=u2s(body.subarray(2, 2+nl));
+      let p=2+nl;
+      if(((fl>>1)&3)>0) p+=2;                      // 带 packet id 的丢掉 id
+      if(this.onMsg) this.onMsg(topic, body.subarray(p));
+    }
+  }
+  subscribe(f){
+    const id=this.pid=(this.pid%65000)+1;
+    const t=this._str(f);
+    const b=new Uint8Array(2+t.length+1);
+    b[0]=id>>8; b[1]=id&255; b.set(t,2); b[2+t.length]=0;
+    return this._raw(this._pkt(0x82, b));
+  }
+  publish(t, payload, retain){
+    const tb=this._str(t), pb=TE.encode(payload||'');
+    const b=new Uint8Array(tb.length+pb.length); b.set(tb); b.set(pb, tb.length);
+    return this._raw(this._pkt(retain? 0x31 : 0x30, b));
+  }
+  _startPing(){ this._stopPing(); this.ptm=setInterval(()=>{ this._raw(new Uint8Array([0xC0,0x00])); }, 25000); }
+  _stopPing(){ if(this.ptm){ clearInterval(this.ptm); this.ptm=0; } }
+  close(){ this._stopPing(); try{ if(this.ws) this.ws.close(); }catch(e){} }
+}
+
+function setNet(up, why){
+  // 配了后端就以它为准，不管这次调用是实时通道还是别处在改状态
+  if(typeof HttpSync!=='undefined' && HttpSync.ready){
+    up=HttpSync.up; why=HttpSync.up? '云端已同步' : '云端连接中…';
+  }
+  const d=document.getElementById('netdot'), st=document.getElementById('noteStat');
+  if(d) d.classList.toggle('on', !!up);
+  if(st){ st.classList.toggle('on', !!up); st.textContent = up? (why||'实时已连接') : (why||'离线，只存本机'); }
+}
+
+const Net={
+  cs:[],
+  start(){
+    for(const url of NET_BROKERS) this._one(url);
+  },
+  _one(url){
+    const st={url, c:null, up:false, n:0, t:0, sent:new Set()};
+    this.cs.push(st);
+    const dial=()=>{
+      const c=new MqttLite(url, (t,p)=>onNetMsg(t,p), ()=>{
+        if(st.up){ st.up=false; refreshNet(); dial(); }
+      });
+      st.c=c;
+      c.connect().then(()=>{
+        st.up=true; st.n=0;
+        c.subscribe(NET_PREFIX+'#');
+        refreshNet();
+        // 这个服务器还没收到过的自己写的留言，补一遍（换了服务器也能把历史带过去）
+        for(const nn of NOTES) if(nn.mine && !st.sent.has(nn.id)) this.publish(st, nn);
+        // 喊一声：在线的各位把你们那份回放一下，我这边可能是空机器
+        const ask=()=>{ if(st.up && st.c) st.c.publish(NET_PREFIX+'-sync', '{"ask":1}', false); };
+        setTimeout(ask, 800);
+        setTimeout(()=>{ if(!NOTES.length) ask(); }, 4000);
+        setTimeout(()=>{ if(!NOTES.length) ask(); }, 9000);
+      }).catch(()=>{
+        st.up=false; refreshNet();
+        const wait=Math.min(30000, 2500*Math.pow(1.6, Math.min(6, st.n++)));
+        clearTimeout(st.t); st.t=setTimeout(dial, wait);
+      });
+    };
+    dial();
+  },
+  upCount(){ let k=0; for(const s of this.cs) if(s.up) k++; return k; },
+  publish(st, n){
+    if(!st.up || !st.c) return;
+    st.sent.add(n.id);
+    const body={v:2, id:n.id, name:n.name||'', text:n.text, x:n.x, z:n.z, ts:n.ts};
+    st.c.publish(NET_PREFIX+n.id, JSON.stringify(body), true);
+  },
+  publishRaw(st, n){
+    if(!st.up || !st.c) return;
+    const body={v:2, id:n.id, name:n.name||'', text:n.text, x:n.x, z:n.z, ts:n.ts};
+    st.c.publish(NET_PREFIX+n.id, JSON.stringify(body), false);
+  },
+  send(n){
+    let ok=false;
+    for(const st of this.cs) if(st.up && st.c){ this.publish(st, n); ok=true; }
+    n.sent=ok?1:0;
+    return ok;
+  },
+  del(id){ for(const st of this.cs) if(st.up && st.c) st.c.publish(NET_PREFIX+id, '', true); }
+};
+
+/* ---- 后端（Supabase REST）。配了才启用，没配就还是走上面那个实时通道 ---- */
+const HttpSync={
+  url:'', key:'', ready:false, up:false, t:0, busy:false,
+  init(){
+    const c=SYNC_HTTP||{};
+    if(!c.url || !c.key) return;
+    this.url=String(c.url).replace(/\/+$/,''); this.key=c.key; this.ready=true;
+    this.pull();
+    this.t=setInterval(()=>this.pull(), 6000);
+  },
+  hdr(){ return {apikey:this.key, Authorization:'Bearer '+this.key}; },
+  pull(){
+    if(this.busy || !this.ready) return;
+    this.busy=true;
+    fetch(this.url+'/rest/v1/'+SYNC_HTTP.table+'?select=id,name,body,x,z,ts&order=created_at.desc&limit=200',
+          {headers:this.hdr(), cache:'no-store'})
+      .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(a=>{
+        this.busy=false;
+        if(!this.up){ this.up=true; refreshNet(); }
+        if(!Array.isArray(a)) return;
+        for(const r of a) mergeNote({id:r.id, name:r.name, text:r.body, x:r.x, z:r.z, ts:r.ts});
+      })
+      .catch(()=>{ this.busy=false; if(this.up){ this.up=false; refreshNet(); } });
+  },
+  push(n){
+    if(!this.ready) return false;
+    fetch(this.url+'/rest/v1/'+SYNC_HTTP.table, {
+      method:'POST',
+      headers:Object.assign(this.hdr(), {'Content-Type':'application/json', Prefer:'return=minimal'}),
+      body:JSON.stringify({id:n.id, name:n.name||'', body:n.text, x:n.x, z:n.z, ts:n.ts})
+    }).then(r=>{
+      // 主键撞了说明别人已经收上去了，不算失败
+      if(r.status===409) return;
+      if(!r.ok) this.pull();
+    }).catch(()=>{});
+    return true;
+  },
+  del(id){
+    if(!this.ready) return;
+    fetch(this.url+'/rest/v1/'+SYNC_HTTP.table+'?id=eq.'+encodeURIComponent(id),
+          {method:'DELETE', headers:this.hdr()}).catch(()=>{});
+  }
+};
+
+function refreshNet(){
+  if(HttpSync.ready){ setNet(true, HttpSync.up? '云端已同步' : '云端连接中…'); return; }
+  const k=Net.upCount(), all=Net.cs.length||1;
+  if(!k) setNet(false, Net.cs.length? '离线，重连中…' : '连接中…');
+  else setNet(true, k<all? ('实时已连接 '+k+'/'+all) : '实时已连接');
+}
+
+let lastSyncAt=0;
+function onSync(){
+  const now=Date.now();
+  if(now-lastSyncAt<6000) return;           // 别被连续的新人刷屏
+  lastSyncAt=now;
+  const list=NOTES.slice(-60);
+  if(!list.length) return;
+  // 分批发：一口气灌几十条 QoS0 容易在路上丢
+  let i=0;
+  const step=()=>{
+    if(i>=list.length) return;
+    for(const st of Net.cs) if(st.up && st.c){
+      for(let k=0;k<20 && i+k<list.length;k++) Net.publishRaw(st, list[i+k]);
+    }
+    i+=20;
+    if(i<list.length) setTimeout(step, 140);
+  };
+  setTimeout(step, 180+Math.random()*420);
+}
+
+// 一条留言从任何通道进来，都走这里：校验、去重、上场景
+function mergeNote(o){
+  const id=String((o&&o.id)||'');
+  if(!/^[a-z0-9]{3,32}$/i.test(id)) return false;
+  const x=+o.x, z=+o.z;
+  if(!isFinite(x) || !isFinite(z) || Math.abs(x)>500 || Math.abs(z)>500) return false;
+  const text=String(o.text||'').slice(0,NOTE_MAXCH);
+  if(!text) return false;
+  const nm=String(o.name||'').slice(0,8);
+  const ex=NOTES.find(n=>n.id===id);
+  if(ex){
+    if(ex.text!==text || ex.name!==nm){ ex.text=text; ex.name=nm; ex.x=x; ex.z=z; }
+    return false;
+  }
+  const n={id, text, name:nm, x, z, ts:+o.ts||Date.now(), net:1};
+  NOTES.push(n);
+  addNoteSprite(n);
+  saveNotes();
+  renderNoteList();
+  return true;
+}
+
+function onNetMsg(topic, payload){
+  if(topic.indexOf(NET_PREFIX)!==0) return;
+  if(topic===NET_PREFIX+'-sync'){ onSync(); return; }
+  const id=topic.slice(NET_PREFIX.length);
+  if(!payload || !payload.length){ removeNote(id); return; }
+  let o; try{ o=JSON.parse(u2s(payload)); }catch(e){ return; }
+  if(!o || typeof o.text!=='string') return;
+  const fresh=mergeNote(Object.assign({}, o, {id}));
+  if(fresh && o.name && document.getElementById('note') && document.getElementById('note').classList.contains('on'))
+    toast(String(o.name).slice(0,8)+' 刚在这儿留了一句');
+}
+
+function removeNote(id){
+  const i=NOTES.findIndex(n=>n.id===id);
+  if(i<0) return;
+  NOTES.splice(i,1); saveNotes(); buildNotes();
+}
+
+// 一条留言画成一张贴图：圆角白卡 + 底下一个小尖角，像浮着的对话框
+function noteTex(n){
+  const DPR=2, FS=30, LH=42, PAD=20, MAXW=372, TAIL=15;
+  const mm=document.createElement('canvas').getContext('2d');
+  mm.font='600 '+FS+'px "Noto Sans SC Subset",system-ui,sans-serif';
+  const lines=[]; let cur='';
+  for(const ch of n.text){
+    if(cur && mm.measureText(cur+ch).width>MAXW){ lines.push(cur); cur=ch; }
+    else cur+=ch;
+  }
+  if(cur) lines.push(cur);
+  const w=MAXW+PAD*2;
+  const bodyH=PAD*2+lines.length*LH+(n.name?26:0);
+  const h=bodyH+TAIL;
+  const cv=document.createElement('canvas');
+  cv.width=Math.ceil(w*DPR); cv.height=Math.ceil(h*DPR);
+  const c=cv.getContext('2d'); c.scale(DPR,DPR);
+  const r=18;
+  c.beginPath();
+  c.moveTo(r,0); c.lineTo(w-r,0); c.quadraticCurveTo(w,0,w,r);
+  c.lineTo(w,bodyH-r); c.quadraticCurveTo(w,bodyH,w-r,bodyH);
+  c.lineTo(w/2+13,bodyH); c.lineTo(w/2,bodyH+TAIL-2); c.lineTo(w/2-13,bodyH);
+  c.lineTo(r,bodyH); c.quadraticCurveTo(0,bodyH,0,bodyH-r);
+  c.lineTo(0,r); c.quadraticCurveTo(0,0,r,0); c.closePath();
+  c.fillStyle='rgba(252,253,255,.92)'; c.fill();
+  // 描边不能是白的：下雪天背景一片白，气泡会糊进去
+  c.lineWidth=1.6; c.strokeStyle='rgba(17,19,22,.13)'; c.stroke();
+  c.font='600 '+FS+'px "Noto Sans SC Subset",system-ui,sans-serif';
+  c.fillStyle='#14161a'; c.textBaseline='top';
+  for(let i=0;i<lines.length;i++) c.fillText(lines[i], PAD, PAD+i*LH);
+  if(n.name){
+    c.font='600 22px system-ui,sans-serif'; c.fillStyle='#5f6873'; c.textAlign='right';
+    c.fillText('—— '+n.name, w-PAD, PAD+lines.length*LH+1);
+  }
+  const t=new THREE.CanvasTexture(cv);
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  return {tex:t, w, h};
+}
+
+function addNoteSprite(n){
+  if(!noteGroup) return;
+  const {tex,w,h}=noteTex(n);
+  const mat=new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, fog:true, opacity:1});
+  const sp=new THREE.Sprite(mat);
+  const sc=1.7/w;                               // 全世界统一 1.7 m 宽，远近一致
+  sp.scale.set(w*sc, h*sc, 1);
+  sp.userData.note=n;
+  sp.userData.baseY=2.15+h*sc*0.5;              // 尖角落在 2.15 m，正好在人眼上方
+  sp.userData.ph=Math.random()*6.283;
+  sp.position.set(n.x, sp.userData.baseY, n.z);
+  noteGroup.add(sp); noteSprites.push(sp);
+  if(noteSprites.length>NOTE_SHOW+40) buildNotes();
+}
+
+function buildNotes(){
+  if(noteGroup){
+    scene.remove(noteGroup);
+    noteGroup.traverse(o=>{ if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  }
+  noteGroup=new THREE.Group(); noteGroup.name='notes'; scene.add(noteGroup);
+  noteSprites=[];
+  const px=player.pos.x, pz=player.pos.z;
+  const list=NOTES.slice()
+    .sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))
+    .slice(0, NOTE_SHOW);
+  for(const n of list) addNoteSprite(n);
+  renderNoteList();
+}
+
+function renderNoteList(){
+  renderMe();
+  const el=document.getElementById('noteList'); if(!el) return;
+  const px=player.pos.x, pz=player.pos.z;
+  const list=NOTES.slice()
+    .sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))
+    .slice(0,14);
+  if(!list.length){
+    el.innerHTML='<div class="nempty">这里还没人写过。<br>站到想去的地方，写第一句。</div>';
+  }else{
+    el.innerHTML=list.map(n=>{
+      const d=Math.round(Math.hypot(n.x-px,n.z-pz));
+      const who='<span class="nn">'+(n.name? escNote(n.name) : '匿名')+'</span>';
+      return '<div class="nitem"><div class="nrow"><b>'+escNote(n.text)+'</b>'+who+
+             '<span class="nd">'+d+' m</span></div></div>';
+    }).join('');
+  }
+  const n1=document.getElementById('noteN'), n2=document.getElementById('mnoten');
+  if(n1) n1.textContent=NOTES.length;
+  if(n2) n2.textContent=NOTES.length;
+}
+
+function openNotes(){
+  renderNoteList();
+  openPanel('note');
+}
+
+function addNote(){
+  const ti=document.getElementById('noteText');
+  const txt=(ti.value||'').trim().slice(0,NOTE_MAXCH);
+  if(!txt){ toast('先写点什么'); ti.focus(); return; }
+  const nm=getMyName();
+  // 落在身前 2.8 m：第一人称也不糊在脸上，回头还能看见它浮在那
+  const n={ id:noteId(), text:txt, name:nm,
+    x:+(player.pos.x-Math.sin(player.yaw)*2.8).toFixed(1),
+    z:+(player.pos.z-Math.cos(player.yaw)*2.8).toFixed(1),
+    ts:Date.now(), mine:1 };
+  NOTES.push(n); saveNotes(); addNoteSprite(n); renderNoteList();
+  ti.value='';
+  const okMqtt=Net.send(n);
+  const okHttp=HttpSync.push(n);
+  const ok=okMqtt||okHttp;
+  if(!nm) toast(ok? '写好了。没留名字，别人看到的是「匿名」' : '写好了，只存在这台设备上');
+  else toast(ok? '写好了，其他人马上能看到' : '写好了（离线中，连上会自动发出去）');
+}
+
+// 点到气泡就先给这条留言，别再去选中后面的建筑。
+// 用屏幕投影比射线更宽容：气泡是斜着的面片，正对着点反而容易擦边
+const noteWP=new THREE.Vector3();
+function pickNote(v){
+  if(!noteSprites.length) return false;
+  let best=null, bestD=0.055;
+  for(const s of noteSprites){
+    if(!s.visible) continue;
+    const d=Math.hypot(s.position.x-player.pos.x, s.position.z-player.pos.z);
+    if(d>45) continue;
+    noteWP.copy(s.position).project(camera);
+    if(noteWP.z<-1 || noteWP.z>1) continue;
+    const dd=Math.hypot(noteWP.x-v.x, noteWP.y-v.y);
+    if(dd<bestD){ bestD=dd; best=s; }
+  }
+  if(!best) return false;
+  const n=best.userData.note;
+  toast((n.name? n.name+'：' : '匿名：')+n.text);
+  return true;
+}
+
+function stepNotes(dt){
+  if(!noteSprites.length) return;
+  const t=performance.now()*0.001;
+  const px=player.pos.x, pz=player.pos.z;
+  for(let i=0;i<noteSprites.length;i++){
+    const s=noteSprites[i], n=s.userData.note;
+    const d=Math.hypot(n.x-px, n.z-pz);
+    let op;
+    if(d<3.0) op=Math.max(0, (d-1.2)/1.8);       // 贴脸就淡掉，别糊住镜头
+    else if(d>52) op=0;
+    else if(d>32) op=1-(d-32)/20;                // 远处渐隐，不做突然消失
+    else op=1;
+    s.material.opacity=op;
+    s.visible = op>0.02;
+    if(!s.visible) continue;
+    s.position.y = s.userData.baseY + Math.sin(t*1.05 + s.userData.ph)*0.09;
+  }
+}
+
+/* ---- 进校园先问名字 ---- */
+function askName(){
+  const el=document.getElementById('hello'), inp=document.getElementById('helloName');
+  if(!el || !inp) return;
+  inp.value=getMyName();
+  el.classList.add('on');
+  setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 320);
+}
+function closeHello(){
+  const el=document.getElementById('hello'); if(el) el.classList.remove('on');
+  const inp=document.getElementById('helloName'); if(inp){ try{ inp.blur(); }catch(e){} }
+}
+function confirmName(){
+  const inp=document.getElementById('helloName');
+  const nm=(inp? (inp.value||'') : '').trim().slice(0,8);
+  setMyName(nm);
+  closeHello();
+  toast(nm? ('欢迎，'+nm+'。站到哪儿都能留句话') : '欢迎。不留名也能逛，留言会显示「匿名」');
+}
+
+function initNotes(){
+  loadNotes();
+  // 旧的静态公共池还留着当种子，实时通道连上后会补齐其余
+  fetch('./notes.json', {cache:'no-store'}).then(r=>r.ok?r.json():[]).then(a=>{
+    if(!Array.isArray(a)) return;
+    let add=false;
+    for(const o of a){
+      if(okNote(o) && o.id && !NOTES.some(n=>n.id===o.id)){ o.pub=1; NOTES.push(o); add=true; }
+    }
+    if(add) buildNotes();
+  }).catch(()=>{});
+  renderMe();
+  buildNotes();
+  setNet(false, '连接中…');
+  Net.start();
+  HttpSync.init();
+  if(HttpSync.ready) refreshNet();
+  // 名字框等玩家点了「进入校园」再弹，别盖住加载进度
+  const eb=document.getElementById('enter');
+  if(eb) eb.addEventListener('click', ()=>setTimeout(askName, 260), {once:true});
+  else setTimeout(askName, 1200);
+}
+
+document.getElementById('helloGo').onclick=confirmName;
+// 兜底：某些设备上模糊遮罩会让命中测试落到外层 div 而不是按钮，
+// 就再按坐标认一次，免得点名进不了校园
+document.getElementById('hello').addEventListener('click', e=>{
+  if(e.target && e.target.id==='helloGo') return;
+  const hit=(el, pad)=>{ if(!el) return false;
+    const r=el.getBoundingClientRect();
+    return e.clientX>=r.left-pad && e.clientX<=r.right+pad && e.clientY>=r.top-pad && e.clientY<=r.bottom+pad; };
+  if(hit(document.getElementById('helloGo'), 6)){ confirmName(); return; }
+  if(hit(document.getElementById('helloSkip'), 8)){ closeHello(); toast('欢迎，随便逛'); }
+});
+document.getElementById('helloName').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); confirmName(); }
+});
+document.getElementById('helloSkip').onclick=()=>{ closeHello(); toast('欢迎，随便逛'); };
+document.getElementById('noteRename').onclick=()=>{ try{ closePanel(); }catch(e){} setTimeout(askName, 220); };
+
+document.getElementById('noteSend').onclick=addNote;
+document.getElementById('noteText').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); addNote(); }
+});
+document.getElementById('noteExport').onclick=()=>{
+  const mine=NOTES.filter(n=>n.mine).map(n=>({id:n.id, text:n.text, name:n.name||'', x:n.x, z:n.z, ts:n.ts}));
+  if(!mine.length) return toast('你还没写过留言');
+  const txt=JSON.stringify(mine);
+  const done=()=>toast('已复制 '+mine.length+' 条，收好当备份');
+  const fallback=()=>{
+    const ta=document.createElement('textarea');
+    ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，可以手动记下'); }
+    ta.remove();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+  else fallback();
+};
+document.getElementById('noteClear').onclick=()=>{
+  const mine=NOTES.filter(n=>n.mine);
+  if(!mine.length) return toast('这台设备上没有你写的留言');
+  if(!confirm('删掉你写的 '+mine.length+' 条留言？别人也看不到了。')) return;
+  for(const n of mine){ Net.del(n.id); HttpSync.del(n.id); }
+  NOTES=NOTES.filter(n=>!n.mine); saveNotes(); buildNotes(); toast('删掉了');
+};
+initNotes();
 
 /* ---------------- 四时段光照 ---------------- */
 const TIMES = [
@@ -4955,6 +5582,7 @@ document.getElementById('msnow').onclick=()=>{ moreEl.classList.remove('on'); se
 document.getElementById('mhelp').onclick=()=>{ moreEl.classList.remove('on'); openPanel('help'); };
 document.getElementById('mpeople').onclick=()=>{ moreEl.classList.remove('on'); renderPeople(); openPanel('people'); };
 document.getElementById('mbook').onclick=()=>{ moreEl.classList.remove('on'); renderBook(); openPanel('book'); };
+document.getElementById('mnote').onclick=()=>{ moreEl.classList.remove('on'); openNotes(); };
 document.getElementById('mshare').onclick=()=>{ moreEl.classList.remove('on'); shareView(); };
 document.getElementById('mqual').onclick=()=>{
   moreEl.classList.remove('on');
@@ -5006,6 +5634,186 @@ function readHash(){
 }
 addEventListener('hashchange', ()=>{ if(readHash()){ drawMap(); toast('已恢复分享的视角'); } });
 
+/* ---------------- 篮球投篮 ----------------
+   手持「篮球」（快捷栏选中它）按住左键蓄力、松开投出。
+   篮筐坐标由 layout.COURTS 推导，和 build.py court_one() 用同一套公式：
+   长轴沿 z（四块球场 d 都大于 w）→ 端线内 0.9 m 立板面，筐心再往场内 0.425 m，筐高 3.05 m。
+   改模型时这两处必须一起改，否则游戏里的筐和画面对不上。 */
+const HOOPS=(()=>{
+  const C=[[-115.1,17.3,23.6,32.8],[-21.1,14.8,25.6,31.3],
+           [66.3,-152.7,18.5,33.4],[84.8,-152.7,18.5,33.4]];
+  const out=[];
+  for(const c of C){
+    const x=c[0], z=c[1], w=c[2], d=c[3];
+    const longY=d>=w;
+    for(const s of [-1,1]){
+      if(longY) out.push({x, z:z-s*(d/2-1.325), board:{axis:'z', at:z-s*(d/2-0.9)}, s});
+      else      out.push({x:x-s*(w/2-1.325), z, board:{axis:'x', at:x-s*(w/2-0.9)}, s});
+    }
+  }
+  return out;
+})();
+const RIM_Y=3.05, BALL_R=0.14, SHOT_G=9.8;
+let ballCharge=false, shotCharge=0, shotMade=0, shotTry=0;
+let shotBall=null, shotP=null, shotV=null, shotTime=0, shotRest=0, shotScored=false, ballUIready=false, shotAssist=0, shotDbg=null;
+
+function ballInHand(){
+  return started && bagOn && !flying && !touring && !photoOn && HOT.sel>=0 && HOT.slots[HOT.sel]==='ball';
+}
+function shotFlying(){ return !!shotBall && shotBall.visible; }
+function ensureShotBall(){
+  if(shotBall) return shotBall;
+  shotBall=buildItemMesh('ball', false);
+  shotBall.visible=false;
+  scene.add(shotBall);
+  shotP=new THREE.Vector3(); shotV=new THREE.Vector3();
+  return shotBall;
+}
+function initBallUI(){
+  if(ballUIready) return;
+  ballUIready=true;
+  const css=document.createElement('style');
+  css.textContent=
+   '#ballPower{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:180px;height:7px;border-radius:4px;'+
+   'background:rgba(10,18,30,.55);box-shadow:0 0 0 1px rgba(255,255,255,.25) inset;opacity:0;transition:opacity .12s;pointer-events:none;z-index:60}'+
+   '#ballPower.on{opacity:1}#ballPower i{display:block;height:100%;width:0;border-radius:4px;'+
+   'background:linear-gradient(90deg,#ffd166,#f0851f 65%,#e0392b)}'+
+   '#ballTip{position:fixed;left:50%;bottom:106px;transform:translateX(-50%);font:600 12px/1.4 system-ui,-apple-system,sans-serif;'+
+   'color:#eaf3ff;text-shadow:0 1px 5px rgba(0,0,0,.55);opacity:0;transition:opacity .18s;pointer-events:none;z-index:60;white-space:nowrap}'+
+   '#ballTip.on{opacity:1}'+
+   '#ballScore{position:fixed;right:16px;bottom:104px;padding:5px 10px;border-radius:10px;'+
+   'font:600 12px/1.5 system-ui,-apple-system,sans-serif;color:#eef5ff;background:rgba(10,18,30,.5);'+
+   'backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}'+
+   '#ballScore.on{opacity:1}';
+  document.head.appendChild(css);
+  const p=document.createElement('div'); p.id='ballPower'; p.innerHTML='<i></i>'; document.body.appendChild(p);
+  const t=document.createElement('div'); t.id='ballTip'; document.body.appendChild(t);
+  const s=document.createElement('div'); s.id='ballScore'; document.body.appendChild(s);
+}
+function ballHud(){
+  const s=document.getElementById('ballScore');
+  if(!s) return;
+  s.classList.toggle('on', shotTry>0 && started && !touring && !photoOn);
+  s.textContent='🏀 命中 '+shotMade+' / 出手 '+shotTry+(shotTry?('　'+Math.round(shotMade/shotTry*100)+'%'):'');
+}
+function shotPowerBar(on, v){
+  const p=document.getElementById('ballPower');
+  if(!p) return;
+  p.classList.toggle('on', !!on);
+  if(on) p.firstChild.style.width=(v*100).toFixed(0)+'%';
+}
+/* 找正前方最近的篮筐：水平夹角小于 13°、距离 1.4~15 m 才算“对着筐” */
+function aimHoop(dir, from){
+  let best=null, bestA=0.23;
+  for(const hp of HOOPS){
+    const dx=hp.x-from.x, dz=hp.z-from.z, dist=Math.hypot(dx,dz);
+    if(dist<1.4||dist>15) continue;
+    let a=Math.atan2(dx,dz)-Math.atan2(dir.x,dir.z);
+    a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));      // 折到 [-π,π]
+    if(a<bestA){ bestA=a; best=hp; }
+  }
+  return best;
+}
+/* 出手：镜头方向 + 一点上抬，蓄力越满越快；对着筐投时做一次温和修正 */
+function throwBall(){
+  if(!ballInHand() || shotFlying()) return;
+  const b=ensureShotBall();
+  const dir=new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  const power=5.0+10.0*shotCharge;
+  shotP.copy(camera.position).addScaledVector(dir,0.5);
+  shotP.y-=0.18;
+  shotV.copy(dir).multiplyScalar(power);
+  shotV.y+=0.90+1.30*shotCharge;          // 轻抛时抬得多，重投时几乎顺着准星
+  const hp=aimHoop(dir, shotP);
+  if(hp){
+    const dx=hp.x-shotP.x, dz=hp.z-shotP.z, dist=Math.hypot(dx,dz);
+    const hx=dx/dist, hz=dz/dist;
+    // 蓄力决定滞空时间：轻投=快平弧，满蓄=高抛，两种都能落进筐
+    let t=0.72+0.66*shotCharge;
+    const vh=Math.min(9.5, dist/t);                        // 太远时不许飙到不合理的球速
+    t=dist/vh;
+    shotV.x=hx*vh; shotV.z=hz*vh;
+    // 让抛物线在 t 时刻正好穿过筐心上方 5 cm，此时已是下落段（入射角约 35°~65°）
+    shotV.y=(RIM_Y+0.05-shotP.y+0.5*SHOT_G*t*t)/t;
+    shotAssist=1.4;
+  }
+  shotTime=0; shotRest=0; shotScored=false; shotTry++;
+  b.position.copy(shotP); b.visible=true;
+  if(fpMeshes['ball']) fpMeshes['ball'].visible=false;     // 手里那颗先收掉，飞行中不重复
+  if(heldMeshes['ball']) heldMeshes['ball'].visible=false;
+  shotDbg={v:shotV.toArray(), p:shotP.toArray(), charge:shotCharge, assist:!!hp};
+  ballHud(); toast('出手');
+}
+function stepBall(dt){
+  if(!started){ shotPowerBar(false); return; }
+  initBallUI();
+  // 蓄力与提示
+  if(ballCharge){
+    if(!ballInHand()){ ballCharge=false; shotCharge=0; shotPowerBar(false); }
+    else { shotCharge=Math.min(1, shotCharge+dt/1.05); shotPowerBar(true, shotCharge); }
+  } else shotPowerBar(false);
+  const tip=document.getElementById('ballTip');
+  if(shotAssist>0) shotAssist=Math.max(0, shotAssist-dt);
+  if(tip){
+    const on=ballInHand() && !shotFlying();
+    tip.classList.toggle('on', on);
+    if(on){
+      const onHoop=!!aimHoop(camera.getWorldDirection(new THREE.Vector3()), camera.position);
+      tip.textContent = onHoop ? '🎯 对准篮筐 · 按住左键蓄力' : '按住左键蓄力 · 松开投篮';
+    }
+  }
+  if(shotFlying()) stepBallFly(dt);
+  ballHud();
+}
+/* 飞行：重力 + 地面弹跳 + 篮板反弹 + 穿筐判定，静止或超时后球回到手上 */
+function stepBallFly(dt){
+  const n=4, h=Math.min(dt,0.05)/n;
+  for(let k=0;k<n;k++){
+    shotV.y-=SHOT_G*h;
+    const pz=shotP.z, px=shotP.x, py=shotP.y;
+    shotP.addScaledVector(shotV,h);
+    // 篮板：竖直矩形，撞上按 0.5 的法向恢复反弹
+    for(const hp of HOOPS){
+      const bd=hp.board;
+      if(bd.axis==='z'){
+        const hit=(pz-bd.at)*(shotP.z-bd.at)<=0;
+        if(hit && Math.abs(shotP.x-hp.x)<0.95 && shotP.y>2.78 && shotP.y<3.90){
+          shotP.z=bd.at+(shotP.z>bd.at?1:-1)*BALL_R; shotV.z*=-0.5; shotV.x*=0.86;
+        }
+      }else{
+        const hit=(px-bd.at)*(shotP.x-bd.at)<=0;
+        if(hit && Math.abs(shotP.z-hp.z)<0.95 && shotP.y>2.78 && shotP.y<3.90){
+          shotP.x=bd.at+(shotP.x>bd.at?1:-1)*BALL_R; shotV.x*=-0.5; shotV.z*=0.86;
+        }
+      }
+      // 穿筐：上一刻在筐面之上、这一刻落到筐面之下，且离筐心够近
+      if(!shotScored && py>RIM_Y && shotP.y<=RIM_Y &&
+         Math.hypot(shotP.x-hp.x, shotP.z-hp.z)<0.14){
+        shotScored=true; shotMade++;
+        toast('进筐　+2');
+      }
+    }
+    if(shotP.y<BALL_R){
+      shotP.y=BALL_R;
+      if(shotV.y<-0.6){ shotV.y*=-0.56; shotV.x*=0.74; shotV.z*=0.74; }
+      else { shotV.y=0; shotV.x*=0.86; shotV.z*=0.86; }
+    }
+  }
+  shotBall.position.copy(shotP);
+  shotBall.rotation.x+=shotV.z*dt*1.6;      // 转得跟飞行方向一致，看着不像贴纸
+  shotBall.rotation.z-=shotV.x*dt*1.6;
+  shotTime+=dt;
+  const rest=shotP.y<=BALL_R+0.02 && shotV.length()<0.55;
+  shotRest = rest ? shotRest+dt : 0;
+  if(shotRest>0.9 || shotTime>6.5){
+    shotBall.visible=false;
+    showHeld();                              // 球回到手里（第一/第三人称各一份）
+    toast('球回到手里');
+    ballHud();
+  }
+}
+
 /* ---------------- 自动降档 ---------------- */
 let lowCnt=0, autoQ = !/[?&]noauto/.test(location.search);
 function autoDowngrade(fps){
@@ -5048,6 +5856,10 @@ window.__dbg={
   pump(n){ n=n||30; for(let i=0;i<n;i++) frame(1/60); return this.state(); },
   pickNow(){ return pick(); },
   shootAt(nx,ny){ shoot(new THREE.Vector2(nx,ny)); return {walk:!!walkTo}; },
+  get hoops(){ return HOOPS; },                       // 调试用：篮筐真值坐标
+  get shotDbg(){ return shotDbg; },                   // 调试用：上一次出手的初速/起点/蓄力
+  get ball(){ return { x:shotP?shotP.x:0, y:shotP?shotP.y:0, z:shotP?shotP.z:0,
+                       flying:shotFlying(), made:shotMade, tries:shotTry }; },
   rayInfo(){ ray.setFromCamera(centerV, camera);
     return ray.intersectObjects(scene.children, true).slice(0, 5)
       .map(h=>({d:+h.distance.toFixed(1), m:(h.object.material&&h.object.material.name)||'?',
@@ -5590,6 +6402,8 @@ function frame(dt){
     camera.rotation.z=0;
     if(Math.abs(bobRoll)>1e-5) camera.rotateZ(bobRoll);
 
+    stepBall(dt);                       // 持球蓄力 / 投篮飞行（要放在镜头姿态更新之后）
+
     if(!flying){
       const lp=FOOT[FOOT.length-1];
       if(!lp || Math.hypot(lp[0]-player.pos.x, lp[1]-player.pos.z)>1.6){
@@ -5641,6 +6455,7 @@ function frame(dt){
   stepItems(dt);
   stepRain(dt);
   stepSnow(dt);
+  stepNotes(dt);
   stepBirds(dt);
   stepCones(dt);
   stepCampus(dt);
