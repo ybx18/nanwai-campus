@@ -278,6 +278,13 @@
     opacity:0;transition:opacity .28s,transform .28s;pointer-events:none;white-space:nowrap;
     box-shadow:var(--lift)}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* 保安对峙警告：下水超时后常驻 */
+  #guardMsg{position:fixed;left:50%;top:110px;transform:translateX(-50%) translateY(-6px);z-index:60;
+    background:var(--glass-hi);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-radius:16px;padding:9px 16px;font-size:12.5px;color:#8a1f1f;
+    opacity:0;transition:opacity .28s,transform .28s;pointer-events:none;white-space:nowrap;box-shadow:var(--lift)}
+  #guardMsg.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #guardMsg .gname{font-weight:700}
   /* 物品栏打开时提示条挪到下方，别压住面板标题 */
   #bag.on ~ #toast{top:auto;bottom:24px;transform:translateX(-50%) translateY(6px)}
   #bag.on ~ #toast.on{transform:translateX(-50%) translateY(0)}
@@ -428,6 +435,19 @@
   #runBtn.on{display:flex}
   #runBtn.act{background:rgba(122,255,196,.44);border-color:rgba(206,255,232,.8)}
   #runBtn.press{transform:scale(.92)}
+  /* 手机投篮键：手里拿着球才出现，放在「跳」左边——右手拇指按住蓄力、松开投出 */
+  #shootBtn{position:fixed;right:112px;bottom:34px;width:78px;height:78px;border-radius:50%;z-index:21;display:none;
+    align-items:center;justify-content:center;font-size:14px;letter-spacing:.08em;color:#fff;font-weight:600;
+    text-shadow:0 1px 3px rgba(60,26,6,.45);
+    background:radial-gradient(circle at 34% 28%,rgba(255,196,120,.52),rgba(226,124,44,.42));
+    border:1px solid rgba(255,226,190,.72);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 22px rgba(0,0,0,.24);touch-action:none;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+    transition:transform .1s,background .12s}
+  #shootBtn.on{display:flex}
+  #shootBtn.press{transform:scale(.9);background:radial-gradient(circle at 34% 28%,rgba(255,214,150,.72),rgba(240,150,60,.58))}
+  body.touch-capable #shootBtn{right:186px;bottom:26px}
 
   /* 快捷栏：4 格，1–4 键切换手里的东西 */
   #hotbar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;display:none;gap:8px}
@@ -709,6 +729,9 @@ body.ready #clock{opacity:1}
       width:62px;height:62px;font-size:12.5px}
     #runBtn{right:calc(88px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));
       width:50px;height:50px;font-size:11.5px}
+    /* 横屏手机：投篮键放在「跑」左边一档，避开右下角的命中率牌 */
+    #shootBtn{right:calc(148px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
+      width:66px;height:66px;font-size:12px;letter-spacing:.06em}
     #moreb{right:calc(22px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));
       width:44px;height:44px}
     #moreb .plus{width:14px;height:14px}
@@ -823,6 +846,7 @@ body.ready #clock{opacity:1}
   <div id="dronebar"><i></i></div>
 </div>
 <div id="toast"></div>
+<div id="guardMsg"><span class="gname">保安</span>：这里禁止下水，请立即上岸！</div>
 <div id="shootHud"><span>点球门上要打的位置</span><span class="shdiv"></span><span>进球 <b id="shGoals">0</b> / <b id="shShots">0</b></span></div>
 <button id="shootExit">退出射门<i>Esc</i></button>
 <div id="shootMsg"></div>
@@ -858,6 +882,7 @@ body.ready #clock{opacity:1}
 <div id="joyR"><span class="jl">R · 前后/左右</span><div id="knobR"></div></div>
 <div id="jumpBtn">跳</div>
 <div id="runBtn">跑</div>
+<div id="shootBtn"><span>投篮</span></div>
 
 <div id="hotbar"><div class="hslot" data-i="0"><b>1</b><span class="hi"></span><small></small></div><div class="hslot" data-i="1"><b>2</b><span class="hi"></span><small></small></div><div class="hslot" data-i="2"><b>3</b><span class="hi"></span><small></small></div><div class="hslot" data-i="3"><b>4</b><span class="hi"></span><small></small></div></div>
 
@@ -1029,6 +1054,18 @@ const hasTouch = isTouch || navigator.maxTouchPoints > 0 || 'ontouchstart' in wi
 const isPhone = isTouch && Math.min(screen.width, screen.height) <= 560;
 // 触屏电脑：保留鼠标键盘，同时把摇杆 / 跳跑键打开，并给 HUD 让位
 if(hasTouch && !isTouch) document.body.classList.add('touch-capable');
+// 兜底：有的手机浏览器（桌面版网页 / 内置内核 / 某些 WebView）开机报 pointer:fine、触摸点数 0，
+// 一开始会被当成电脑，提示就写成「按住左键」。真手指一碰屏幕就视为触屏用户，
+// 投篮键显出来、提示也换成右下角「投篮」的说法。
+let touchSeen = false;
+function touchUI(){ return hasTouch || touchSeen; }
+function markTouchSeen(){
+  if(touchSeen) return;
+  touchSeen = true;
+  if(!hasTouch) document.body.classList.add('touch-capable');
+}
+addEventListener('touchstart', markTouchSeen, {passive:true, capture:true});
+addEventListener('pointerdown', e=>{ if(e && e.pointerType==='touch') markTouchSeen(); }, true);
 
 /* ================= 画质档位 ================= */
 const QS = {
@@ -1246,7 +1283,10 @@ const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite:false,
   uniforms:{
     top:{value:new THREE.Color(0x4a83b6)}, mid:{value:new THREE.Color(0x9dc1db)},
-    bot:{value:new THREE.Color(0xe6eef4)}
+    bot:{value:new THREE.Color(0xe6eef4)},
+    // 阴天云层（雪天专用，晴天 uCloudAmt=0 时整段跳过）
+    uCloudAmt:{value:0}, uCloudTime:{value:0}, uCloudScale:{value:1.0},
+    uCloudLit:{value:new THREE.Color(0xffffff)}, uCloudDark:{value:new THREE.Color(0x9aa3ad)}
   },
   vertexShader:`varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
   fragmentShader:`varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 bot;
@@ -1336,6 +1376,20 @@ const EYE = 1.7, RADIUS = 0.45, WALK = 2.3, RUN = 4.6;
 const JUMP_V = 5.0, GRAVITY = 15.5;          // 起跳初速 / 重力，跳起约 0.81 m、滞空约 0.65 s
 let jumpVy = 0, onGround = true;             // 竖直速度、是否落地（y 平时恒为 EYE，跳起才离开）
 let jumpPrep = 0, jumpHold = 0;              // 起跳前的下蹲蓄力 0→1（脚要先弯一下再离地）
+
+/* ---------------- 景观池踩水 / 保安 ---------------- */
+// 池体口径与原椭圆阻挡一致：中心 (24.9,-55.4)，x 向半轴 20.0，z 向半轴 13.0
+const POOL = { x:24.9, z:-55.4, a:20.0, b:13.0 };
+function poolTest(x,z){
+  const u=(x-POOL.x)/POOL.a, v=(z-POOL.z)/POOL.b;
+  const r=Math.hypot(u,v);
+  return { u, v, r, inside:r<1 };
+}
+const water = { in:false, depth:0, bobT:0, splashAcc:0 };
+const GUARD_DELAY = 7.0;      // 下水后多少秒保安赶到
+const GUARD_STOP  = 2.3;      // 保安在离玩家多远处停下对峙
+const guard = { active:false, state:'off', mesh:null, timer:0, leaveT:0,
+                home:{x:24.9, z:-40.6}, speed:1.35, bob:0 };
 const blockers = [];
 const BVH_LIST = [];
 let started = false, freeCam = false, flying = false, droneTick = 0;
@@ -1728,6 +1782,30 @@ if(runBtn){
   runBtn.addEventListener('pointercancel', relRun);
   runBtn.addEventListener('pointerleave', relRun);
 }
+/* 手机投篮键：手里有球才出现，按住蓄力、松手投出。
+   和电脑左键走同一套 ballCharge / shotCharge，只是换成一根手指按在屏幕上 */
+const shootBtn=document.getElementById('shootBtn');
+let shootBtnDown=false;
+function shootPressStart(){
+  if(!ballInHand() || shotFlying()) return;
+  ballCharge=true; shotCharge=0; initBallUI(); shotPowerBar(true,0);
+  shootBtnDown=true; shootBtn.classList.add('press');
+  try{ if(navigator.vibrate) navigator.vibrate(10); }catch(err){}
+}
+function shootPressEnd(){
+  if(!shootBtnDown) return;
+  shootBtnDown=false; shootBtn.classList.remove('press');
+  if(!ballCharge) return;
+  ballCharge=false;
+  const c=shotCharge; shotCharge=0; shotPowerBar(false);
+  if(ballInHand() && !shotFlying()){ shotCharge=c; throwBall(); shotCharge=0; }
+}
+if(shootBtn){
+  shootBtn.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); shootPressStart(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>
+    shootBtn.addEventListener(t, e=>{ e.preventDefault(); e.stopPropagation(); shootPressEnd(); }));
+  shootBtn.addEventListener('contextmenu', e=>e.preventDefault());
+}
 /* 跟手摇杆：手指落在左半屏哪，圆盘就挪到哪再跟着推，
    不用先把拇指够到固定位置。松手把圆盘放回左下角。 */
 function placeJoyBase(x,y){
@@ -2046,37 +2124,15 @@ function resolvePoly(p){
     }
   }
 }
-// 场地实体：花坛与景观池。这些不是建筑，glb 里没有 buildingId，
-// 但也不能让人直接踩进花坛和水里。
+// 场地实体：花坛。这些不是建筑，glb 里没有 buildingId，由模型三角形碰撞；
+// 景观池已放开阻挡，可踩水下水（水深与保安逻辑见 poolTest / stepGuard）。
 const SOLID_CIRCLES = [];   // 花坛改由模型三角形碰撞
-const SOLID_ELLIPSE = {x:24.9, z:-55.4, a:20.0, b:13.0};   // 景观池
 function resolveSolids(p){
   for(const c of SOLID_CIRCLES){
     const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz), need=c.r+RADIUS;
     if(d>=need) continue;
     if(d<1e-6){ p.x=c.x+need; p.z=c.z; }
     else { p.x=c.x+dx/d*need; p.z=c.z+dz/d*need; }
-  }
-  const e=SOLID_ELLIPSE;
-  // 按「到边界的距离」判定，而不是「是否在椭圆内」：
-  // 玩家有 RADIUS 的体宽，站在边界上时身体已经进去了，必须一起推。
-  // 推出位置固定为「边界点 + 该处法线 × RADIUS」，沿池边连续变化，不会一帧进一帧出。
-  {
-    const u=(p.x-e.x)/e.a, v=(p.z-e.z)/e.b;
-    const L=Math.hypot(u,v);
-    const ux = L<1e-6 ? 1 : u/L;
-    const uz = L<1e-6 ? 0 : v/L;
-    const bx = e.x + ux*e.a;
-    const bz = e.z + uz*e.b;
-    const dist = Math.hypot(p.x-bx, p.z-bz);
-    const inside = L < 1;
-    const signed = inside ? -dist : dist;
-    if(signed < RADIUS){
-      let nx=(bx-e.x)/(e.a*e.a), nz=(bz-e.z)/(e.b*e.b);
-      const nl=Math.hypot(nx,nz)||1;
-      p.x = bx + nx/nl*RADIUS;
-      p.z = bz + nz/nl*RADIUS;
-    }
   }
 }
 function resolve(p){
@@ -3466,6 +3522,119 @@ function stepNPC(dt){
       if(p.mesh.children[1]) p.mesh.children[1].rotation.x = Math.sin(p.bob) * 0.12;
     }
   }
+}
+
+/* ---------------- 景观池：涟漪 / 水声 / 保安 ---------------- */
+// 涟漪圈池：踩水走动时在脚底铺开，扩大并淡出
+const RIPPLES=[];
+(function(){
+  const geo=new THREE.RingGeometry(0.18,0.25,24);
+  for(let i=0;i<10;i++){
+    const mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,
+      depthWrite:false,side:THREE.DoubleSide,fog:false});
+    const ring=new THREE.Mesh(geo,mat);
+    ring.rotation.x=-Math.PI/2; ring.position.y=0.19; ring.visible=false;
+    scene.add(ring); RIPPLES.push({mesh:ring,life:0,max:1.1});
+  }
+})();
+function spawnRipple(x,z){
+  const r=RIPPLES.find(r=>r.life<=0)||RIPPLES[0];
+  r.mesh.position.set(x,0.19,z); r.life=r.max; r.mesh.visible=true;
+}
+function stepRipples(dt){
+  for(const r of RIPPLES){
+    if(r.life<=0) continue;
+    r.life-=dt;
+    const k=1-r.life/r.max, s=1+k*2.2;
+    r.mesh.scale.set(s,s,s);
+    r.mesh.material.opacity=0.55*(1-k);
+    if(r.life<=0) r.mesh.visible=false;
+  }
+}
+// 踩水声：短促湿润的噪声脉冲，比脚步更低、更闷
+function splash(){
+  if(!AMB.ready||!AMB.on) return;
+  const n=Math.floor(AC.sampleRate*0.12), buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++){ const e=1-i/n; d[i]=(Math.random()*2-1)*e*e; }
+  const s=AC.createBufferSource(); s.buffer=buf;
+  const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=600; f.Q.value=0.8;
+  const g=AC.createGain(); g.gain.value=0.07;
+  s.connect(f); f.connect(g); g.connect(AMB.master); s.start(AC.currentTime);
+}
+
+// 保安模型：深色制服 + 大檐帽，胸前置一枚金色警徽
+function makeGuard(){
+  const g=new THREE.Group();
+  const skin =new THREE.MeshStandardMaterial({color:0xe2bd98,roughness:0.82});
+  const uni  =new THREE.MeshStandardMaterial({color:0x243140,roughness:0.88});
+  const dark =new THREE.MeshStandardMaterial({color:0x161d27,roughness:0.92});
+  const gold =new THREE.MeshStandardMaterial({color:0xc9a23f,roughness:0.5,metalness:0.3});
+  const legs=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.14,0.72,6),dark); legs.position.y=0.36; g.add(legs);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.25,0.72,7),uni); torso.position.y=1.06; g.add(torso);
+  const badge=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.09,0.02),gold); badge.position.set(0.12,1.14,0.2); g.add(badge);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.185,9,7),skin); head.position.y=1.55; g.add(head);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.21,0.035,10),dark); brim.position.y=1.68; g.add(brim);
+  const cap =new THREE.Mesh(new THREE.SphereGeometry(0.185,9,6,0,Math.PI*2,0,Math.PI*0.5),dark); cap.position.y=1.68; g.add(cap);
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; o.raycast=()=>{}; } });
+  return g;
+}
+const guardMsgEl=document.getElementById('guardMsg');
+function buildGuard(){
+  if(guard.mesh) return;
+  guard.mesh=makeGuard();
+  guard.mesh.visible=false;
+  scene.add(guard.mesh);
+}
+function deactivateGuard(){
+  guard.active=false; guard.state='off'; guard.timer=0; guard.leaveT=0;
+  if(guard.mesh) guard.mesh.visible=false;
+  guardMsgEl.classList.remove('on');
+}
+function stepGuard(dt){
+  const inWater=water.in;
+  const hideGuard=flying || touring || photoOn;
+  if(inWater && !flying && !touring) guard.timer+=dt;
+  if(!guard.active){
+    // 下水计时到点，保安从池南边路过来
+    if(guard.timer>=GUARD_DELAY){
+      buildGuard();
+      guard.active=true; guard.state='approach';
+      guard.mesh.position.set(guard.home.x,0,guard.home.z);
+      guard.mesh.visible=!hideGuard;
+    }
+  }else if(hideGuard){
+    guard.mesh.visible=false;
+    guardMsgEl.classList.remove('on');
+  }else{
+    const m=guard.mesh;
+    const dx=player.pos.x-m.position.x, dz=player.pos.z-m.position.z;
+    const d=Math.hypot(dx,dz);
+    if(guard.state==='approach'){
+      if(d>GUARD_STOP){
+        const step=Math.min(guard.speed*dt,d);
+        m.position.x+=dx/d*step; m.position.z+=dz/d*step;
+        m.rotation.y=Math.atan2(dx,dz);
+        guard.bob+=dt*6;
+        m.position.y=Math.abs(Math.sin(guard.bob))*0.05;
+      }else{
+        guard.state='confront';
+      }
+    }else{
+      // 对峙：面朝玩家站住，提示常驻
+      m.rotation.y=Math.atan2(player.pos.x-m.position.x, player.pos.z-m.position.z);
+      m.position.y=0;
+    }
+    guardMsgEl.classList.toggle('on', guard.state==='confront');
+    // 上岸后停留几秒，保安退场
+    if(!inWater){
+      guard.leaveT+=dt;
+      if(guard.leaveT>3) deactivateGuard();
+    }else{
+      guard.leaveT=0;
+    }
+  }
+  // 传送 / 飞离池区太远，保安直接消失
+  if(guard.active && Math.hypot(player.pos.x-POOL.x, player.pos.z-POOL.z)>40) deactivateGuard();
 }
 
 /* ---------------- 水面流动 / 夜间光锥 ---------------- */
@@ -5254,18 +5423,22 @@ function stepRain(dt){
    天光这层接到 Preetham 散射天空上：雪天要改的是散射参数（浊度、瑞利、霾色），
    不是原来那组天顶/中天/地平线三色 uniform——那三个已经不再参与着色。 */
 const SNOW_SKY = [
-  // 晨雪：太阳还低，雪天只剩一层冷灰，云后透出一点金
-  {turb:12.0, ray:2.20, mie:0.014, g:0.74, gain:0.145, sat:0.30, night:0.0,
-   hazePow:5.0, hazeAmt:1.00, hzCool:[0.54,0.56,0.62], hzWarm:[0.78,0.68,0.56]},
-  // 日雪：天顶灰白、地平线亮灰，太阳只剩一团虚影
-  {turb:14.0, ray:2.30, mie:0.015, g:0.70, gain:0.160, sat:0.22, night:0.0,
-   hazePow:5.0, hazeAmt:1.00, hzCool:[0.60,0.64,0.70], hzWarm:[0.68,0.69,0.70]},
-  // 昏雪：暖调基本被吃掉，只剩脏紫灰
-  {turb:12.0, ray:2.00, mie:0.014, g:0.72, gain:0.145, sat:0.28, night:0.0,
-   hazePow:5.0, hazeAmt:1.00, hzCool:[0.42,0.40,0.46], hzWarm:[0.68,0.54,0.46]},
-  // 夜雪：天几乎不发光，靠雪面把一点点天光反上来
-  {turb:6.0, ray:0.80, mie:0.008, g:0.80, gain:0.90, sat:0.20, night:1.0,
-   hazePow:8.0, hazeAmt:0.45, hzCool:[0.08,0.10,0.15], hzWarm:[0.09,0.10,0.14]}
+  // 晨雪：太阳还低，云底灰蓝、云顶被低日头镀一层淡金
+  {turb:16.0, ray:1.60, mie:0.018, g:0.62, gain:0.158, sat:0.40, night:0.0,
+   hazePow:4.5, hazeAmt:1.00, hzCool:[0.68,0.71,0.78], hzWarm:[0.95,0.83,0.68],
+   clAmt:0.92, clScale:1.00, clLit:[1.02,1.02,1.05], clDark:[0.44,0.48,0.56]},
+  // 日雪：天顶灰白、地平线亮灰白，云团厚薄分明——重点是"亮而闷"，不是"灰而脏"
+  {turb:18.0, ray:1.40, mie:0.020, g:0.60, gain:0.172, sat:0.34, night:0.0,
+   hazePow:4.0, hazeAmt:1.00, hzCool:[0.520,0.560,0.630], hzWarm:[0.575,0.595,0.655],
+   clAmt:0.98, clScale:0.85, clLit:[1.05,1.07,1.13], clDark:[0.355,0.400,0.495]},
+  // 昏雪：暖调基本被吃掉，云底压成脏紫灰，只在地平线留一线余温
+  {turb:15.0, ray:1.50, mie:0.018, g:0.66, gain:0.152, sat:0.32, night:0.0,
+   hazePow:4.5, hazeAmt:1.00, hzCool:[0.50,0.48,0.55], hzWarm:[0.86,0.66,0.55],
+   clAmt:0.92, clScale:1.05, clLit:[0.84,0.76,0.78], clDark:[0.34,0.32,0.40]},
+  // 夜雪：天几乎不发光，云只是比夜空稍亮的一层剪影
+  {turb:8.0, ray:0.80, mie:0.010, g:0.80, gain:0.90, sat:0.20, night:1.0,
+   hazePow:8.0, hazeAmt:0.45, hzCool:[0.08,0.10,0.15], hzWarm:[0.09,0.10,0.14],
+   clAmt:0.95, clScale:1.10, clLit:[0.300,0.315,0.400], clDark:[0.070,0.080,0.120]}
 ];
 /* 退路用（地址栏 ?sky=0 时天空还是旧三色着色器） */
 const SNOW_TINT = [
@@ -5364,8 +5537,9 @@ function applySnowLight(){
     skyMat.uniforms.bot.value.setHex(s.bot);
   }
   sun.intensity = s.si; hemi.intensity = s.hemi; amb.intensity = s.amb;
-  CLOUDS.visible = true;
-  CLOUD_MATS.forEach(m=>m.opacity = s.cl);
+  // 雪天有一整片阴天云底了，原来那些零散的白云片会和它打架，直接收掉
+  CLOUDS.visible = false;
+  CLOUD_MATS.forEach(m=>m.opacity = 0);
   // 地面薄雪：夜里不能还是白天那种白，否则像铺了层塑料
   if(snowGround){
     const g = snowGround.material;
@@ -5421,6 +5595,8 @@ function stepSnow(dt){
     }
   }
   snowSys.pts.geometry.attributes.position.needsUpdate = true;
+  // 云层缓慢飘移：只推进一个时间 uniform，比每帧重算噪声便宜得多
+  if(skyMat.uniforms.uCloudTime) skyMat.uniforms.uCloudTime.value = performance.now()*0.001;
   // 点大小跟画布高度和当前 fov 挂钩，窗口缩放/进入拍照变焦都不会变胖变瘦
   snowSys.mat.uniforms.uPix.value =
     renderer.domElement.height / (2*Math.tan(THREE.MathUtils.degToRad(camera.fov)*0.5));
@@ -5755,12 +5931,17 @@ function stepBall(dt){
   } else shotPowerBar(false);
   const tip=document.getElementById('ballTip');
   if(shotAssist>0) shotAssist=Math.max(0, shotAssist-dt);
+  const canShoot = ballInHand() && !shotFlying();
+  const touchNow = touchUI();
+  if(shootBtn) shootBtn.classList.toggle('on', canShoot && touchNow);
   if(tip){
-    const on=ballInHand() && !shotFlying();
+    const on=canShoot;
     tip.classList.toggle('on', on);
     if(on){
       const onHoop=!!aimHoop(camera.getWorldDirection(new THREE.Vector3()), camera.position);
-      tip.textContent = onHoop ? '🎯 对准篮筐 · 按住左键蓄力' : '按住左键蓄力 · 松开投篮';
+      tip.textContent = touchNow
+        ? (onHoop ? '🎯 对准篮筐 · 按住右下「投篮」蓄力' : '按住右下「投篮」蓄力 · 松开投出')
+        : (onHoop ? '🎯 对准篮筐 · 按住左键蓄力' : '按住左键蓄力 · 松开投篮');
     }
   }
   if(shotFlying()) stepBallFly(dt);
@@ -5849,11 +6030,15 @@ window.__dbg={
     camP.rotation.set(pitch===undefined?-0.35:pitch, yaw||0, 0, 'YXZ');
   },
   night(v){ setTime(v?3:1, true); }, time(i){ setTime(i, true); },
+  snow(v){ if(v===undefined) return snowing; setSnow(!!v); return snowing; },   // 调试用：开关雪天
   goto(i){ const t=TPOINTS[i]; player.pos.set(t.p[0],EYE,t.p[1]); player.yaw=t.yaw; player.pitch=-0.04;
     player.vel.set(0,0,0); walkTo=null; if(walkRing) walkRing.visible=false;
     pinnedPlace=t.n; pinnedUntil=performance.now()+9000; },
   resolveAt(x,y,z){ const v=new THREE.Vector3(x,y,z); resolve(v); return v.toArray().map(n=>+n.toFixed(2)); },
   pump(n){ n=n||30; for(let i=0;i<n;i++) frame(1/60); return this.state(); },
+  // 无渲染快进：只跑篮球物理，用于自动化验收（软件渲染一帧要 0.2s，这里一帧 0.05ms）
+  sim(n,dt){ n=n||360; dt=dt||1/60; for(let i=0;i<n;i++) stepBall(dt); return this.ball; },
+  shoot(c){ shotCharge=Math.max(0,Math.min(1,c||0)); throwBall(); return shotDbg; },
   pickNow(){ return pick(); },
   shootAt(nx,ny){ shoot(new THREE.Vector2(nx,ny)); return {walk:!!walkTo}; },
   get hoops(){ return HOOPS; },                       // 调试用：篮筐真值坐标
@@ -6347,9 +6532,14 @@ function frame(dt){
       }
       if(drone.on && ((droneTick=(droneTick+1)%6)===0)) droneHUD();
     }else{
+      // 踩水判定：是否在景观池椭圆内，水深由离岸距离估算
+      const wt=poolTest(player.pos.x, player.pos.z);
+      water.in=wt.inside;
+      water.depth=water.in ? 0.30+(1-wt.r)*0.55 : 0;   // 岸边约 0.30m，池心约 0.85m
       // 手机摇杆推到底自动切成跑，跟游戏一样，不用另一只手去按「加速跑」
       const push=joyVec.active ? Math.hypot(joyVec.x,joyVec.y) : 0;
-      const speed=(runOn||keys.ShiftLeft||keys.ShiftRight||push>0.92)?RUN:WALK;
+      const baseSpeed=(runOn||keys.ShiftLeft||keys.ShiftRight||push>0.92)?RUN:WALK;
+      const speed=water.in ? baseSpeed*0.55 : baseSpeed;   // 水里踩水，速度慢一截
       if(wish.lengthSq()>0) wish.normalize().multiplyScalar(speed);
       player.vel.lerp(wish, 1-Math.exp(-11*dt));
       player.pos.addScaledVector(player.vel, dt);
@@ -6376,6 +6566,22 @@ function frame(dt){
         jumpVy-=GRAVITY*dt;
         player.pos.y+=jumpVy*dt;
         if(player.pos.y<=EYE){ player.pos.y=EYE; jumpVy=0; onGround=true; }
+      }
+      // 下水下沉：眼睛随水深压低，带轻微上下浮动；跳起离水时不下沉
+      if(water.in && onGround){
+        water.bobT+=dt;
+        const bob=Math.sin(water.bobT*2.2)*0.03;
+        player.pos.y=EYE-water.depth+bob;
+      }else{
+        water.bobT=0;
+      }
+      // 踩水涟漪 + 水声：在水里走动时按步幅冒出涟漪圈
+      if(water.in){
+        const wsp=Math.hypot(player.vel.x,player.vel.z);
+        if(wsp>0.4){
+          water.splashAcc+=dt*wsp;
+          if(water.splashAcc>=1.2){ water.splashAcc=0; spawnRipple(player.pos.x,player.pos.z); splash(); }
+        }
       }
     }
     /* 第一人称的镜头抖动：一步一个起伏，走快了幅度和频率一起加；
@@ -6451,6 +6657,8 @@ function frame(dt){
     }
   }
   stepNPC(dt);
+  stepGuard(dt);
+  stepRipples(dt);
   stepBadges(dt);
   stepItems(dt);
   stepRain(dt);
@@ -6734,6 +6942,12 @@ if(QSKY) (()=>{
     uniform float uHazeAmt;
     uniform vec3 uHzCool;
     uniform vec3 uHzWarm;
+    /* 阴天云层：雪天才有量，晴天 uCloudAmt=0 整段不算 */
+    uniform float uCloudAmt;
+    uniform float uCloudTime;
+    uniform float uCloudScale;
+    uniform vec3 uCloudLit;
+    uniform vec3 uCloudDark;
     const float pi = 3.141592653589793238462643383279502884197169;
     const float rayleighZenithLength = 8.4E3;
     const float mieZenithLength = 1.25E3;
@@ -6747,6 +6961,44 @@ if(QSKY) (()=>{
       return ONE_OVER_FOURPI * ( ( 1.0 - g2 ) * inverse );
     }
     float qhash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+    /* 值噪声 + 5 个八度：云要的是大团块，不是雪花噪点 */
+    float qnoise(vec2 p){
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = qhash(i), b = qhash(i + vec2(1.0, 0.0));
+      float c = qhash(i + vec2(0.0, 1.0)), d = qhash(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+    float qfbm(vec2 p){
+      float v = 0.0, a = 0.5;
+      for(int k = 0; k < 5; k++){
+        v += a * qnoise(p);
+        p = p * 2.03 + vec2(11.3, 7.7);
+        a *= 0.5;
+      }
+      return v;
+    }
+    /* 3D 值噪声：云直接长在天球方向上，比往平面投影少了天顶那一圈放射状拉伸 */
+    float qhash3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123); }
+    float qnoise3(vec3 p){
+      vec3 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float n000 = qhash3(i),                     n100 = qhash3(i + vec3(1.0, 0.0, 0.0));
+      float n010 = qhash3(i + vec3(0.0, 1.0, 0.0)), n110 = qhash3(i + vec3(1.0, 1.0, 0.0));
+      float n001 = qhash3(i + vec3(0.0, 0.0, 1.0)), n101 = qhash3(i + vec3(1.0, 0.0, 1.0));
+      float n011 = qhash3(i + vec3(0.0, 1.0, 1.0)), n111 = qhash3(i + vec3(1.0, 1.0, 1.0));
+      return mix( mix( mix(n000, n100, f.x), mix(n010, n110, f.x), f.y ),
+                  mix( mix(n001, n101, f.x), mix(n011, n111, f.x), f.y ), f.z );
+    }
+    float qfbm3(vec3 p){
+      float v = 0.0, a = 0.5;
+      for(int k = 0; k < 4; k++){
+        v += a * qnoise3(p);
+        p = p * 2.05 + vec3(11.3, 7.7, 3.9);
+        a *= 0.5;
+      }
+      return v;
+    }
     void main() {
       vec3 direction = normalize( vWorldPosition - cameraPosition );
       float zenithAngle = acos( max( 0.0, dot( up, direction ) ) );
@@ -6779,6 +7031,28 @@ if(QSKY) (()=>{
       /* 夜：太阳落到地平线以下后 Preetham 给出近乎全黑，这里叠一层深蓝夜色（天顶深、地平线稍亮） */
       vec3 nightSky = mix( vec3( 0.027, 0.046, 0.094 ), vec3( 0.013, 0.027, 0.065 ), clamp( direction.y * 1.5, 0.0, 1.0 ) );
       retColor = mix( retColor, nightSky, uNight );
+      /* 阴天云层：把视线投到一块假想的云底平面上取 fbm，再按云顶受光程度分两层色。
+         雪天的天不该是一整片均匀灰渐变——那样看着像塑料；要有团块、有厚薄、有暗底。 */
+      if( uCloudAmt > 0.001 ){
+        // 云长在天球方向上：y 压扁一点，云层就横向铺开而不是糊成一个圆顶
+        vec3 cp = vec3( direction.x, direction.y * 1.85, direction.z ) * ( 2.10 * uCloudScale )
+                + vec3( uCloudTime * 0.0055, 0.0, uCloudTime * 0.0022 );
+        float n1 = qfbm3( cp );
+        float n2 = qfbm3( cp * 2.35 + vec3( 7.1, 4.3, 9.8 ) );
+        float shape = n1 * 0.70 + n2 * 0.30;
+        // 阴天=大面积覆盖，只留薄处透光；低处收一点，免得地平线上糊成一堵墙
+        float cov = smoothstep( 0.50 - 0.14 * uCloudAmt, 0.74 - 0.08 * uCloudAmt, shape );
+        cov = mix( cov, 1.0, 0.34 * uCloudAmt ) * smoothstep( 0.0, 0.020, direction.y );
+        float lit = smoothstep( 0.34, 0.72, n2 );
+        vec3 cc = mix( uCloudDark, uCloudLit, lit );
+        // 阴天的层次：天顶压暗、地平线发亮（视线穿过更长一段气溶胶）
+        cc *= mix( 1.03, 0.80, smoothstep( 0.02, 0.66, direction.y ) );
+        // 云底靠地平线时融进霾色，远山和云才连得上
+        cc = mix( cc, hazeCol, pow( 1.0 - clamp( direction.y, 0.0, 1.0 ), 3.0 ) * 0.22 );
+        // 夜里云只是比夜空稍亮的剪影，不能亮成白天
+        cc = mix( cc, nightSky * 1.55, uNight * 0.72 );
+        retColor = mix( retColor, cc, clamp( cov * uCloudAmt, 0.0, 1.0 ) );
+      }
       retColor += ( qhash( gl_FragCoord.xy ) - 0.5 ) / 255.0;   // 抖动：消掉天空渐变的色带
       gl_FragColor = vec4( max( retColor, 0.0 ), 1.0 );
     }`;
@@ -6796,6 +7070,11 @@ if(QSKY) (()=>{
   skyMat.uniforms.uHazeAmt = { value: 0.0 };
   skyMat.uniforms.uHzCool = { value: new THREE.Vector3(0, 0, 0) };
   skyMat.uniforms.uHzWarm = { value: new THREE.Vector3(0, 0, 0) };
+  skyMat.uniforms.uCloudAmt = { value: 0.0 };
+  skyMat.uniforms.uCloudTime = { value: 0.0 };
+  skyMat.uniforms.uCloudScale = { value: 1.0 };
+  skyMat.uniforms.uCloudLit = { value: new THREE.Vector3(0.92, 0.94, 0.98) };
+  skyMat.uniforms.uCloudDark = { value: new THREE.Vector3(0.40, 0.44, 0.52) };
   skyMat.vertexShader = QSKY_VS;
   skyMat.fragmentShader = QSKY_FS;
   skyMat.needsUpdate = true;
@@ -7015,6 +7294,13 @@ if(QSKY) (()=>{
     u.uHazePow.value = k.hazePow; u.uHazeAmt.value = k.hazeAmt;
     u.uHzCool.value.set(k.hzCool[0], k.hzCool[1], k.hzCool[2]);
     u.uHzWarm.value.set(k.hzWarm[0], k.hzWarm[1], k.hzWarm[2]);
+    // 云层：雪天的天是阴天，得有一层团块状云底，不然就是一块均匀灰塑料
+    if(u.uCloudAmt){
+      u.uCloudAmt.value = k.clAmt || 0;
+      u.uCloudScale.value = k.clScale || 1;
+      if(k.clLit)  u.uCloudLit.value.set(k.clLit[0],  k.clLit[1],  k.clLit[2]);
+      if(k.clDark) u.uCloudDark.value.set(k.clDark[0], k.clDark[1], k.clDark[2]);
+    }
     const v = u.sunPosition.value;
     if(k.night > 0) v.set(0.35, -0.22, 0.30).normalize();
     else v.set(T.sp[0], T.sp[1], T.sp[2]).normalize();
@@ -7037,6 +7323,7 @@ if(QSKY) (()=>{
     scene.fog.near = T.fn; scene.fog.far = T.ff * QS[qLevel].fogK;
     sun.intensity = T.si; hemi.intensity = T.hemi; amb.intensity = T.amb;
     qApplyTime(t);
+    if(skyMat.uniforms.uCloudAmt) skyMat.uniforms.uCloudAmt.value = 0;   // 雪停了就别留云层
     CLOUDS.visible = t !== 3;
     { const k = t===2?1.0:(t===0?0.86:0.55); CLOUD_MATS.forEach(m=>m.opacity = 0.13*k); }
     BIRDS.forEach(b=>b.visible = true);
