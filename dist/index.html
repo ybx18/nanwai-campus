@@ -208,8 +208,15 @@
   .nrow{display:flex;align-items:baseline;gap:7px}
   .nrow b{font-weight:600;flex:1;min-width:0}
   .nn{font-size:11.5px;color:#6c727b;white-space:nowrap;margin-left:2px}
+  .nc{font-style:normal;font-size:10px;color:#a8aeb6;letter-spacing:.3px;
+    font-variant-numeric:tabular-nums}
   .nd{font-size:11px;color:#8a9099;font-variant-numeric:tabular-nums;white-space:nowrap}
   .nempty{font-size:12.5px;color:#8a9099;padding:16px 0;text-align:center;line-height:1.8}
+  .flagb{border:0;background:none;padding:0 2px;font-size:11px;color:#a3a9b1;cursor:pointer;
+    font-family:inherit;white-space:nowrap}
+  .flagb:hover{color:#d9534f}
+  .nfold{color:#8a9099;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+  .nitem.flagged{opacity:.7}
   .nform{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .ninp{flex:1 1 140px;min-width:0;padding:10px 13px;border-radius:12px;border:1px solid rgba(0,0,0,.10);
     background:rgba(255,255,255,.92);font-size:13px;font-family:inherit;color:#14161a;outline:none;
@@ -354,6 +361,13 @@
   .icard .wearb.on{background:#0a6cff;border-color:#0a6cff;color:#fff}
 
   /* 轻提示 */
+  #catlove{position:fixed;left:50%;bottom:24%;transform:translate(-50%,0) scale(.6);font-size:36px;
+    color:#ff5f7e;opacity:0;pointer-events:none;z-index:61;text-shadow:0 2px 10px rgba(255,95,126,.45)}
+  #catlove.on{animation:catLove .11s linear, catLoveUp 1.1s ease-out}
+  @keyframes catLove{from{opacity:0}to{opacity:1}}
+  @keyframes catLoveUp{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}
+    22%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-86px) scale(.95)}}
   #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-6px);z-index:60;
     background:var(--glass-hi);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
     border-radius:999px;padding:8px 18px;font-size:12.5px;color:var(--ink);
@@ -371,6 +385,9 @@
     background:var(--glass-hi);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
     border-radius:999px;padding:6px 14px;font-size:12px;color:#2b6f96;opacity:0;
     transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:var(--lift)}
+  #waterOverlay{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;
+    background:linear-gradient(180deg,rgba(20,70,110,.55),rgba(10,40,70,.7));
+    transition:opacity .25s}
   /* 物品栏打开时提示条挪到下方，别压住面板标题 */
   #bag.on ~ #toast{top:auto;bottom:24px;transform:translateX(-50%) translateY(6px)}
   #bag.on ~ #toast.on{transform:translateX(-50%) translateY(0)}
@@ -893,7 +910,8 @@ body.ready #clock{opacity:1}
 <div class="hello" id="hello"><div class="hbox">
   <div class="htag">南昌外国语学校 · 九龙湖</div>
   <h2>你叫什么名字？</h2>
-  <p>留言会署上这个名字，别人进校园一眼看到是谁写的。不想留名就点下面跳过。</p>
+  <p>留言会署上这个名字，别人进校园一眼看到是谁写的。留言板是公共空间，请文明发言。
+    不想留名就点下面跳过。</p>
   <input id="helloName" maxlength="8" placeholder="名字或昵称，8 个字以内" autocomplete="off">
   <button class="hgo" id="helloGo">进校园</button>
   <div class="hskip">先随便逛逛 <b id="helloSkip">跳过</b></div>
@@ -902,12 +920,13 @@ body.ready #clock{opacity:1}
 <div class="panel" id="note"><div class="pbox">
   <div class="bhead"><h3>留言板</h3><span class="bnum"><b id="noteN">0</b> 条</span></div>
   <p class="bintro" id="noteIntro">站到哪就在哪写一句，话会变成气泡浮在那片空中，走近才看得清。
-    写下去就同步给所有人，别人进校园也能看到。公共频道，别写电话、住址这类信息。</p>
+    写下去就同步给所有人，别人进校园也能看到。公共频道，留言会带着你的昵称公开显示；
+    别写电话、住址、班级这类信息，也别发链接和广告——不合规的会被拦下或被举报折叠。</p>
   <div class="nme">我是 <b id="noteMe">匿名</b><button class="lnk" id="noteRename">改名</button>
     <span class="nstat" id="noteStat">连接中…</span></div>
   <div id="noteList" class="nlist"></div>
   <div class="nform">
-    <input id="noteText" class="ninp" maxlength="40" placeholder="在这儿写一句…">
+    <input id="noteText" class="ninp" maxlength="30" placeholder="在这儿写一句（30 字以内）…">
     <button id="noteSend" class="nbtn">留在这儿</button>
   </div>
   <div class="nfoot">
@@ -947,8 +966,10 @@ body.ready #clock{opacity:1}
   <div id="dronebar"><i></i></div>
 </div>
 <div id="toast"></div>
+<div id="catlove">♥</div>
 <div id="guardMsg"><span class="gname">保安</span>：这里禁止下水，请立即上岸！</div>
 <div id="wetState"></div>
+<div id="waterOverlay"></div>
 <div id="shootHud"><span>点球门上要打的位置</span><span class="shdiv"></span><span>进球 <b id="shGoals">0</b> / <b id="shShots">0</b></span></div>
 <button id="shootExit">退出射门<i>Esc</i></button>
 <div id="shootMsg"></div>
@@ -969,6 +990,8 @@ body.ready #clock{opacity:1}
     <button class="mitem" id="maudio">环境音 <i id="audiolab">开</i></button>
     <button class="mitem" id="mrain">下一阵雨 <i></i></button>
     <button class="mitem" id="msnow">下一场雪 <i>K</i></button>
+    <button class="mitem" id="mroom">同屏房间 <i id="roomlab">lobby</i></button>
+    <button class="mitem" id="mroomswitch">开个私密房间 <i></i></button>
     <button class="mitem" id="mshare">复制视角链接 <i>L</i></button>
     <button class="mitem" id="mqual">画质 <i id="qlab">高</i></button>
     <button class="mitem" id="mhelp">按键说明 <i>?</i></button>
@@ -1018,7 +1041,7 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>前后左右</div><div><kbd>W A S D</kbd></div></div>
   <div class="krow"><div>环视</div><div><kbd>鼠标</kbd></div></div>
   <div class="krow"><div>切换奔跑（走路的两倍，手机点右下「跑」）</div><div><kbd>J</kbd> <span>或按住 Shift</span></div></div>
-  <div class="krow"><div>跳一下（手机右下「跳」）</div><div><kbd>空格</kbd></div></div>
+  <div class="krow"><div>跳一下；泳池内按住上浮</div><div><kbd>空格</kbd></div></div>
   <div class="krow"><div>下一场雪（再按一次雪停）</div><div><kbd>K</kbd></div></div>
   <div class="krow"><div>第一 / 第三人称</div><div><kbd>C</kbd></div></div>
   <div class="krow"><div>回到校前广场</div><div><kbd>R</kbd></div></div>
@@ -1290,7 +1313,8 @@ const CONTRIBUTORS = [
   { name:'1536_ACEF', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本' },
   { name:'恰逢时。', note:'指出位置错误' },
   { name:'Foolcat（徐景浩）', note:'优化建模，第三人称等功能' },
-  { name:'南外最帅之人（陶乐欣）', note:'景观池踩水下沉、保安阻拦与水池互动玩法' }
+  { name:'南外最帅之人（陶乐欣）', note:'景观池踩水下沉、保安阻拦与水池互动玩法' },
+  { name:'JZH', note:'足球射门改为第三人称标准动作（助跑、摆腿、触球、随挥）' }
 ];
 const REFERENCES = [
   { name:'菜菜360', note:'B站《航拍南昌市外国语学校九龙湖校区》BV1HV411J79u，室外形态主依据' },
@@ -1591,7 +1615,9 @@ function poolTest(x,z){
   const r=Math.hypot(u,v);
   return { u, v, r, inside:r<1 };
 }
-const water = { in:false, depth:0, bobT:0, splashAcc:0 };
+const water = { in:false, depth:0, bobT:0, splashAcc:0, swim:false, vy:0, underwater:0 };
+// 游泳高度：水面眼高 SWIM_SURF，池底眼高 SWIM_BOTTOM；SWIM_SPEED 为水平泳速
+const SWIM_SURF = 1.25, SWIM_BOTTOM = 0.25, SWIM_SPEED = 1.7;
 const GUARD_DELAY = 7.0;      // 下水后多少秒保安赶到
 const GUARD_STOP  = 2.3;      // 保安在离玩家多远处停下对峙
 const guard = { active:false, state:'off', mesh:null, timer:0, leaveT:0,
@@ -2688,12 +2714,114 @@ function toast(msg){
    新玩家进来订阅一次就收到全部历史，同时在线的人之间是即时推送。
    broker 连不上就退回只存本机，不挡着玩。 */
 const NOTE_KEY='nw_notes_v1', NOTE_NAME_KEY='nw_notes_name';
+// 墓碑：删掉的留言记下 id，之后谁再把它传来都不收。
+// 只靠「发一条空消息」删不干净——还开着的旧页面会把本地缓存再播一遍。
+const NOTE_TOMB_KEY='nw_note_tomb';
+const NTOM=(()=>{ try{ const a=JSON.parse(localStorage.getItem(NOTE_TOMB_KEY)||'[]'); return new Set(Array.isArray(a)?a:[]); }catch(e){ return new Set(); } })();
+function saveTomb(){ try{ localStorage.setItem(NOTE_TOMB_KEY, JSON.stringify([...NTOM].slice(-300))); }catch(e){} }
+// v3 话题刚上线时用测试内容占过位，这几条 id 是当时的垃圾。
+// 内置成墓碑，谁本机缓存里还留着、或还开着的旧页面重播回来，都直接拦掉。
+const NOTE_TOMB_BUILTIN=['nmxujmlzwxbgw','nmxvlerogriyl','nmxvlopocnw1w','nmxvluw8kz78i','nmxvlwns5a5xj'];
+(()=>{ let ch=false; for(const id of NOTE_TOMB_BUILTIN) if(!NTOM.has(id)){ NTOM.add(id); ch=true; } if(ch) saveTomb(); })();
+// 连上之后把它们在服务器上也标成已删，老页面收到就跟着删，不用等谁手动清
+function purgeBuiltin(){
+  for(const st of Net.cs) if(st.up && st.c){
+    for(const id of NOTE_TOMB_BUILTIN){ try{ st.c.publish(NET_PREFIX+id, JSON.stringify({del:1}), true); }catch(e){} }
+    try{ st.c.publish(NET_PREFIX+'-sync', '', true); }catch(e){}   // 顺带清掉 ask 留下的空壳
+  }
+}
+// 设备短码：同一台设备固定不变，显示在留言署名旁边。
+// 冒名的人名字能写成一样，但这个码对不上，同学一眼能看出来。
+const MY_TAG=(()=>{
+  try{
+    let t=localStorage.getItem('nw_dev_tag')||'';
+    if(!/^[A-Z0-9]{4}$/.test(t)){
+      const src=(Math.random().toString(36)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').toUpperCase()+'ABCDEFGH';
+      t='';
+      for(let i=0;i<4;i++) t+=src[(i*7+3)%src.length];
+      try{ localStorage.setItem('nw_dev_tag', t); }catch(e){}
+    }
+    return t;
+  }catch(e){ return 'ZZZZ'; }
+})();
+// 这个昵称是不是已经出现在别人的留言里（同名的码不一样 → 有人在共用这个名字）
+function nameTakenByOthers(nm){
+  if(!nm) return false;
+  // 没带码的老留言也算：那时候还没有码，宁可多提一句
+  for(const n of NOTES) if(n.name===nm && n.c!==MY_TAG) return true;
+  return false;
+}
 const NOTE_MAXCH=40, NOTE_SHOW=80;
-const NET_PREFIX='nw/campus/notes/v2/';
-const NET_BROKERS=['wss://broker.emqx.io:8084/mqtt'];
+const NOTE_INPUT_MAX=30;        // 单条输入上限（存储仍留 40，别把早先的长留言截断）
+const NOTE_MIN_GAP=30000;       // 同一台设备两次留言的最小间隔
+const NOTE_DAY_MAX=20;          // 每天最多留几条
+// 不当内容过滤：违法交易 / 色情低俗 / 人身攻击 / 引流与联系方式。
+// 想更严（比如按学校要求补政治类清单）就往 NOTE_BAN 里加正则，加完即生效。
+const NOTE_BAN=[
+  /(代考|代写|办证|办假证|刷单|网赌|博彩|赌场|毒品|冰毒|大麻|枪支|弹药|裸贷|高利贷|套现|洗钱)/,
+  /(色情|约炮|裸聊|黄片|援交|招嫖|一夜情)/,
+  /(傻逼|煞笔|脑残|去死|死全家|操你|草你妈)/,
+  /(加微信|加qq|加我微信|扫码进群|进群领|私聊我|代购|刷赞)/i,
+  /(https?:\/\/|www\.|\.com|\.cn|\.top|@[A-Za-z0-9_])/i,
+  /\d{11}/,                    // 手机号
+  /\d{17}[0-9Xx]/,             // 身份证
+];
+const NOTE_FLAG_FOLD=2;         // 被举报几次就折叠
+function noteBanned(t){ for(const re of NOTE_BAN) if(re.test(t)) return true; return false; }
+function noteTextCheck(t){
+  if(!t) return '先写点什么';
+  if(t.length>NOTE_INPUT_MAX) return '最多 '+NOTE_INPUT_MAX+' 个字';
+  if(noteBanned(t)) return '这句话里有不适合发在这儿的内容，改一改再发';
+  return '';
+}
+function noteQuota(){
+  const now=Date.now();
+  let last=0; try{ last=+localStorage.getItem('nw_note_last')||0; }catch(e){}
+  if(last && now-last<NOTE_MIN_GAP) return {ok:false, why:'慢一点，'+Math.ceil((NOTE_MIN_GAP-(now-last))/1000)+' 秒后才能再留一句'};
+  let d=null; try{ d=JSON.parse(localStorage.getItem('nw_note_day')||'null'); }catch(e){}
+  const day=new Date().toDateString();
+  if(!d || d.d!==day) d={d:day, n:0};
+  if(d.n>=NOTE_DAY_MAX) return {ok:false, why:'今天已经留了 '+NOTE_DAY_MAX+' 句，明天再来'};
+  return {ok:true, day:d};
+}
+function noteQuotaHit(d){
+  try{
+    localStorage.setItem('nw_note_last', String(Date.now()));
+    if(d){ d.n++; localStorage.setItem('nw_note_day', JSON.stringify(d)); }
+  }catch(e){}
+}
+// v3：v2 里积了一批早期测试留言，而公共 broker 的 retained 消息删不干净
+// （旧页面会把它再播回来），干脆整体换一代话题，旧的一律不再订阅
+const NET_PREFIX='nw/campus/notes/v3/';
+// emqx 那个公共端口不给新订阅者推 retained——「历史留言新人可见」其实一直是靠
+// 在线的人重播撑着的；mosquitto 的公共测试口支持 retained，两个一起连，谁通谁顶
+const NET_BROKERS=['wss://test.mosquitto.org:8081/mqtt','wss://broker.emqx.io:8084/mqtt'];
 // 有后端就把地址和 anon key 填这里（Supabase 的 REST 接口）；留空则只用上面那个实时通道
 const SYNC_HTTP={ url:'', key:'', table:'notes' };
 let NOTES=[], noteGroup=null, noteSprites=[];
+// 举报：本地先记一次，再用 retained 消息把计数广播出去，大家取最大值，多人举报才折叠
+const NOTE_FLAG_TOPIC=NET_PREFIX+'flag/';
+let noteFlags={}, noteOpen={};
+try{ noteFlags=JSON.parse(localStorage.getItem('nw_note_flags')||'{}')||{}; }catch(e){ noteFlags={}; }
+function saveFlags(){ try{ localStorage.setItem('nw_note_flags', JSON.stringify(noteFlags)); }catch(e){} }
+function noteFolded(n){ return !noteOpen[n.id] && (noteFlags[n.id]||0)>=NOTE_FLAG_FOLD; }
+function flagNote(id){
+  const t=NOTES.find(n=>n.id===id);
+  if(t && t.mine){ toast('自己写的直接删掉就行，不用举报'); return; }
+  const c=Math.min(9, (noteFlags[id]||0)+1);
+  noteFlags[id]=c; saveFlags();
+  for(const st of Net.cs) if(st.up && st.c) st.c.publish(NOTE_FLAG_TOPIC+id, JSON.stringify({n:c}), true);
+  toast(c>=NOTE_FLAG_FOLD? '已折叠这条留言' : '已记录，再来一个人举报就会折叠');
+  renderNoteList(); buildNotes();
+}
+function onNoteFlag(id, payload){
+  let o=null; try{ o=JSON.parse(u2s(payload)); }catch(e){ return; }
+  const c=Math.max(0, Math.min(9, +(o&&o.n)||0));
+  if(c<=(noteFlags[id]||0)) return;
+  noteFlags[id]=c; saveFlags();
+  if(c>=NOTE_FLAG_FOLD) toast('有条留言被多人举报，已折叠');
+  renderNoteList(); buildNotes();
+}
 
 const TD=new TextDecoder(), TE=new TextEncoder();
 const u2s=u=>TD.decode(u);
@@ -2703,13 +2831,25 @@ function okNote(o){ return !!o && typeof o.text==='string' && isFinite(o.x) && i
 function escNote(s){ return String(s).replace(/[<>&"]/g, m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[m])); }
 
 function getMyName(){ try{ return (localStorage.getItem(NOTE_NAME_KEY)||'').trim().slice(0,8); }catch(e){ return ''; } }
-function setMyName(v){ try{ v? localStorage.setItem(NOTE_NAME_KEY, v) : localStorage.removeItem(NOTE_NAME_KEY); }catch(e){} renderMe(); }
-function renderMe(){ const el=document.getElementById('noteMe'); if(el) el.textContent=getMyName()||'匿名'; }
+function setMyName(v){
+  const nv=String(v||'').trim().slice(0,8);
+  try{ nv? localStorage.setItem(NOTE_NAME_KEY, nv) : localStorage.removeItem(NOTE_NAME_KEY); }catch(e){}
+  renderMe();
+  if(nv && nameTakenByOthers(nv)){
+    // 晚一点再说：确认名字那一刻的「欢迎，xxx」会盖掉这条
+    setTimeout(()=>toast('「'+nv+'」之前有人用过，建议加个后缀区分（你的码是 #'+MY_TAG+'）'), 2300);
+  }
+}
+function renderMe(){
+  const el=document.getElementById('noteMe'); if(!el) return;
+  const nm=getMyName();
+  el.textContent = nm? (nm+'  #'+MY_TAG) : '匿名';
+}
 
 function loadNotes(){
   try{
     const a=JSON.parse(localStorage.getItem(NOTE_KEY)||'[]');
-    if(Array.isArray(a)) NOTES = a.filter(okNote);
+    if(Array.isArray(a)) NOTES = a.filter(o=>okNote(o) && !NTOM.has(o.id));  // 本机缓存里的测试残留一并清掉
   }catch(e){}
 }
 function saveNotes(){
@@ -2807,6 +2947,287 @@ function setNet(up, why){
   if(st){ st.classList.toggle('on', !!up); st.textContent = up? (why||'实时已连接') : (why||'离线，只存本机'); }
 }
 
+/* ================= 实时同屏：别人的小人也在校园里 =================
+   同一条 MQTT 通道，另开一个前缀。每人一个 topic，内容是自己的位置/朝向/动作；
+   订阅号用通配符收所有人的。位置只在自己动的时候发（约 8Hz），站着不动 1.5 秒一次心跳，
+   12 秒收不到就当成退出。远端用同一套学生模型 + 骨骼动画，位置做指数插值，不会跳格。 */
+/* 同屏房间号：默认在公共大厅 lobby（谁进来都能互相看见），
+   想只和朋友同屏就开个私密房间，把邀请链接发给他即可。
+   broker 是公共的，带房间号后别人不会误闯进来。 */
+const ROOM_KEY='nw_room_v1';
+function normRoom(v){ return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12); }
+const ROOM=(()=>{
+  let r=normRoom(new URLSearchParams(location.search).get('room'));
+  if(!r){ try{ r=normRoom(localStorage.getItem(ROOM_KEY)); }catch(e){} }
+  return r || 'lobby';
+})();
+try{ document.documentElement.setAttribute('data-room', ROOM); }catch(e){}
+const LIVE_PREFIX='nw/campus/live/v1/'+ROOM+'/';
+const PEER_ID=(()=>{
+  try{
+    let id=localStorage.getItem('nw_peer_id');
+    if(!id || !/^[a-z0-9]{8,20}$/.test(id)){
+      id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+      localStorage.setItem('nw_peer_id', id);
+    }
+    return id;
+  }catch(e){ return 'p'+Math.random().toString(36).slice(2,12); }
+})();
+let STUDENT_TPL=null, STUDENT_SCALE=1;
+const peers=new Map();            // id -> {g,m,mixer,acts,tag,tagAspect,t,last,name}
+const pendingPeers=new Map();     // 模型还没加载好时先攒着
+let peerAcc=0, peerStill=0, peerPrev=null, peerToastAt=0, peersHud=null;
+let peerAct='', peerNameSent='', peerNameAt=0, hiRepAt=0, peerHiDone=0;
+const PEER_ACTS=['idle','walk','run','jump','fly'];
+function peerActCode(a){ return a==='walk'?1:a==='run'?2:a==='jump'?3:a==='fly'?4:0; }
+
+function peersHudInit(){
+  if(peersHud || !document.body) return;
+  const d=document.createElement('div');
+  d.id='peersHud';
+  d.style.cssText='position:fixed;left:16px;top:64px;display:none;align-items:center;gap:6px;'
+    +'padding:5px 11px;border-radius:999px;font:600 12.5px/1.4 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;'
+    +'color:#2b3542;background:rgba(255,255,255,.82);box-shadow:0 2px 10px rgba(20,30,45,.14);'
+    +'z-index:32;pointer-events:none;letter-spacing:.2px;';
+  const dot=document.createElement('i');
+  dot.style.cssText='width:7px;height:7px;border-radius:50%;background:#2fae63;box-shadow:0 0 0 3px rgba(47,174,99,.16);';
+  const tx=document.createElement('span');
+  d.appendChild(dot); d.appendChild(tx);
+  document.body.appendChild(d);
+  peersHud={el:d, tx};
+}
+function peersHudDraw(){
+  peersHudInit();
+  if(!peersHud) return;
+  const n=peers.size;
+  peersHud.el.style.display = n? 'flex' : 'none';
+  if(n) peersHud.tx.textContent='同屏 '+n+' 人';
+}
+
+function rrPath(c,w,h,r){
+  c.beginPath(); c.moveTo(r,0); c.lineTo(w-r,0); c.quadraticCurveTo(w,0,w,r);
+  c.lineTo(w,h-r); c.quadraticCurveTo(w,h,w-r,h); c.lineTo(r,h);
+  c.quadraticCurveTo(0,h,0,h-r); c.lineTo(0,r); c.quadraticCurveTo(0,0,r,0); c.closePath();
+}
+function makeNameTag(nm){
+  const fs=34, padx=16, pady=8;
+  const cv=document.createElement('canvas'), cc=cv.getContext('2d');
+  const font='600 '+fs+'px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+  cc.font=font;
+  const w=Math.ceil(cc.measureText(nm).width)+padx*2, h=fs+pady*2;
+  cv.width=w; cv.height=h;
+  const c=cv.getContext('2d');
+  c.clearRect(0,0,w,h);
+  c.fillStyle='rgba(18,24,33,.74)';
+  rrPath(c,w,h,h/2); c.fill();
+  c.font=font; c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle';
+  c.fillText(nm, w/2, h/2+1);
+  const tex=new THREE.CanvasTexture(cv);
+  if('colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace;
+  tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false, depthTest:true}));
+  const H=0.19;
+  sp.scale.set(H*w/h, H, 1);
+  sp.userData.asp=w/h;
+  return sp;
+}
+function updatePeerTag(p, nm){
+  if(p.tag){ p.g.remove(p.tag); if(p.tag.material.map) p.tag.material.map.dispose(); p.tag.material.dispose(); p.tag=null; }
+  const sp=makeNameTag(nm||'同学');
+  sp.position.set(0, 1.9, 0);
+  p.g.add(sp);
+  p.tag=sp; p.tagAspect=sp.userData.asp;
+}
+
+function makePeer(id, o){
+  if(!STUDENT_TPL){ pendingPeers.set(id, o); return null; }
+  const g=new THREE.Group();
+  const m=skeletonClone(STUDENT_TPL);
+  m.scale.setScalar(STUDENT_SCALE);
+  tintStudent(m, 0xffffff);
+  g.add(m);
+  g.position.set(+o.x||0, +o.y||0, +o.z||0);
+  g.rotation.y=+o.ry||0;
+  scene.add(g);
+  const mixer=new THREE.AnimationMixer(m);
+  const acts={};
+  for(const k of ['Idle','Walk','Run']){
+    const clip=STUDENT_CLIPS[k];
+    if(!clip) continue;
+    const a=mixer.clipAction(clip);
+    a.play(); a.setEffectiveWeight(k==='Idle'?1:0);
+    acts[k.toLowerCase()]=a;
+  }
+  const p={g, m, mixer, acts, tag:null, tagAspect:1,
+           t:{x:g.position.x, y:g.position.y, z:g.position.z, ry:g.rotation.y, a:o.a||'idle'},
+           tAt:0, vel:null,
+           last:performance.now(), name:String(o.n||'同学').slice(0,8)};
+  updatePeerTag(p, p.name);
+  peers.set(id, p);
+  peersHudDraw();
+  return p;
+}
+function removePeer(id){
+  const p=peers.get(id);
+  if(!p) return;
+  try{
+    p.mixer.stopAllAction();
+    scene.remove(p.g);
+    // 只丢材质：贴图是所有人共用的，dispose 掉会连累别人变黑
+    p.g.traverse(o=>{ if(o.isMesh && o.material && o.material.dispose) o.material.dispose(); });
+    if(p.tag){ if(p.tag.material.map) p.tag.material.map.dispose(); p.tag.material.dispose(); }
+  }catch(e){}
+  peers.delete(id);
+  peersHudDraw();
+}
+function attachPendingPeers(){
+  if(!STUDENT_TPL || !pendingPeers.size) return;
+  const list=[...pendingPeers.entries()];
+  pendingPeers.clear();
+  for(const [id,o] of list){
+    if(peers.has(id)) continue;
+    makePeer(id, o);
+  }
+}
+
+function onPeerMsg(id, payload){
+  if(!id || id===PEER_ID) return;
+  if(!payload || !payload.length){ removePeer(id); return; }
+  const s=u2s(payload);
+  if(!s) return;
+
+  // '{' 开头是元信息：名字 / bye / hi
+  if(s.charCodeAt(0)===123){
+    let o; try{ o=JSON.parse(s); }catch(e){ return; }
+    if(!o) return;
+    if(o.bye){ removePeer(id); return; }
+    if(o.hi){                       // 有人刚进场：立刻回一帧位置+名字，别让他等心跳
+      const now=performance.now();
+      if(now-hiRepAt>700){ hiRepAt=now; peerAcc=1; peerNameAt=0; }
+      return;
+    }
+    if(o.n){                        // 名字是单独一条，只在进入/改名时才发
+      const nm=String(o.n).slice(0,8);
+      let p=peers.get(id);
+      if(p){ if(nm!==p.name){ p.name=nm; updatePeerTag(p,nm); } }
+      else{ const q=pendingPeers.get(id); if(q) q.n=nm; }
+    }
+    return;
+  }
+
+  // 其余是位置：x,y,z,ry,act   （逗号串比 JSON 小一半，解析也快）
+  const a=s.split(',');
+  if(a.length!==5) return;
+  const px=+a[0], py=+a[1], pz=+a[2], pry=+a[3], pact=+a[4];
+  if(!isFinite(px) || !isFinite(pz)) return;
+  let p=peers.get(id);
+  if(!p){
+    p=makePeer(id, {x:px, y:py, z:pz, ry:pry, a:PEER_ACTS[pact]||'idle'});
+    if(!p) return;
+  }
+  const now=performance.now();
+  if(p.tAt){                        // 用相邻两帧估他的速度，渲染时做外推
+    const dtm=Math.max(0.04, (now-p.tAt)/1000);
+    let vx=(px-p.t.x)/dtm, vy=(py-p.t.y)/dtm, vz=(pz-p.t.z)/dtm;
+    const vm=Math.hypot(vx,vz);
+    if(vm>12){ vx*=12/vm; vz*=12/vm; }
+    if(Math.abs(vy)>14) vy=0;
+    p.vel={x:vx, y:vy, z:vz};
+  }
+  p.t.x=px; p.t.y=py; p.t.z=pz; p.t.ry=pry; p.t.a=PEER_ACTS[pact]||'idle';
+  p.tAt=now; p.last=now;
+  if(now-peerToastAt>4500){ peerToastAt=now; toast(p.name+' 也在这儿'); }
+}
+
+function peerTick(dt){
+  if(!started) return;
+  if(!peerHiDone){                  // 进场喊一声，让在场的人立刻把位置回给我们
+    peerHiDone=1;
+    let n=0;
+    const hi=()=>{ if(Net.live('{"hi":1}')) return; if(++n>8) return; setTimeout(hi, 700); };
+    setTimeout(hi, 600);
+  }
+  peerAcc+=dt;
+  const sp=Math.hypot(player.vel.x, player.vel.z);
+  const act = flying? 'fly' : (!onGround? 'jump' : (sp>0.4? (sp>3.4? 'run' : 'walk') : 'idle'));
+  const actChanged = act!==peerAct;                       // 起步/停下/起跳：立刻发，不等累积
+  if(peerAcc<0.25 && !actChanged) return;
+  const step=peerAcc; peerAcc=0;
+  const cur={x:+player.pos.x.toFixed(2), y:+(player.pos.y-EYE).toFixed(2), z:+player.pos.z.toFixed(2),
+             ry:+avatarYaw.toFixed(2), a:act};
+  let moved=!peerPrev;
+  if(peerPrev){
+    const da=((cur.ry-peerPrev.ry+Math.PI*3)%(Math.PI*2))-Math.PI;
+    moved = Math.abs(cur.x-peerPrev.x)>0.04 || Math.abs(cur.z-peerPrev.z)>0.04
+         || Math.abs(cur.y-peerPrev.y)>0.04 || Math.abs(da)>0.08 || cur.a!==peerPrev.a;
+  }
+  peerAct=act;
+  peerStill = moved? 0 : peerStill+step;
+  if(!moved && peerStill<3.0) return;      // 站着不动就降成 3 秒一次心跳
+  peerStill=0;
+  const nm=(getMyName()||'同学').slice(0,8);
+  const nowMs=performance.now();
+  if(nm!==peerNameSent || nowMs-peerNameAt>20000){        // 名字只在变化时补发，加 20 秒兜底
+    if(Net.live(JSON.stringify({n:nm}))){ peerNameSent=nm; peerNameAt=nowMs; }
+  }
+  if(Net.live(cur.x.toFixed(2)+','+cur.y.toFixed(2)+','+cur.z.toFixed(2)+','+cur.ry.toFixed(2)+','+peerActCode(act))) peerPrev=cur;
+}
+
+/* 兜底心跳：渲染循环被浏览器节流（切到别的标签页）时，位置也照样一起更新，
+   回来立刻恢复；顺便让闲着的人不会因为不发帧被判成离线。 */
+setInterval(()=>{ if(started){ peerStill=99; peerTick(0.25); } }, 2600);
+/* 位置广播用独立定时器驱动，不跟着 rAF 走：手机掉帧到 10fps 时发送节奏也不塌 */
+setInterval(()=>{ if(started && !document.hidden) peerTick(0.11); }, 110);
+
+const PEER_RENDER_MAX=20;                  // 同屏最多同时画多少个小人
+function stepPeers(dt){
+  if(!peers.size) return;
+  const now=performance.now();
+  // 人多时按距离排序，只画最近的若干个：消息照收、状态照更新，走近了自动出现
+  let near=null;
+  if(peers.size>PEER_RENDER_MAX){
+    const arr=[];
+    for(const [id,p] of peers){
+      arr.push([Math.hypot(p.g.position.x-player.pos.x, p.g.position.z-player.pos.z), id]);
+    }
+    arr.sort((a,b)=>a[0]-b[0]);
+    near=new Set(arr.slice(0,PEER_RENDER_MAX).map(x=>x[1]));
+  }
+  for(const [id,p] of peers){
+    if(now-p.last>12000){ removePeer(id); continue; }
+    if(near && !near.has(id)){                 // 不在最近的一批里：先不画，也省掉骨骼动画
+      p.g.visible=false; if(p.tag) p.tag.visible=false; continue;
+    }
+    p.g.visible=true;
+    // 外推：沿他最后一帧的速度往前补一小段，抵消采样间隔带来的滞后（最多补 220ms）
+    let ex=p.t.x, ey=p.t.y, ez=p.t.z;
+    if(p.vel && p.t.a!=='fly'){
+      const age=Math.min(0.22, (now-(p.tAt||now))/1000);
+      ex+=p.vel.x*age; ez+=p.vel.z*age; ey+=p.vel.y*age*0.5;
+    }
+    const k=1-Math.exp(-13*dt);
+    p.g.position.x+=(ex-p.g.position.x)*k;
+    p.g.position.y+=(ey-p.g.position.y)*k;
+    p.g.position.z+=(ez-p.g.position.z)*k;
+    let da=((p.t.ry-p.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+    p.g.rotation.y+=da*(1-Math.exp(-9*dt));
+    const want={idle:(p.t.a==='walk'||p.t.a==='run')?0:1, walk:p.t.a==='walk'?1:0, run:p.t.a==='run'?1:0};
+    const kw=1-Math.exp(-9*dt);
+    for(const kk in p.acts){
+      const a=p.acts[kk], w=a.getEffectiveWeight();
+      a.setEffectiveWeight(w+(want[kk]-w)*kw);
+    }
+    p.mixer.update(dt);
+    p.m.visible = (p.t.a!=='fly');
+    if(p.tag){
+      const d=Math.hypot(p.g.position.x-player.pos.x, p.g.position.z-player.pos.z);
+      const s=Math.min(2.2, 1 + d*0.06);
+      p.tag.scale.set(0.19*s*p.tagAspect, 0.19*s, 1);
+      p.tag.visible = d<44;
+    }
+  }
+}
+
 const Net={
   cs:[],
   start(){
@@ -2823,6 +3244,7 @@ const Net={
       c.connect().then(()=>{
         st.up=true; st.n=0;
         c.subscribe(NET_PREFIX+'#');
+        c.subscribe(LIVE_PREFIX+'#');
         refreshNet();
         // 这个服务器还没收到过的自己写的留言，补一遍（换了服务器也能把历史带过去）
         for(const nn of NOTES) if(nn.mine && !st.sent.has(nn.id)) this.publish(st, nn);
@@ -2843,12 +3265,12 @@ const Net={
   publish(st, n){
     if(!st.up || !st.c) return;
     st.sent.add(n.id);
-    const body={v:2, id:n.id, name:n.name||'', text:n.text, x:n.x, z:n.z, ts:n.ts};
+    const body={v:2, id:n.id, name:n.name||'', text:n.text, x:n.x, z:n.z, ts:n.ts, c:n.c||MY_TAG};
     st.c.publish(NET_PREFIX+n.id, JSON.stringify(body), true);
   },
   publishRaw(st, n){
     if(!st.up || !st.c) return;
-    const body={v:2, id:n.id, name:n.name||'', text:n.text, x:n.x, z:n.z, ts:n.ts};
+    const body={v:2, id:n.id, name:n.name||'', text:n.text, x:n.x, z:n.z, ts:n.ts, c:n.c||MY_TAG};
     st.c.publish(NET_PREFIX+n.id, JSON.stringify(body), false);
   },
   send(n){
@@ -2857,7 +3279,16 @@ const Net={
     n.sent=ok?1:0;
     return ok;
   },
-  del(id){ for(const st of this.cs) if(st.up && st.c) st.c.publish(NET_PREFIX+id, '', true); }
+  // 删除发墓碑而不是空消息：还开着的旧页面收到会把本地那条一起抹掉
+  del(id){
+    for(const st of this.cs) if(st.up && st.c) st.c.publish(NET_PREFIX+id, '{"del":1}', true);
+    removeNote(id);
+  },
+  // 同屏：自己的位置发到自己的 topic，别人订阅通配符收
+  live(str){
+    for(const st of this.cs) if(st.up && st.c){ st.c.publish(LIVE_PREFIX+PEER_ID, str, false); return true; }
+    return false;
+  }
 };
 
 /* ---- 后端（Supabase REST）。配了才启用，没配就还是走上面那个实时通道 ---- */
@@ -2909,7 +3340,10 @@ function refreshNet(){
   if(HttpSync.ready){ setNet(true, HttpSync.up? '云端已同步' : '云端连接中…'); return; }
   const k=Net.upCount(), all=Net.cs.length||1;
   if(!k) setNet(false, Net.cs.length? '离线，重连中…' : '连接中…');
-  else setNet(true, k<all? ('实时已连接 '+k+'/'+all) : '实时已连接');
+  else{
+    setNet(true, k<all? ('实时已连接 '+k+'/'+all) : '实时已连接');
+    if(!purgeBuiltin.done){ purgeBuiltin.done=1; setTimeout(()=>{ try{ purgeBuiltin(); }catch(e){} }, 900); }
+  }
 }
 
 let lastSyncAt=0;
@@ -2917,7 +3351,7 @@ function onSync(){
   const now=Date.now();
   if(now-lastSyncAt<6000) return;           // 别被连续的新人刷屏
   lastSyncAt=now;
-  const list=NOTES.slice(-60);
+  const list=NOTES.slice(-60).filter(n=>!NTOM.has(n.id));
   if(!list.length) return;
   // 分批发：一口气灌几十条 QoS0 容易在路上丢
   let i=0;
@@ -2936,17 +3370,20 @@ function onSync(){
 function mergeNote(o){
   const id=String((o&&o.id)||'');
   if(!/^[a-z0-9]{3,32}$/i.test(id)) return false;
+  if(NTOM.has(id)) return false;          // 已被删掉，别人重播也不收
   const x=+o.x, z=+o.z;
   if(!isFinite(x) || !isFinite(z) || Math.abs(x)>500 || Math.abs(z)>500) return false;
   const text=String(o.text||'').slice(0,NOTE_MAXCH);
   if(!text) return false;
+  if(noteBanned(text)) return false;      // 别人塞过来的违规内容也不收
   const nm=String(o.name||'').slice(0,8);
+  const cc=String(o.c||'').slice(0,4).toUpperCase();
   const ex=NOTES.find(n=>n.id===id);
   if(ex){
-    if(ex.text!==text || ex.name!==nm){ ex.text=text; ex.name=nm; ex.x=x; ex.z=z; }
+    if(ex.text!==text || ex.name!==nm || ex.c!==cc){ ex.text=text; ex.name=nm; ex.c=cc; ex.x=x; ex.z=z; }
     return false;
   }
-  const n={id, text, name:nm, x, z, ts:+o.ts||Date.now(), net:1};
+  const n={id, text, name:nm, c:cc, x, z, ts:+o.ts||Date.now(), net:1};
   NOTES.push(n);
   addNoteSprite(n);
   saveNotes();
@@ -2955,11 +3392,14 @@ function mergeNote(o){
 }
 
 function onNetMsg(topic, payload){
+  if(topic.indexOf(LIVE_PREFIX)===0){ onPeerMsg(topic.slice(LIVE_PREFIX.length), payload); return; }
   if(topic.indexOf(NET_PREFIX)!==0) return;
   if(topic===NET_PREFIX+'-sync'){ onSync(); return; }
+  if(topic.indexOf(NOTE_FLAG_TOPIC)===0){ onNoteFlag(topic.slice(NOTE_FLAG_TOPIC.length), payload); return; }
   const id=topic.slice(NET_PREFIX.length);
   if(!payload || !payload.length){ removeNote(id); return; }
   let o; try{ o=JSON.parse(u2s(payload)); }catch(e){ return; }
+  if(o && o.del===1){ removeNote(id); return; }
   if(!o || typeof o.text!=='string') return;
   const fresh=mergeNote(Object.assign({}, o, {id}));
   if(fresh && o.name && document.getElementById('note') && document.getElementById('note').classList.contains('on'))
@@ -2967,18 +3407,21 @@ function onNetMsg(topic, payload){
 }
 
 function removeNote(id){
+  NTOM.add(id); saveTomb();
   const i=NOTES.findIndex(n=>n.id===id);
-  if(i<0) return;
+  if(i<0){ renderNoteList(); return; }
   NOTES.splice(i,1); saveNotes(); buildNotes();
 }
 
 // 一条留言画成一张贴图：圆角白卡 + 底下一个小尖角，像浮着的对话框
 function noteTex(n){
   const DPR=2, FS=30, LH=42, PAD=20, MAXW=372, TAIL=15;
+  const fold=noteFolded(n);
+  const txt=fold? '这条留言被多人举报，已折叠' : n.text;
   const mm=document.createElement('canvas').getContext('2d');
   mm.font='600 '+FS+'px "Noto Sans SC Subset",system-ui,sans-serif';
   const lines=[]; let cur='';
-  for(const ch of n.text){
+  for(const ch of txt){
     if(cur && mm.measureText(cur+ch).width>MAXW){ lines.push(cur); cur=ch; }
     else cur+=ch;
   }
@@ -3000,11 +3443,11 @@ function noteTex(n){
   // 描边不能是白的：下雪天背景一片白，气泡会糊进去
   c.lineWidth=1.6; c.strokeStyle='rgba(17,19,22,.13)'; c.stroke();
   c.font='600 '+FS+'px "Noto Sans SC Subset",system-ui,sans-serif';
-  c.fillStyle='#14161a'; c.textBaseline='top';
+  c.fillStyle=fold? '#8a9099' : '#14161a'; c.textBaseline='top';
   for(let i=0;i<lines.length;i++) c.fillText(lines[i], PAD, PAD+i*LH);
   if(n.name){
     c.font='600 22px system-ui,sans-serif'; c.fillStyle='#5f6873'; c.textAlign='right';
-    c.fillText('—— '+n.name, w-PAD, PAD+lines.length*LH+1);
+    c.fillText('—— '+n.name+(n.c? ' #'+n.c : ''), w-PAD, PAD+lines.length*LH+1);
   }
   const t=new THREE.CanvasTexture(cv);
   t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
@@ -3053,15 +3496,33 @@ function renderNoteList(){
   }else{
     el.innerHTML=list.map(n=>{
       const d=Math.round(Math.hypot(n.x-px,n.z-pz));
-      const who='<span class="nn">'+(n.name? escNote(n.name) : '匿名')+'</span>';
-      return '<div class="nitem"><div class="nrow"><b>'+escNote(n.text)+'</b>'+who+
-             '<span class="nd">'+d+' m</span></div></div>';
+      const who='<span class="nn">'+(n.name? escNote(n.name)+(n.c? ' <i class="nc">#'+escNote(n.c)+'</i>' : '') : '匿名')+'</span>';
+      const cnt=noteFlags[n.id]||0;
+      const fold=cnt>=NOTE_FLAG_FOLD && !noteOpen[n.id];
+      const body = fold
+        ? '<b class="nfold" data-open="'+n.id+'">被多人举报，点击查看</b>'
+        : '<b>'+escNote(n.text)+'</b>';
+      return '<div class="nitem'+(cnt>=NOTE_FLAG_FOLD? ' flagged':'')+'"><div class="nrow">'+body+who+
+             '<span class="nd">'+d+' m</span>'+
+             '<button class="flagb" data-flag="'+n.id+'" title="举报这条留言">举报</button></div></div>';
     }).join('');
   }
   const n1=document.getElementById('noteN'), n2=document.getElementById('mnoten');
   if(n1) n1.textContent=NOTES.length;
   if(n2) n2.textContent=NOTES.length;
 }
+
+(function(){
+  const el=document.getElementById('noteList');
+  if(!el || !el.addEventListener) return;
+  el.addEventListener('click', e=>{
+    const t=e.target;
+    const fb=t && t.closest? t.closest('[data-flag]') : null;
+    if(fb){ flagNote(fb.getAttribute('data-flag')); return; }
+    const ob=t && t.closest? t.closest('[data-open]') : null;
+    if(ob){ noteOpen[ob.getAttribute('data-open')]=1; renderNoteList(); }
+  });
+})();
 
 function openNotes(){
   renderNoteList();
@@ -3070,15 +3531,20 @@ function openNotes(){
 
 function addNote(){
   const ti=document.getElementById('noteText');
-  const txt=(ti.value||'').trim().slice(0,NOTE_MAXCH);
-  if(!txt){ toast('先写点什么'); ti.focus(); return; }
+  const raw=(ti.value||'').replace(/[\u200b-\u200f\u2028\u2029]/g,'').trim();
+  const txt=raw.slice(0,NOTE_INPUT_MAX);
+  const bad=noteTextCheck(txt);
+  if(bad){ toast(bad); ti.focus(); return; }
+  const q=noteQuota();
+  if(!q.ok){ toast(q.why); return; }
   const nm=getMyName();
   // 落在身前 2.8 m：第一人称也不糊在脸上，回头还能看见它浮在那
-  const n={ id:noteId(), text:txt, name:nm,
+  const n={ id:noteId(), text:txt, name:nm, c:MY_TAG,
     x:+(player.pos.x-Math.sin(player.yaw)*2.8).toFixed(1),
     z:+(player.pos.z-Math.cos(player.yaw)*2.8).toFixed(1),
     ts:Date.now(), mine:1 };
   NOTES.push(n); saveNotes(); addNoteSprite(n); renderNoteList();
+  noteQuotaHit(q.day);
   ti.value='';
   const okMqtt=Net.send(n);
   const okHttp=HttpSync.push(n);
@@ -3164,6 +3630,12 @@ function initNotes(){
   Net.start();
   HttpSync.init();
   if(HttpSync.ready) refreshNet();
+  try{
+    if(localStorage.getItem('nw_room_hint')!=='1'){
+      localStorage.setItem('nw_room_hint','1');
+      setTimeout(()=>{ if(started) toast('同屏房间：'+ROOM+'　点右下「+」可复制邀请链接'); }, 5200);
+    }
+  }catch(e){}
   // 名字框等玩家点了「进入校园」再弹，别盖住加载进度
   const eb=document.getElementById('enter');
   if(eb) eb.addEventListener('click', ()=>setTimeout(askName, 260), {once:true});
@@ -3692,6 +4164,8 @@ new GLTFLoader().load('assets/student.glb?v=15' + (SC ? '&sharecode=' + encodeUR
   }
   // 玩家自己也分一份，第三人称才看得见人
   attachPlayerAvatar(tpl, scale);
+  STUDENT_TPL=tpl; STUDENT_SCALE=scale;
+  attachPendingPeers();
   console.log('学生模型已替换', NPCS.length, '个，动作:', Object.keys(STUDENT_CLIPS).join(','));
 }, undefined, e => console.warn('学生模型加载失败，保留几何小人', e));
 
@@ -3851,7 +4325,22 @@ try{ const r=JSON.parse(localStorage.getItem(POOL_SAVE_KEY)||'null'); if(r&&type
 function savePool(){ try{ localStorage.setItem(POOL_SAVE_KEY,JSON.stringify(poolSave)); }catch(e){} }
 
 const POOL_EX={ wet:0, coin:poolSave.coin, wish:poolSave.wish, tossing:[], shells:[], coins:[],
-                pads:[], glints:[], stones:[], grass:[], coinPick:null, coinTimer:0 };
+                pads:[], glints:[], stones:[], grass:[], bottomPebbles:[], bottomGrass:[],
+                bubbles:[], bubbleAcc:0, coinPick:null, coinTimer:0 };
+// 游泳气泡：共享球壳与半透明材质，升到水面即消失
+const BUBBLE_GEO=new THREE.SphereGeometry(1,10,8);
+const BUBBLE_MAT=new THREE.MeshBasicMaterial({color:0xdff2ff,transparent:true,opacity:0.32,depthWrite:false,side:THREE.DoubleSide});
+function spawnBubble(){
+  if(POOL_EX.bubbles.length>=50) return;
+  const m=new THREE.Mesh(BUBBLE_GEO,BUBBLE_MAT);
+  const s=0.03+Math.random()*0.03;
+  m.scale.setScalar(s);
+  m.position.set(player.pos.x+(Math.random()-0.5)*0.12, player.pos.y-0.32, player.pos.z+(Math.random()-0.5)*0.12);
+  m.userData.vy=0.55+Math.random()*0.35;
+  m.userData.phase=Math.random()*Math.PI*2;
+  m.userData.s0=s;
+  scene.add(m); POOL_EX.bubbles.push(m);
+}
 const POOL_WATER_Y=0.18;
 function poolPoint(scale=0.9){
   const a=Math.random()*Math.PI*2, r=Math.sqrt(Math.random())*scale;
@@ -3909,6 +4398,35 @@ function stdMat(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color
     g.position.set(p.x,0.2,p.z);
     g.rotation.z=(Math.random()-0.5)*0.5; g.rotation.x=(Math.random()-0.5)*0.5;
     scene.add(g); POOL_EX.grass.push(g);
+  }
+})();
+// 池底鹅卵石 + 直立水草
+(function buildBottom(){
+  const pebbleCols=[0x9a938a,0xb5a98f,0x8c8f88,0xc7b89a,0x7d827c];
+  for(let i=0;i<28;i++){
+    const p=poolPoint(0.9);
+    const s=0.06+Math.random()*0.09;
+    const pb=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),
+      stdMat(pebbleCols[i%pebbleCols.length],{roughness:.95}));
+    pb.position.set(p.x,0.05,p.z);
+    pb.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+    scene.add(pb); POOL_EX.bottomPebbles.push(pb);
+  }
+  for(let i=0;i<14;i++){
+    const p=poolPoint(0.85);
+    const h=0.38+Math.random()*0.3;
+    const g=new THREE.Group();
+    const blades=2+(Math.random()*2|0);
+    for(let b=0;b<blades;b++){
+      const blade=new THREE.Mesh(new THREE.ConeGeometry(0.035,h,5),
+        stdMat(0x3f8a52,{roughness:.85}));
+      blade.position.set((Math.random()-0.5)*0.08,h/2,(Math.random()-0.5)*0.08);
+      blade.rotation.z=(Math.random()-0.5)*0.3;
+      g.add(blade);
+    }
+    g.position.set(p.x,0.04,p.z);
+    g.userData.base=0; g.userData.phase=Math.random()*Math.PI*2;
+    scene.add(g); POOL_EX.bottomGrass.push(g);
   }
 })();
 // 池底贝壳寻宝
@@ -3987,6 +4505,25 @@ function stepPoolExtras(dt){
   for(const g of POOL_EX.glints){
     g.material.opacity=Math.max(0,Math.sin(t*2.4+g.userData.phase))*0.5;
   }
+  // 池底水草随水轻摆
+  for(const g of POOL_EX.bottomGrass){
+    g.rotation.z=Math.sin(t*1.2+g.userData.phase)*0.08;
+    g.rotation.x=Math.cos(t*0.9+g.userData.phase)*0.05;
+  }
+  // 游泳气泡：上浮时冒得更密，升到水面破裂消失
+  if(water.in){
+    POOL_EX.bubbleAcc-=dt;
+    const up=water.vy>0.2;
+    if(POOL_EX.bubbleAcc<=0){ spawnBubble(); POOL_EX.bubbleAcc=up?0.55:1.3; }
+  }
+  for(let i=POOL_EX.bubbles.length-1;i>=0;i--){
+    const b=POOL_EX.bubbles[i];
+    b.position.y+=b.userData.vy*dt;
+    b.position.x+=Math.sin(t*3+b.userData.phase)*0.04*dt;
+    b.position.z+=Math.cos(t*2.6+b.userData.phase)*0.04*dt;
+    b.scale.setScalar(b.userData.s0*(1+Math.max(0,b.position.y-POOL_WATER_Y)));
+    if(b.position.y>=POOL_WATER_Y){ scene.remove(b); POOL_EX.bubbles.splice(i,1); }
+  }
   const canInteract=started && !flying && !touring && !photoOn;
   if(canInteract){
     for(const sh of POOL_EX.shells){
@@ -4029,6 +4566,9 @@ function stepPoolExtras(dt){
     wetEl.style.opacity=POOL_EX.wet>0.35?1:0;
     wetEl.textContent=POOL_EX.wet>0.6?'浑身湿透 · 上岸晾干中':'身上沾了水';
   }
+  // 水下蓝调遮罩：潜得越深越蓝
+  const ov=document.getElementById('waterOverlay');
+  if(ov) ov.style.opacity=(water.underwater*0.55).toFixed(2);
 }
 
 /* ---------------- 水面流动 / 夜间光锥 ---------------- */
@@ -6155,6 +6695,51 @@ document.getElementById('mpeople').onclick=()=>{ moreEl.classList.remove('on'); 
 document.getElementById('mbook').onclick=()=>{ moreEl.classList.remove('on'); renderBook(); openPanel('book'); };
 document.getElementById('mnote').onclick=()=>{ moreEl.classList.remove('on'); openNotes(); };
 document.getElementById('mshare').onclick=()=>{ moreEl.classList.remove('on'); shareView(); };
+/* ---- 同屏房间 ---- */
+(function(){
+  const lab=document.getElementById('roomlab');
+  if(lab) lab.textContent=ROOM;
+  const sw=document.getElementById('mroomswitch');
+  if(sw) sw.innerHTML=(ROOM==='lobby'?'开个私密房间':'回公共大厅')+' <i></i>';
+  const br=document.getElementById('mroom');
+  if(br) br.onclick=()=>{
+    moreEl.classList.remove('on');
+    const u=new URL(location.href); u.hash=''; u.searchParams.set('room', ROOM);
+    const link=u.toString();
+    const done=()=>toast('邀请链接已复制（房间 '+ROOM+'），发给同学就能看到彼此');
+    const fail=()=>{ try{ prompt('复制这个链接：', link); }catch(e){ toast(link); } };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(fail);
+    else fail();
+  };
+  // 不在公共大厅时，左上角常驻一个小胶囊：一眼看出「为什么看不到别人」，点一下就能回大厅
+  if(ROOM!=='lobby'){
+    const bad=document.createElement('div');
+    bad.id='roomBadge';
+    bad.style.cssText='position:fixed;left:16px;top:96px;z-index:33;display:none;align-items:center;gap:7px;'
+      +'padding:5px 11px;border-radius:999px;background:rgba(18,26,38,.80);color:#fff;'
+      +'font:600 12px/1.4 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;'
+      +'box-shadow:0 4px 16px rgba(0,0,0,.22);letter-spacing:.2px;';
+    bad.innerHTML='<span>私密房间 '+ROOM+'</span><b style="font-weight:600;color:#8fd0ff">回大厅</b>';
+    bad.onclick=()=>{
+      try{ localStorage.setItem(ROOM_KEY,'lobby'); }catch(e){}
+      let u=location.href;
+      try{ const x=new URL(u); x.searchParams.delete('room'); u=x.toString(); }catch(e){}
+      toast('回公共大厅，正在重载…');
+      setTimeout(()=>{ try{ location.replace(u); }catch(e){ location.reload(); } }, 600);
+    };
+    document.body.appendChild(bad);
+    setTimeout(()=>{ bad.style.display='flex'; }, 1200);
+  }
+  if(sw) sw.onclick=()=>{
+    moreEl.classList.remove('on');
+    const nr = ROOM==='lobby' ? ('r'+Math.random().toString(36).slice(2,8)) : 'lobby';
+    try{ localStorage.setItem(ROOM_KEY, nr); }catch(e){}
+    let u=location.href;
+    try{ const x=new URL(u); x.searchParams.delete('room'); u=x.toString(); }catch(e){}
+    toast(nr==='lobby' ? '回公共大厅，正在重载…' : ('私密房间 '+nr+'，正在重载…'));
+    setTimeout(()=>{ try{ location.replace(u); }catch(e){ location.reload(); } }, 700);
+  };
+})();
 document.getElementById('mqual').onclick=()=>{
   moreEl.classList.remove('on');
   document.querySelectorAll('#qual .qrow button').forEach(b=>b.classList.toggle('on', b.dataset.q===qLevel));
@@ -6785,13 +7370,17 @@ fbKeeper.position.set(FB.goalX, FB.y, FB.goalZ+0.55);
 
 /* ---------- 射门状态 ---------- */
 const SG={
-  on:false, phase:'idle',        // idle | pop | fly | result
+  on:false, phase:'idle',        // idle | pop | kick | fly | result
   t:0, t2:0, dur:0.46, wait:0,
   from:new THREE.Vector3(), to:new THREE.Vector3(), arc:0.16,
   onTarget:false, saved:false,
   kx0:0, kx1:0, kz:0, ky:0, kdur:0.40,
   shots:0, goals:0, msgT:0,
-  prev:{pos:new THREE.Vector3(), yaw:0, pitch:0, third:false}
+  // 第三人称射门动作：助跑→后摆→触球→随挥（kickDur 为触球前的蓄力时长）
+  kickT:0, kickDur:0.62, kickFired:false, runZ:0,
+  autoFirst:false, autoWait:0,           // 点球后自动来一脚，随后可点球门改落点
+  camP:new THREE.Vector3(), camLook:new THREE.Vector3(),
+  prev:{pos:new THREE.Vector3(), yaw:0, pitch:0, third:false, avVisible:false}
 };
 const tapV={id:null,x:0,y:0,moved:0};      // 手指落点：抬手时挪得少就算一次点击
 const shGoalsEl=document.getElementById('shGoals');
@@ -6825,9 +7414,12 @@ function startShootGame(){
   if(SG.on || !started || photoOn || touring || freeCam) return;
   if(flying){ toast('先落地再射门'); return; }
   SG.on=true; SG.phase='pop'; SG.t=0; SG.wait=0;
+  SG.runZ=FB.standZ; SG.kickFired=false; SG.kickT=0;
+  SG.autoFirst=true; SG.autoWait=0.5;
   SG.prev.pos.copy(player.pos); SG.prev.yaw=player.yaw; SG.prev.pitch=player.pitch;
-  SG.prev.third=thirdPerson;
-  if(thirdPerson) setThird(false);
+  SG.prev.third=thirdPerson; SG.prev.avVisible=!!(typeof avatar!=='undefined'&&avatar.visible);
+  // 射门用独立的第三人称机位，不再强制第一人称；球员由 stepShoot 全权驱动
+  if(typeof avatar!=='undefined') avatar.visible=true;
   if(document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
   for(const k in keys) keys[k]=false;
   joyVec.x=joyVec.y=0; joyVec.active=false;
@@ -6844,11 +7436,17 @@ function startShootGame(){
   fbKeeperPose(0,0);
   fbGoal.visible=true; fbKeeper.visible=true;
   fbGoal.scale.setScalar(0.86); fbKeeper.scale.setScalar(0.86);
+  // 相机预置到射门机位，避免从玩家当前位置慢慢飘过去
+  SG.camP.set(FB.x + (isTouch?2.6:2.2), FB.y + (isTouch?2.7:2.25), player.pos.z + (isTouch?5.6:4.4));
+  SG.camLook.set(FB.x, FB.y + 0.95, FB.goalZ + 1.2);
+  camera.position.copy(SG.camP);
+  camera.lookAt(SG.camLook);
   document.body.classList.add('shoot');
   fbHUD();
   fbFade();
   if(typeof showHeld==='function') showHeld();
-  toast('点球门上想打的位置，球就往那儿飞');
+  if(fpRoot) fpRoot.visible=false;                   // 第三人称不显示第一人称的镜头手
+  toast('点球门上想打的位置 · 看球员原地摆腿射门');
 }
 
 function endShootGame(){
@@ -6861,6 +7459,7 @@ function endShootGame(){
   player.pos.copy(SG.prev.pos);
   player.yaw=SG.prev.yaw; player.pitch=SG.prev.pitch;
   player.vel.set(0,0,0);
+  if(typeof avatar!=='undefined') avatar.visible=SG.prev.avVisible;
   if(SG.prev.third) setThird(true);
   if(shMsgEl) shMsgEl.className='';
   fbFade();
@@ -6870,6 +7469,7 @@ function endShootGame(){
 /* 点哪儿打哪儿：把屏幕坐标打到门线所在平面上 */
 function fbAimAt(cx, cy){
   if(!SG.on || SG.phase!=='idle') return;
+  SG.autoFirst=false;                    // 玩家自己瞄准，取消自动首射
   const ndc=new THREE.Vector2((cx/innerWidth)*2-1, -(cy/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
   const plane=new THREE.Plane(new THREE.Vector3(0,0,1), -FB.goalZ);
@@ -6912,13 +7512,136 @@ function fbAimAt(cx, cy){
     SG.kz=-0.78*side; SG.ky=0.50;
     SG.arc=0.14;
   }
-  SG.phase='fly'; SG.t2=0; SG.wait=0;
+  // 先播助跑摆腿动作，触球那一刻才让球飞（见 stepShoot 的 kick 阶段）
+  SG.phase='kick'; SG.kickT=0; SG.kickFired=false; SG.t2=0; SG.wait=0;
+  SG.runZ=FB.standZ;
   fbKeeper.position.y=FB.y;
   fbKeeper.rotation.z=0;
 }
 
-/* 射门时的机位：脚钉在原地，只留一点点呼吸感 */
+/* 自动首射：点球后没再点球门时，朝球门内随机一处来一脚（守门员照常扑）。
+   和 fbAimAt 用同一套落点/扑救参数，玩家随时点球门可覆盖。 */
+function fbAutoKick(){
+  const gx=FB.goalX;
+  const tx=gx+(Math.random()*2-1)*(FB.goalW/2-0.45);
+  const ty=FB.y+0.45+Math.random()*(FB.goalH-0.75);
+  SG.onTarget=true; SG.saved=Math.random()<0.6;
+  SG.from.copy(fbBall.position);
+  SG.shots++; fbHUD();
+  const side=(tx>=gx)?1:-1;
+  if(SG.saved){
+    const kx=Math.max(gx-3.25,Math.min(gx+3.25,tx));
+    const ky=Math.max(0.40,Math.min(2.10,ty));
+    SG.to.set(kx,ky,FB.goalZ+0.62);
+    SG.kx0=fbKeeper.position.x;
+    SG.kx1=Math.max(gx-3.40,Math.min(gx+3.40,kx-0.78*side));
+    SG.kz=-0.32*side; SG.ky=Math.max(0,Math.min(0.95,(ky-1.30)*0.62)); SG.arc=0.06;
+    const sx0=fbKeeper.position.x, sz0=fbKeeper.position.z, sy0=fbKeeper.position.y;
+    fbKeeper.position.x=SG.kx1; fbKeeper.position.y=FB.y+SG.ky; fbKeeper.rotation.z=SG.kz;
+    fbKeeperPose(1,side);
+    const gp=fbKeeperGlove(side);
+    fbKeeper.position.x=sx0; fbKeeper.position.y=sy0; fbKeeper.position.z=sz0;
+    fbKeeper.rotation.z=0; fbKeeperPose(0,0); fbKeeper.updateMatrixWorld(true);
+    if(gp) SG.to.copy(gp);
+  }else{
+    SG.to.set(tx,ty,FB.goalZ-0.95);
+    SG.kx0=fbKeeper.position.x;
+    SG.kx1=gx-side*(1.5+Math.random()*0.8);
+    SG.kz=-0.78*side; SG.ky=0.50; SG.arc=0.14;
+  }
+  SG.phase='kick'; SG.kickT=0; SG.kickFired=false; SG.t2=0; SG.wait=0;
+  SG.runZ=FB.standZ;
+  fbKeeper.position.y=FB.y; fbKeeper.rotation.z=0;
+  SG.autoFirst=false;
+  fbMsg('来一脚！','');
+}
+
+/* ============ 第三人称射门动作：程序化骨骼驱动的助跑→摆腿→触球→随挥 ============
+   复用跳跃姿态那套「世界轴转父骨骼空间」的机制，避免模型绑定里 ±90° 坐标转换
+   把腿甩到身体中线去。只有 avatarReady（真骨骼模型）时才驱动，降级 fallback 跳过。 */
+const FB_BONES=['Hips','Spine','Spine1','LeftUpLeg','LeftLeg','LeftFoot',
+  'RightUpLeg','RightLeg','RightFoot','LeftArm','LeftForeArm','RightArm','RightForeArm'];
+/* 直接复用跳跃系统缓存的绑定姿态（JBONES/JREST 在角色就位时已抓取，
+   此刻抓会是动画中的当前姿态）。若还没缓存则补建。 */
+function fbCacheBones(){
+  if(JBONES.LeftUpLeg && JREST.LeftUpLeg) return;
+  cacheJumpBones();
+}
+const FB_Q=new THREE.Quaternion(), FB_PQ=new THREE.Quaternion(), FB_AX=new THREE.Vector3(), FB_TQ=new THREE.Quaternion();
+const FB_SIDE=new THREE.Vector3(), FB_FWD=new THREE.Vector3();
+/* 把姿态先收回绑定基准，避免上一帧/动画片段的残留 */
+function fbPoseReset(w){
+  for(const n of FB_BONES){ const b=JBONES[n]; if(b && JREST[n]) b.quaternion.slerp(JREST[n], w); }
+}
+/* 在世界轴上叠加一个旋转；side=角色左右轴，fwd=角色前后轴 */
+function fbAdd(n, axis, v){
+  const b=JBONES[n]; if(!b) return;
+  b.parent.getWorldQuaternion(FB_PQ);
+  FB_AX.copy(axis).applyQuaternion(FB_PQ.invert()).normalize();
+  FB_TQ.setFromAxisAngle(FB_AX, v);
+  b.quaternion.premultiply(FB_TQ);
+}
+/* 依据 avatar 的朝向刷新世界轴（模型绑定姿态下正面朝 +Z） */
+function fbAxes(){
+  avatar.getWorldQuaternion(FB_Q);
+  FB_SIDE.set(1,0,0).applyQuaternion(FB_Q).normalize();
+  FB_FWD.set(0,0,1).applyQuaternion(FB_Q).normalize();
+}
+/* u: 0→1 的射门进度；phase: 'run' 助跑 / 'back' 后摆 / 'strike' 触球 / 'follow' 随挥 / 'idle' 站姿 */
+function fbShootPose(u, phase){
+  if(!avatarReady || avatar.visible===false) return;
+  fbCacheBones();
+  fbPoseReset(1);
+  fbAxes();
+  // 支撑腿(左)微屈站稳，摆动腿(右)随阶段前摆后甩
+  const add=(n,v,ax)=>fbAdd(n, ax||FB_SIDE, v);
+  if(phase==='run'){
+    // 小幅助跑：上身前倾、两腿交替、手臂摆动（幅度随进度收敛）
+    const sw=Math.sin(u*Math.PI*4)*0.42*(1-u*0.35);
+    add('LeftUpLeg', sw); add('RightUpLeg', -sw);
+    add('LeftArm', -sw*0.7); add('RightArm', sw*0.7);
+    add('Hips', -0.14); add('Spine', -0.10); add('Spine1', -0.06);
+  }else if(phase==='back'){
+    // 后摆蓄力：右大腿后抬、小腿折起；左脚迈到球侧
+    const e=u;
+    add('RightUpLeg', 0.72*e);            // 大腿往后
+    add('RightLeg', -0.95*e);             // 小腿向后折起
+    add('LeftUpLeg', -0.18*e); add('LeftLeg', 0.20*e);
+    add('Hips', 0.20*e); add('Spine', 0.12*e);   // 上身略后仰
+    add('RightArm', -0.30*e); add('LeftArm', 0.34*e);
+  }else if(phase==='strike' || phase==='follow'){
+    // 摆腿击球：右大腿已由后摆甩到身前、小腿弹出；随挥阶段从击球姿态自然回落
+    const e = 1;                                    // strike 定格在击球完成位
+    const decay = phase==='follow' ? (1-u*0.85) : 1;
+    add('RightUpLeg', (0.72-1.62*e)*decay);     // 从 +0.72 甩到 -0.90（正=往后，负=往前踢）
+    add('RightLeg', (-0.95+1.05*e)*decay);      // 小腿由折起弹出
+    add('RightFoot', 0.24*e*decay);
+    add('LeftUpLeg', -0.20*decay); add('LeftLeg', 0.22*decay);
+    add('Hips', (0.20-0.42*e)*decay); add('Spine', (0.12-0.20*e)*decay);
+    add('RightArm', (-0.30+0.55*e)*decay); add('LeftArm', (0.34-0.40*e)*decay);
+  }
+}
+/* 触球后到下一次射门前，把球员平滑收回自然站姿 */
+function fbShootIdle(){ if(avatarReady && avatar.visible!==false){ fbCacheBones(); fbPoseReset(1); } }
+
+/* 射门机位：球员斜后方略高，能同时看到球员背影、球和球门（手机拉远一点） */
+function fbShootCamera(dt){
+  const back = isTouch ? 5.6 : 4.4;        // 机位在球员身后多远
+  const side = isTouch ? 2.6 : 2.2;        // 侧向偏移，露出摆腿侧面
+  const high = isTouch ? 2.7 : 2.25;
+  SG.camP.set(FB.x + side, FB.y + high, player.pos.z + back);
+  SG.camLook.set(FB.x, FB.y + 0.95, FB.goalZ + 1.2);
+  camera.position.lerp(SG.camP, 1-Math.exp(-9*dt));
+  camera.lookAt(SG.camLook);
+}
+
+/* 射门时的机位与动作：球员站位钉死，触球前播动作，触球后球飞+随挥 */
 function stepShoot(dt){
+  // 先把球员朝向定好并刷新世界矩阵，姿态函数取旋转轴时才拿得到正确朝向
+  if(avatarReady && avatar.visible!==false){
+    avatar.rotation.y=Math.PI;                 // 模型正面朝 +Z，转 180° 面向球门(-Z)
+    avatar.updateMatrixWorld(true);
+  }
   if(SG.phase==='pop'){
     SG.t=Math.min(1,SG.t+dt/0.30);
     const e=1-Math.pow(1-SG.t,3);
@@ -6926,12 +7649,28 @@ function stepShoot(dt){
     fbKeeper.scale.setScalar(0.86+0.14*e);
     if(SG.t>=1) SG.phase='idle';
   }
+  if(SG.phase==='kick'){
+    // 触球前：球员站在球后，助跑→后摆→击球，球始终停在点球点
+    SG.kickT+=dt;
+    const p=Math.min(1, SG.kickT/SG.kickDur);
+    if(p<0.55)      fbShootPose(p/0.55, 'run');        // 助跑段
+    else            fbShootPose((p-0.55)/0.45, 'back');// 后摆蓄力段
+    // 球员站位：助跑时朝球小幅前移，触球时脚正好到球
+    SG.runZ=FB.standZ + (FB.z+0.62-FB.standZ)*Math.min(1,p/0.72);
+    if(p>=1){
+      SG.kickFired=true; SG.phase='fly'; SG.t2=0;
+      fbShootPose(0,'strike');                          // 击球定格
+      fbBall.position.copy(SG.from);
+    }
+  }
   if(SG.phase==='fly'){
     SG.t2+=dt;
     const t=Math.min(1,SG.t2/SG.dur);
     fbBall.position.lerpVectors(SG.from, SG.to, t);
     fbBall.position.y+=Math.sin(Math.PI*t)*SG.arc;
     fbBall.rotation.x+=dt*26; fbBall.rotation.z+=dt*11;
+    // 随挥：击球定格后随球飞出的前半段自然回落
+    fbShootPose(Math.min(1,SG.t2/(SG.dur*0.9)), 'follow');
     const kt=Math.min(1,SG.t2/SG.kdur);
     const ke=1-Math.pow(1-kt,3);
     fbKeeper.position.x=SG.kx0+(SG.kx1-SG.kx0)*ke;
@@ -6940,6 +7679,7 @@ function stepShoot(dt){
     fbKeeperPose(ke, SG.kz>0?-1:1);
     if(t>=1){
       SG.phase='result';
+      fbShootIdle();
       if(SG.saved){ SG.wait=1.05; fbMsg('被扑出去了','save'); }
       else if(SG.onTarget){ SG.goals++; fbHUD(); SG.wait=1.25; fbMsg('进球！','goal'); }
       else { SG.wait=0.95; fbMsg('偏出球门','miss'); }
@@ -6959,17 +7699,23 @@ function stepShoot(dt){
       fbKeeperPose(0,0);
       SG.phase='idle';
     }
-  }else{
-    // 待机：守门员小幅度晃动
+  }else if(SG.phase==='idle'){
+    // 待机：守门员小幅度晃动，球员收回自然站姿
+    fbShootIdle();
     fbKeeper.position.y=FB.y+Math.sin(performance.now()*0.0022)*0.018;
     fbKeeper.rotation.z=Math.sin(performance.now()*0.0016)*0.02;
     fbKeeperPose(0,0);
+    // 首次进入：短暂展示站姿后自动射一脚；玩家若已手动瞄准则不再自动
+    if(SG.autoFirst){
+      SG.autoWait-=dt;
+      if(SG.autoWait<=0) fbAutoKick();
+    }
   }
-  camera.position.copy(player.pos);
-  camera.position.y+=Math.sin(performance.now()*0.0011)*0.004;
-  camera.rotation.y=player.yaw;
-  camera.rotation.x=player.pitch;
-  camera.rotation.z=0;
+  // 球员站位（脚踩草皮）：随助跑前移，机位从侧后方看完整射门动作
+  if(avatarReady && avatar.visible!==false){
+    avatar.position.set(FB.x, FB.y, SG.runZ||FB.standZ);
+  }
+  fbShootCamera(dt);
 }
 
 /* 平时：球慢慢转，光圈呼吸，牌子按距离淡入淡出 */
@@ -7149,6 +7895,258 @@ new GLTFLoader().load('assets/cow.glb' + QS_, g => {
 }
 if(Math.random() < COW_CHANCE) cowSpawn();
 
+
+/* ---------------- 校园猫 ----------------
+   四只野猫守在食堂、操场、门内广场和四洲楼前：自己溜达、蹲着晒太阳。
+   你跑过去它们扭头就跑；你安静站一会儿，它会慢慢凑过来蹭你的裤腿。 */
+// tint 是给同一张灰猫贴图上的色：贴图越亮，乘出来的颜色越准
+const CAT_HOMES=[
+  {x:28.5, z:32.5,  tint:0xffab5c, tag:'橘猫'},
+  {x:-70.0,z:-66.0, tint:0x93a0a8, tag:'狸花猫'},
+  {x:96.5, z:56.0,  tint:0x4e5257, tag:'黑猫'},
+  {x:-73.5,z:157.5,tint:0xf6efe2, tag:'白猫'}
+];
+const CAT_FAR=9;                 // 离窝最远
+let catSeen=(()=>{ try{ const a=JSON.parse(localStorage.getItem('nw_cats_v1')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
+const cats=[], catHearts=[];
+let heartTex=null;
+
+function catMat(c,r){
+  return new THREE.MeshStandardMaterial({color:c, roughness:(r===undefined?0.92:r), metalness:0});
+}
+let catIconTex=null;
+function makeCatIcon(){
+  if(!catIconTex){
+    const cv=document.createElement('canvas'); cv.width=cv.height=96;
+    const x=cv.getContext('2d');
+    x.fillStyle='rgba(255,255,255,0.94)';
+    x.beginPath(); x.arc(48,52,33,0,Math.PI*2); x.fill();
+    x.beginPath(); x.moveTo(25,36); x.lineTo(31,11); x.lineTo(46,29); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(71,36); x.lineTo(65,11); x.lineTo(50,29); x.closePath(); x.fill();
+    x.fillStyle='#2b2b2b';
+    x.beginPath(); x.arc(38,49,5,0,6.3); x.fill();
+    x.beginPath(); x.arc(58,49,5,0,6.3); x.fill();
+    x.fillStyle='#ff8fa3';
+    x.beginPath(); x.moveTo(48,57); x.lineTo(43.5,61.5); x.lineTo(52.5,61.5); x.closePath(); x.fill();
+    x.strokeStyle='rgba(60,60,60,.5)'; x.lineWidth=2;
+    x.beginPath(); x.moveTo(26,55); x.lineTo(38,59); x.moveTo(70,55); x.lineTo(58,59); x.stroke();
+    catIconTex=new THREE.CanvasTexture(cv);
+  }
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:catIconTex, transparent:true, depthWrite:false}));
+  sp.scale.setScalar(0.34);
+  sp.position.y=0.72;
+  return sp;
+}
+function makeCat(home, idx){
+  const g=new THREE.Group();
+  g.position.set(home.x, 0, home.z);
+  g.rotation.y=Math.random()*Math.PI*2;
+  scene.add(g);
+  const icon=makeCatIcon();
+  g.add(icon);
+  const c={g, home, idx, tag:home.tag, tint:home.tint, mode:'wander', t:Math.random()*5,
+           tx:null, tz:null, idle:Math.random()*3, walk:0, moving:0, still:0,
+           cool:0, rubT:0, fleeT:0, mixer:null, acts:null, act:null, ready:false, icon};
+  cats.push(c);
+  return c;
+}
+/* 模型：Quaternius 的低多边形猫（CC0），自带动画
+   Idle / Idle_Eating / Walk / Run / Headbutt（蹭头）/ Jump / Death */
+const CAT_LEN=0.75;             // 身长（米），比真猫稍大，第一人称看着才醒目
+new GLTFLoader().load('assets/cat.glb' + QS_, gl=>{
+  const base=gl.scene;
+  const bb=new THREE.Box3().setFromObject(base), sz=new THREE.Vector3(); bb.getSize(sz);
+  const k=CAT_LEN/Math.max(sz.x, sz.z);
+  const byName={};
+  (gl.animations||[]).forEach(a=>{ byName[(a.name||'').split('|').pop()]=a; });
+  for(const c of cats){
+    const o=skeletonClone(base);
+    o.traverse(n=>{
+      if(n.isMesh || n.isSkinnedMesh){
+        n.castShadow=true;
+        if(n.material && n.material.clone){
+          n.material=n.material.clone(); n.material.metalness=0; n.material.roughness=0.9;
+        }
+      }
+    });
+    o.scale.setScalar(k);
+    const b2=new THREE.Box3().setFromObject(o);
+    o.position.y=-b2.min.y+0.004;
+    o.position.x=-(b2.min.x+b2.max.x)/2;
+    o.position.z=-(b2.min.z+b2.max.z)/2;
+    c.g.add(o);
+    // 同一张贴图染成四种花色
+    o.traverse(n=>{
+      if((n.isMesh || n.isSkinnedMesh) && n.material && n.material.color){
+        n.material.color.setHex(c.tint || 0xffffff);
+      }
+    });
+    const mx=new THREE.AnimationMixer(o);
+    c.mixer=mx; c.acts={};
+    ['Idle','Idle_Eating','Walk','Run','Headbutt'].forEach(nm=>{
+      if(byName[nm]) c.acts[nm]=mx.clipAction(byName[nm]);
+    });
+    c.ready=true;
+    if(c.acts.Idle){ c.act=c.acts.Idle; c.act.play(); }
+  }
+  console.log('校园猫就位，动画:', Object.keys(byName).join(','));
+}, undefined, e=>console.warn('猫模型加载失败', e));
+
+function catPlay(c, name, speed){
+  if(!c.ready || !c.acts || !c.acts[name]) return;
+  const a=c.acts[name];
+  if(c.act===a){ if(speed) a.timeScale=speed; return; }
+  if(c.act) c.act.fadeOut(0.16);
+  a.reset(); a.timeScale=(speed||1); a.fadeIn(0.16).play();
+  c.act=a;
+}
+function catPick(c){
+  const a=Math.random()*Math.PI*2, r=1.6+Math.random()*(CAT_FAR-3);
+  c.tx=c.home.x+Math.cos(a)*r; c.tz=c.home.z+Math.sin(a)*r;
+}
+function catHeart(pos){
+  if(!heartTex){
+    const cv=document.createElement('canvas'); cv.width=cv.height=64;
+    const x=cv.getContext('2d');
+    x.font='52px serif'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillStyle='#ff5f7e'; x.fillText('\u2665',32,35);
+    heartTex=new THREE.CanvasTexture(cv);
+  }
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex, transparent:true, depthWrite:false, opacity:0.95}));
+  sp.position.set(pos.x+(Math.random()-0.5)*0.3, pos.y+0.5, pos.z+(Math.random()-0.5)*0.3);
+  sp.scale.setScalar(0.24);
+  scene.add(sp);
+  catHearts.push({sp, t:0});
+}
+function meow(){
+  if(!AMB.ready||!AMB.on) return;
+  const t0=AC.currentTime;
+  const o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain(), bp=AC.createBiquadFilter();
+  bp.type='bandpass'; bp.frequency.value=1050; bp.Q.value=1.6;
+  o.type='sawtooth';
+  o.frequency.setValueAtTime(480,t0);
+  o.frequency.linearRampToValueAtTime(760,t0+0.10);
+  o.frequency.linearRampToValueAtTime(410,t0+0.32);
+  o2.type='sine';
+  o2.frequency.setValueAtTime(960,t0);
+  o2.frequency.linearRampToValueAtTime(1520,t0+0.10);
+  o2.frequency.linearRampToValueAtTime(820,t0+0.32);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.linearRampToValueAtTime(0.05,t0+0.06);
+  g.gain.exponentialRampToValueAtTime(0.0004,t0+0.34);
+  o.connect(bp); o2.connect(bp); bp.connect(g); g.connect(AMB.master);
+  o.start(t0); o2.start(t0); o.stop(t0+0.35); o2.stop(t0+0.35);
+}
+function catPetted(c){
+  meow(); catHeart(c.g.position);
+  const el=document.getElementById('catlove');
+  if(el){ el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+  if(catSeen.indexOf(c.idx)<0){
+    catSeen.push(c.idx);
+    try{ localStorage.setItem('nw_cats_v1', JSON.stringify(catSeen)); }catch(e){}
+    if(catSeen.length===CAT_HOMES.length) toast('四只猫都摸到了，九龙湖猫王');
+    else toast(c.tag+'蹭了蹭你的裤腿（'+catSeen.length+'/'+CAT_HOMES.length+'）');
+  }
+}
+function updateCats(dt){
+  if(!cats.length || window.__dead) return;
+  const px=player.pos.x, pz=player.pos.z;
+  const pspd=Math.hypot(player.vel.x, player.vel.z);
+  const grounded=!flying && !drone.on;
+
+  for(const c of cats){
+    const g=c.g; c.t+=dt;
+    const dx=px-g.position.x, dz=pz-g.position.z;
+    const d=Math.hypot(dx,dz)||1;
+    if(c.cool>0) c.cool-=dt;
+
+    // 玩家安静站着猫才敢过来：速度低、离得不太远
+    if(grounded && pspd<0.35 && d<3.6) c.still+=dt; else if(pspd>=0.35) c.still=0;
+
+    if(c.rubT>0){
+      c.rubT-=dt;
+      if(c.rubT<=0) c.mode='wander';
+    }else if(grounded && c.cool<=0 && c.still>1.15 && d<3.4){
+      if(d<1.45){
+        c.mode='rub'; c.rubT=1.1; c.cool=10; c.still=0; catPetted(c);
+      }else{ c.mode='come'; }
+    }else if(grounded && c.cool<=0 && pspd>3.0 && d<2.8){
+      c.mode='flee'; c.fleeT=1.7;
+    }else if(c.mode==='flee'){
+      c.fleeT-=dt; if(c.fleeT<=0) c.mode='wander';
+    }else if(c.mode==='come'){
+      if(!grounded || d>4.2) c.mode='wander';
+    }else if(c.mode!=='rub'){
+      c.mode='wander';
+    }
+
+    // 走向哪
+    let tx=null, tz=null, sp=0;
+    if(c.mode==='wander'){
+      if(c.idle>0) c.idle-=dt;
+      else{
+        if(c.tx==null || Math.hypot(c.tx-g.position.x, c.tz-g.position.z)<0.3){
+          catPick(c); c.idle=1.4+Math.random()*3.4;
+        }
+        tx=c.tx; tz=c.tz; sp=0.8;
+      }
+    }else if(c.mode==='come'){
+      tx=px; tz=pz; sp=1.35;
+      if(d<1.45){ c.mode='rub'; c.rubT=1.1; c.cool=10; c.still=0; catPetted(c); }
+    }else if(c.mode==='flee'){
+      tx=g.position.x-dx/d; tz=g.position.z-dz/d; sp=4.0;
+    }
+
+    c.moving=0;
+    if(tx!=null && sp>0){
+      let ax=tx-g.position.x, az=tz-g.position.z;
+      const L=Math.hypot(ax,az);
+      if(L>0.05){
+        ax/=L; az/=L;
+        const nx=g.position.x+ax*sp*dt, nz=g.position.z+az*sp*dt;
+        const lim=c.mode==='flee'? (CAT_FAR+6) : CAT_FAR;
+        if(Math.hypot(nx-c.home.x, nz-c.home.z)<lim){ g.position.x=nx; g.position.z=nz; }
+        const want=Math.atan2(ax,az);
+        let diff=want-g.rotation.y;
+        while(diff>Math.PI) diff-=Math.PI*2;
+        while(diff<-Math.PI) diff+=Math.PI*2;
+        g.rotation.y+=diff*Math.min(1, dt*9);
+        c.walk+=sp*dt*7.5;
+        c.moving=1;
+      }
+    }
+
+    // 头顶猫头标记：远处当路标，走近自动淡掉（猫已经在眼前了）
+    if(c.icon){
+      let op=Math.min(1,(15-d)/3);
+      if(d<3.0) op=0;
+      c.icon.material.opacity=op;
+      c.icon.visible=op>0.02;
+      c.icon.position.y=0.72+Math.sin(c.t*2.2)*0.03;
+    }
+
+    // 动作：站着 Idle、溜达 Walk、跑 Run、蹭腿 Headbutt
+    if(c.ready){
+      if(c.mode==='rub') catPlay(c,'Headbutt',1.1);
+      else if(c.mode==='flee') catPlay(c,'Run',1.5);
+      else if(c.moving && sp>2.0) catPlay(c,'Run',1.3);
+      else if(c.moving) catPlay(c,'Walk', c.mode==='come'?1.35:1.0);
+      else catPlay(c,'Idle',1.0);
+      c.mixer.update(dt);
+    }
+  }
+
+  // 头顶爱心上浮淡出
+  for(let i=catHearts.length-1;i>=0;i--){
+    const h=catHearts[i]; h.t+=dt;
+    h.sp.position.y+=dt*0.55;
+    h.sp.material.opacity=Math.max(0, 0.95-h.t*0.85);
+    h.sp.scale.setScalar(0.24+h.t*0.05);
+    if(h.t>1.2){ scene.remove(h.sp); h.sp.material.dispose(); catHearts.splice(i,1); }
+  }
+}
+CAT_HOMES.forEach((h,i)=>makeCat(h,i));
+
 function tick(){
   requestAnimationFrame(tick);
   TICKN++;
@@ -7156,7 +8154,9 @@ function tick(){
 }
 function frame(dt){
   placeOrb();
+  stepPeers(dt);     // 别人的位置插值与动画
   updateCow(dt);
+  updateCats(dt);
 
   if(photoOn){ stepPhoto(dt); }
   else if(touring){ stepTour(dt); }
@@ -7230,49 +8230,59 @@ function frame(dt){
     }else if(!window.__dead){
       // 踩水判定：是否在景观池椭圆内，水深由离岸距离估算
       const wt=poolTest(player.pos.x, player.pos.z);
+      const wasIn=water.in;
       water.in=wt.inside;
-      water.depth=water.in ? 0.30+(1-wt.r)*0.55 : 0;   // 岸边约 0.30m，池心约 0.85m
+      water.depth=water.in ? 0.30+(1-wt.r)*0.55 : 0;
+      water.swim=water.in;
       // 手机摇杆推到底自动切成跑，跟游戏一样，不用另一只手去按「加速跑」
       const push=joyVec.active ? Math.hypot(joyVec.x,joyVec.y) : 0;
       const baseSpeed=(runOn||keys.ShiftLeft||keys.ShiftRight||push>0.92)?RUN:WALK;
-      const speed=water.in ? baseSpeed*0.55 : baseSpeed;   // 水里踩水，速度慢一截
+      const speed=water.in ? SWIM_SPEED : baseSpeed;       // 水里按泳速游
       if(wish.lengthSq()>0) wish.normalize().multiplyScalar(speed);
       player.vel.lerp(wish, 1-Math.exp(-11*dt));
       player.pos.addScaledVector(player.vel, dt);
       resolve(player.pos);
-      /* 跳跃：落地状态下按空格起跳，竖直方向单独积分，水平移动照旧（空中也能微调方向）。
-         地面高度就是站立眼高 EYE，落回来的时候夹在 EYE，不会陷进地面。 */
-      if(onGround){
-        /* 起跳前先蹲 0.11 s：膝盖弯一下、人微微压低，再离地，比原地「弹射」自然 */
-        if(jumpQueued) jumpHold = 0.2;                       // 手机上的跳跃按钮是点一下，给个短保持
-        jumpHold = Math.max(0, jumpHold - dt);
-        if((keys.Space || jumpHold > 0) && !walkTo){
-          jumpPrep = Math.min(1, jumpPrep + dt / 0.11);
-          if(jumpPrep >= 1){ jumpVy = JUMP_V; onGround = false; jumpPrep = 0; jumpHold = 0; }
-        }else{
-          jumpPrep = Math.max(0, jumpPrep - dt / 0.09);
-        }
+
+      if(water.in){
+        /* 游泳竖直控制：按住空格/跳键上浮，松开缓慢中性下沉；钳制在池底与水面之间 */
+        const up=keys.Space||jumpHold>0||jumpQueued;
+        if(up) water.vy += (3.0-water.vy)*Math.min(1,dt*6);
+        else   water.vy += (-0.6-water.vy)*Math.min(1,dt*3);
+        player.pos.y += water.vy*dt;
+        if(player.pos.y<=SWIM_BOTTOM){ player.pos.y=SWIM_BOTTOM; water.vy=0; }
+        if(player.pos.y>=SWIM_SURF){ player.pos.y=SWIM_SURF; water.vy=Math.min(0,water.vy); }
+        onGround=false; jumpVy=0; jumpPrep=0; jumpHold=Math.max(0,jumpHold-dt);
+        water.underwater=THREE.MathUtils.clamp((SWIM_SURF-player.pos.y)/(SWIM_SURF-SWIM_BOTTOM),0,1);
+        if(!wasIn) toast('游泳模式：按住空格上浮，松开缓慢下沉');
       }else{
-        jumpPrep = 0;
+        if(wasIn){ player.pos.y=EYE; water.vy=0; onGround=true; }   // 刚上岸，回到站立眼高
+        water.underwater=0;
+        /* 跳跃：落地状态下按空格起跳，竖直方向单独积分，水平移动照旧（空中也能微调方向）。
+           地面高度就是站立眼高 EYE，落回来的时候夹在 EYE，不会陷进地面。 */
+        if(onGround){
+          /* 起跳前先蹲 0.11 s：膝盖弯一下、人微微压低，再离地，比原地「弹射」自然 */
+          if(jumpQueued) jumpHold = 0.2;                       // 手机上的跳跃按钮是点一下，给个短保持
+          jumpHold = Math.max(0, jumpHold - dt);
+          if((keys.Space || jumpHold > 0) && !walkTo){
+            jumpPrep = Math.min(1, jumpPrep + dt / 0.11);
+            if(jumpPrep >= 1){ jumpVy = JUMP_V; onGround = false; jumpPrep = 0; jumpHold = 0; }
+          }else{
+            jumpPrep = Math.max(0, jumpPrep - dt / 0.09);
+          }
+        }else{
+          jumpPrep = 0;
+        }
+        if(onGround){
+          player.pos.y=EYE;
+        }else{
+          jumpVy-=GRAVITY*dt;
+          player.pos.y+=jumpVy*dt;
+          if(player.pos.y<=EYE){ player.pos.y=EYE; jumpVy=0; onGround=true; }
+        }
       }
       jumpQueued=false;                       // 一次按键只跳一次，按住在空中不会续跳
-      if(onGround){
-        player.pos.y=EYE;
-      }else{
-        jumpVy-=GRAVITY*dt;
-        player.pos.y+=jumpVy*dt;
-        if(player.pos.y<=EYE){ player.pos.y=EYE; jumpVy=0; onGround=true; }
-      }
-      // 下水下沉：眼睛随水深压低，带轻微上下浮动；跳起离水时不下沉
-      if(water.in && onGround){
-        water.bobT+=dt;
-        const bob=Math.sin(water.bobT*2.2)*0.03;
-        player.pos.y=EYE-water.depth+bob;
-      }else{
-        water.bobT=0;
-      }
-      // 踩水涟漪 + 水声：在水里走动时按步幅冒出涟漪圈
-      if(water.in){
+      // 水面涟漪 + 水声：贴近水面游动时冒出涟漪圈
+      if(water.in && player.pos.y>SWIM_BOTTOM+0.15){
         const wsp=Math.hypot(player.vel.x,player.vel.z);
         if(wsp>0.4){
           water.splashAcc+=dt*wsp;
@@ -7421,7 +8431,9 @@ function syncLandUI(){
 }
 function updateRotateGate(){
   if(!gateEl) return;
-  const need = isPhone && started && inGame && mqPortrait.matches && !portraitSkip;
+  const helloEl = document.getElementById('hello');
+  const asking = !!(helloEl && helloEl.classList.contains('on'));
+  const need = isPhone && started && inGame && mqPortrait.matches && !portraitSkip && !asking;
   gateEl.classList.toggle('on', need);
   if(!need) return;
   const go = document.getElementById('rgGo');
@@ -7464,9 +8476,25 @@ async function enterGameMode(){
   if(!isPhone) return;
   inGame = true;
   document.body.classList.add('playing');
-  // 全屏请求必须在点击手势里发出；不 await，免得某些浏览器 Promise 不落地把后面的引导卡住
-  if(canFullscreen) goLandscapeFullscreen();
-  // 给自动锁横屏留半秒，避免 Android 上引导层闪一下又消失
+  // 不再在进入时自动请求全屏：豆包/微信这类内嵌 webview 里，全屏后 WebGL 画布经常
+  // 重建失败变黑屏，用户看到的就是「点进去就黑」。想要沉浸全屏，走菜单里的「横屏」自己开。
+  // 画面自愈：万一画布尺寸和窗口对不上（黑屏的典型表现），前几秒内自动纠正回来
+  (function healCanvas(){
+    var n=0;
+    var t=setInterval(function(){
+      try{
+        var c=renderer.domElement, pr=renderer.getPixelRatio();
+        if(c.width!==Math.floor(innerWidth*pr) || c.height!==Math.floor(innerHeight*pr)){
+          camP.aspect=innerWidth/innerHeight; camP.updateProjectionMatrix();
+          renderer.setSize(innerWidth, innerHeight); buildTarget();
+        }
+      }catch(e){}
+      if(++n>=8) clearInterval(t);
+    }, 600);
+  })();
+  // 竖屏进校：恢复正常弹出横屏引导层。保留上面的黑屏自愈与「不自动全屏」修复，
+  // 但不再无条件跳过引导——只有用户主动点过「先竖着玩」(sessionStorage 标记) 才不弹。
+  // 引导层提供「去全屏」「先竖着玩」两个按钮，由用户自己选，兼顾 webview 黑屏与横屏引导。
   setTimeout(updateRotateGate, 700);
   requestWakeLock();
   // 封面上的触摸说明在横屏时会被隐藏，进场后再补一次手势提示
