@@ -285,6 +285,10 @@
     opacity:0;transition:opacity .28s,transform .28s;pointer-events:none;white-space:nowrap;box-shadow:var(--lift)}
   #guardMsg.on{opacity:1;transform:translateX(-50%) translateY(0)}
   #guardMsg .gname{font-weight:700}
+  #wetState{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:60;
+    background:var(--glass-hi);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-radius:999px;padding:6px 14px;font-size:12px;color:#2b6f96;opacity:0;
+    transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:var(--lift)}
   /* 物品栏打开时提示条挪到下方，别压住面板标题 */
   #bag.on ~ #toast{top:auto;bottom:24px;transform:translateX(-50%) translateY(6px)}
   #bag.on ~ #toast.on{transform:translateX(-50%) translateY(0)}
@@ -775,6 +779,21 @@ body.ready #clock{opacity:1}
     #credit{bottom:6px;font-size:9px;letter-spacing:.08em}
     #fail{margin-top:10px;padding:10px 12px;font-size:10.5px;max-width:70vw}
   }
+
+/* MC 风格死亡界面 */
+#mcdeath{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;
+  background:rgba(80,0,0,.62);backdrop-filter:blur(2px);
+  font-family:"Courier New",monospace;color:#fff;text-align:center}
+#mcdeath.on{display:flex}
+#mcdeath h1{margin:0;font-size:58px;letter-spacing:4px;color:#ff5555;
+  text-shadow:4px 4px 0 #3a0000, 0 0 18px rgba(255,0,0,.55)}
+#mcdeath p{margin:0;font-size:17px;color:#e8d8d8;opacity:.85}
+#mcdeath button{margin-top:10px;padding:12px 46px;font-size:17px;font-family:inherit;
+  color:#fff;background:#7a7a7a;border:2px solid #2b2b2b;
+  box-shadow:inset -3px -3px 0 #4f4f4f, inset 3px 3px 0 #a5a5a5;cursor:pointer}
+#mcdeath button:hover{background:#8b8b8b}
+#mcdeath button:active{box-shadow:inset 3px 3px 0 #4f4f4f, inset -3px -3px 0 #a5a5a5}
 </style>
 </head>
 <body>
@@ -847,6 +866,7 @@ body.ready #clock{opacity:1}
 </div>
 <div id="toast"></div>
 <div id="guardMsg"><span class="gname">保安</span>：这里禁止下水，请立即上岸！</div>
+<div id="wetState"></div>
 <div id="shootHud"><span>点球门上要打的位置</span><span class="shdiv"></span><span>进球 <b id="shGoals">0</b> / <b id="shShots">0</b></span></div>
 <button id="shootExit">退出射门<i>Esc</i></button>
 <div id="shootMsg"></div>
@@ -934,6 +954,7 @@ body.ready #clock{opacity:1}
   <div class="krow"><div>拍照模式内：快门 / 切滤镜 / 构图线</div><div><kbd>空格</kbd> <kbd>1-5</kbd> <kbd>G</kbd></div></div>
   <div class="krow"><div>打开背包（物品栏）</div><div><kbd>Tab</kbd></div></div>
   <div class="krow"><div>换手里拿的东西（也可滚轮）</div><div><kbd>1-4</kbd> <kbd>滚轮</kbd></div></div>
+  <div class="krow"><div>景观池许愿：捡池边硬币，按 B 投进池里</div><div><kbd>B</kbd></div></div>
   <div class="krow"><div>射门（中圈那颗足球，点它开始）</div><div><kbd>点球</kbd> <span>手机点球上的牌子 · Esc 退出</span></div></div>
   <div class="krow"><div>看某栋楼的介绍</div><div><kbd>左键</kbd></div></div>
   <div class="krow"><div>点空地自动走过去</div><div><kbd>左键</kbd></div></div>
@@ -1084,7 +1105,8 @@ const CONTRIBUTORS = [
   { name:'南昌市外国语学校学生会', note:'提供校园平面图（总平面坐标依据）' },
   { name:'1536_ACEF', note:'指出字体版权问题；Gitea PR 归档 v1~v3 建模脚本' },
   { name:'恰逢时。', note:'指出位置错误' },
-  { name:'Foolcat（徐景浩）', note:'优化建模，第三人称等功能' }
+  { name:'Foolcat（徐景浩）', note:'优化建模，第三人称等功能' },
+  { name:'南外最帅之人（陶乐欣）', note:'景观池踩水下沉、保安阻拦与水池互动玩法' }
 ];
 const REFERENCES = [
   { name:'菜菜360', note:'B站《航拍南昌市外国语学校九龙湖校区》BV1HV411J79u，室外形态主依据' },
@@ -1722,6 +1744,7 @@ addEventListener('keydown', e=>{
   }
   if(e.code==='KeyK'){ if(!e.repeat) setSnow(!snowing); }
   if(e.code==='KeyM'){ if(!e.repeat) openNotes(); }
+  if(e.code==='KeyB'){ if(!e.repeat && !flying && !touring && !photoOn) tossCoin(); }
   if(photoOn){
     if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) takePhoto(); }
     if(e.code==='KeyG'){ photoGridOn=!photoGridOn; applyPhotoGrid(); }
@@ -3637,6 +3660,193 @@ function stepGuard(dt){
   if(guard.active && Math.hypot(player.pos.x-POOL.x, player.pos.z-POOL.z)>40) deactivateGuard();
 }
 
+/* ---------------- 景观池增强：荷叶 / 波光 / 石滩 / 寻宝 / 湿身 / 许愿池 ---------------- */
+const POOL_SAVE_KEY='nw_pool_v1';
+const poolSave={shells:[], wish:0, coin:0};
+try{ const r=JSON.parse(localStorage.getItem(POOL_SAVE_KEY)||'null'); if(r&&typeof r==='object') Object.assign(poolSave,r); }catch(e){}
+function savePool(){ try{ localStorage.setItem(POOL_SAVE_KEY,JSON.stringify(poolSave)); }catch(e){} }
+
+const POOL_EX={ wet:0, coin:poolSave.coin, wish:poolSave.wish, tossing:[], shells:[], coins:[],
+                pads:[], glints:[], stones:[], grass:[], coinPick:null, coinTimer:0 };
+const POOL_WATER_Y=0.18;
+function poolPoint(scale=0.9){
+  const a=Math.random()*Math.PI*2, r=Math.sqrt(Math.random())*scale;
+  return { x:POOL.x+Math.cos(a)*POOL.a*r, z:POOL.z+Math.sin(a)*POOL.b*r };
+}
+function poolRimPoint(scale=1.03){
+  const a=Math.random()*Math.PI*2;
+  return { x:POOL.x+Math.cos(a)*POOL.a*scale, z:POOL.z+Math.sin(a)*POOL.b*scale, ang:a };
+}
+function stdMat(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{})); }
+
+// 荷叶 + 睡莲
+(function buildPads(){
+  const greens=[0x4f8f4a,0x6aa857,0x3f7d43];
+  for(let i=0;i<9;i++){
+    const p=poolPoint(0.88);
+    const r=0.26+Math.random()*0.16;
+    const pad=new THREE.Mesh(new THREE.CircleGeometry(r,20), stdMat(greens[i%3],{side:THREE.DoubleSide,roughness:.8}));
+    pad.rotation.x=-Math.PI/2; pad.rotation.z=Math.random()*Math.PI;
+    pad.position.set(p.x,POOL_WATER_Y,p.z);
+    pad.userData.phase=Math.random()*Math.PI*2;
+    scene.add(pad); POOL_EX.pads.push(pad);
+    if(i%3===0){
+      const fl=new THREE.Mesh(new THREE.SphereGeometry(r*0.32,10,8,0,Math.PI*2,0,Math.PI*0.5), stdMat(0xf3c6d6,{roughness:.6}));
+      fl.position.set(p.x,POOL_WATER_Y+0.03,p.z);
+      scene.add(fl); POOL_EX.pads.push(fl);
+    }
+  }
+})();
+// 水面波光闪烁
+(function buildGlints(){
+  const geo=new THREE.PlaneGeometry(0.22,0.22);
+  for(let i=0;i<12;i++){
+    const p=poolPoint(0.9);
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,
+      depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
+    m.rotation.x=-Math.PI/2; m.position.set(p.x,POOL_WATER_Y+0.01,p.z);
+    m.userData.phase=Math.random()*Math.PI*2;
+    scene.add(m); POOL_EX.glints.push(m);
+  }
+})();
+// 岸边石滩 + 水草
+(function buildShore(){
+  for(let i=0;i<16;i++){
+    const p=poolRimPoint(1.04);
+    const s=0.10+Math.random()*0.13;
+    const st=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0), stdMat(0x8b8f92,{roughness:.9}));
+    st.position.set(p.x,0.08,p.z);
+    st.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+    scene.add(st); POOL_EX.stones.push(st);
+  }
+  for(let i=0;i<14;i++){
+    const p=poolRimPoint(1.06);
+    const g=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.42,5), stdMat(0x5e9a4e,{roughness:.85}));
+    g.position.set(p.x,0.2,p.z);
+    g.rotation.z=(Math.random()-0.5)*0.5; g.rotation.x=(Math.random()-0.5)*0.5;
+    scene.add(g); POOL_EX.grass.push(g);
+  }
+})();
+// 池底贝壳寻宝
+const SHELL_SPOTS=[[24.9,-55.4],[16,-50],[33,-50],[20,-62],[30,-61]];
+SHELL_SPOTS.forEach(([x,z],i)=>{
+  const got=poolSave.shells.includes(i);
+  const sh=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,8), stdMat(0xe8d9c8,{roughness:.6}));
+  body.scale.set(1,0.55,1); sh.add(body);
+  const pearl=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8), stdMat(0xf6f2ee,{roughness:.3,metalness:.1}));
+  pearl.position.y=0.06; sh.add(pearl);
+  sh.position.set(x,0.16,z); sh.visible=!got;
+  sh.userData={kind:'shell', idx:i, x, z};
+  scene.add(sh); POOL_EX.shells.push(sh);
+});
+// 池边可捡硬币
+(function buildCoinPick(){
+  const g=new THREE.Group();
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.02,18), stdMat(0xd7b06a,{metalness:.6,roughness:.35}));
+  c.rotation.x=Math.PI/2; g.add(c);
+  g.position.set(POOL.x,0.2,POOL.z+12.6);
+  g.userData={kind:'coin'};
+  scene.add(g); POOL_EX.coinPick=g;
+})();
+// 池底累积的许愿硬币
+function addWishCoin(x,z){
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.018,16), stdMat(0xe8c76a,{metalness:.5,roughness:.4}));
+  c.rotation.x=Math.PI/2; c.position.set(x,0.06,z);
+  scene.add(c); POOL_EX.coins.push(c);
+}
+for(let i=0;i<poolSave.wish;i++){
+  const a=(i*2.399)%(Math.PI*2), r=2+(i%5)*1.4;
+  addWishCoin(POOL.x+Math.cos(a)*r, POOL.z+Math.sin(a)*r);
+}
+// 许愿铃声：两音正弦衰减
+function coinDing(){
+  if(!AMB.ready||!AMB.on) return;
+  try{
+    const t0=AC.currentTime;
+    [[1568,0],[2093,0.18]].forEach(([f,d])=>{
+      const o=AC.createOscillator(), g=AC.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d);
+      g.gain.linearRampToValueAtTime(0.14,t0+d+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008,t0+d+1.0);
+      o.connect(g); g.connect(AMB.master); o.start(t0+d); o.stop(t0+d+1.1);
+    });
+  }catch(e){}
+}
+function bigSplash(x,z){
+  spawnRipple(x,z); spawnRipple(x+0.3,z); spawnRipple(x-0.3,z);
+  splash(); splash();
+}
+function tossCoin(){
+  if(POOL_EX.coin<=0){ toast('没有硬币了，先到池边捡一枚'); return; }
+  if(Math.hypot(player.pos.x-POOL.x, player.pos.z-POOL.z)>16){ toast('靠近景观池再许愿'); return; }
+  POOL_EX.coin--; poolSave.coin=POOL_EX.coin; savePool();
+  const from=player.pos.clone(); from.y=EYE;
+  const tgt=new THREE.Vector3(POOL.x+(Math.random()-0.5)*6, POOL_WATER_Y, POOL.z+(Math.random()-0.5)*5);
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.02,16), stdMat(0xe8c76a,{metalness:.5,roughness:.4}));
+  c.position.copy(from); scene.add(c);
+  POOL_EX.tossing.push({mesh:c, from, tgt, t:0, dur:0.7});
+}
+function stepPoolExtras(dt){
+  const t=clock.elapsedTime;
+  if(water.in){ POOL_EX.wet=Math.min(1,POOL_EX.wet+dt*0.55); }
+  else{ POOL_EX.wet=Math.max(0,POOL_EX.wet-dt*0.12); }
+  // 荷叶浮动，走近踩沉
+  for(const pad of POOL_EX.pads){
+    const ph=pad.userData.phase||0;
+    pad.position.y=POOL_WATER_Y+Math.sin(t*1.3+ph)*0.02;
+    const d=Math.hypot(player.pos.x-pad.position.x, player.pos.z-pad.position.z);
+    if(d<1.0) pad.position.y-=(1-d)*0.05;
+  }
+  // 波光闪烁
+  for(const g of POOL_EX.glints){
+    g.material.opacity=Math.max(0,Math.sin(t*2.4+g.userData.phase))*0.5;
+  }
+  const canInteract=started && !flying && !touring && !photoOn;
+  if(canInteract){
+    for(const sh of POOL_EX.shells){
+      if(!sh.visible) continue;
+      if(Math.hypot(player.pos.x-sh.userData.x, player.pos.z-sh.userData.z)<1.7){
+        sh.visible=false;
+        poolSave.shells.push(sh.userData.idx); savePool();
+        toast('捡到贝壳　('+poolSave.shells.length+'/'+SHELL_SPOTS.length+')');
+      }
+    }
+    if(POOL_EX.coinPick.visible &&
+       Math.hypot(player.pos.x-POOL_EX.coinPick.position.x, player.pos.z-POOL_EX.coinPick.position.z)<1.6){
+      POOL_EX.coin++; poolSave.coin=POOL_EX.coin; savePool();
+      POOL_EX.coinPick.visible=false; POOL_EX.coinTimer=5;
+      toast('捡到一枚硬币　按 B 投进池里许愿');
+    }
+  }
+  // 硬币用光后延迟刷新一枚
+  if(POOL_EX.coin<=0 && !POOL_EX.coinPick.visible){
+    POOL_EX.coinTimer-=dt;
+    if(POOL_EX.coinTimer<=0){ POOL_EX.coinPick.visible=true; POOL_EX.coinTimer=0; }
+  }
+  // 抛出硬币的抛物线
+  for(let i=POOL_EX.tossing.length-1;i>=0;i--){
+    const k=POOL_EX.tossing[i];
+    k.t+=dt; const u=Math.min(1,k.t/k.dur);
+    k.mesh.position.lerpVectors(k.from,k.tgt,u);
+    k.mesh.position.y=k.from.y+(k.tgt.y-k.from.y)*u+Math.sin(u*Math.PI)*1.1;
+    k.mesh.rotation.x+=dt*10;
+    if(u>=1){
+      scene.remove(k.mesh); POOL_EX.tossing.splice(i,1);
+      POOL_EX.wish++; poolSave.wish=POOL_EX.wish; savePool();
+      addWishCoin(k.tgt.x,k.tgt.z);
+      bigSplash(k.tgt.x,k.tgt.z); coinDing();
+      toast('许愿成功　池底已有 '+POOL_EX.wish+' 枚硬币');
+    }
+  }
+  const wetEl=document.getElementById('wetState');
+  if(wetEl){
+    wetEl.style.opacity=POOL_EX.wet>0.35?1:0;
+    wetEl.textContent=POOL_EX.wet>0.6?'浑身湿透 · 上岸晾干中':'身上沾了水';
+  }
+}
+
 /* ---------------- 水面流动 / 夜间光锥 ---------------- */
 const waterMats=[];
 scene.traverse(o=>{
@@ -3948,7 +4158,8 @@ const BADGES=[
   {n:'田径场', x:-40, z:-68.4, d:'八道跑道围足球场，升旗台在东侧'},
   {n:'食堂', x:24, z:25, d:'中午第四节课下课，队伍排到台阶下'},
   {n:'景观池', x:24.9, z:-35, d:'叠石驳岸、曲桥，尽头是六角亭'},
-  {n:'女生宿舍', x:25.8, z:-85, d:'北边狭长的一栋，窗户开得很密'}
+  {n:'女生宿舍', x:25.8, z:-85, d:'北边狭长的一栋，窗户开得很密'},
+  {n:'亲水体验', x:24.9, z:-55.4, d:'走进景观池踩水，溅起一池涟漪'}
 ];
 const badgeDone=new Set();
 const BADGE_KEY='nw_badges_v1';
@@ -3979,8 +4190,8 @@ function renderBook(){
   document.getElementById('bookBar').style.width=(n/BADGES.length*100)+'%';
   document.getElementById('bookTitle').textContent = all ? '校园通 · 全部点亮' : '打卡收集册';
   document.getElementById('bookIntro').textContent = all
-    ? '8 个点全部走到了。这份记录存在本机，换台设备还要重新走一遍。'
-    : '校园里有 8 个打卡点，走进去就能点亮。记录会存在这台设备上，下次打开还在。';
+    ? BADGES.length+' 个点全部走到了。这份记录存在本机，换台设备还要重新走一遍。'
+    : '校园里有 '+BADGES.length+' 个打卡点，走进去就能点亮。记录会存在这台设备上，下次打开还在。';
   grid.innerHTML='';
   BADGES.forEach((b,i)=>{
     const done=badgeDone.has(i);
@@ -4018,7 +4229,7 @@ function stepBadges(dt){
       renderBook();
       if(b.mesh) b.mesh.visible=false;
       const n=badgeDone.size;
-      toast(n===BADGES.length ? '8 / 8 全部点亮　校园通达成 🎉' : '打卡成功　'+b.n+' ('+n+'/'+BADGES.length+')');
+      toast(n===BADGES.length ? BADGES.length+' / '+BADGES.length+' 全部点亮　校园通达成 🎉' : '打卡成功　'+b.n+' ('+n+'/'+BADGES.length+')');
       checkBagUnlock();                        // 第 4 个打卡解锁书包
       refreshBagHUD();
       if(document.getElementById('bag').classList.contains('on')) renderBag();
@@ -6016,6 +6227,8 @@ let TICKN=0;
 window.__dbg={
   scene, get camera(){return camera;}, player, THREE, renderer, blockers,
   get bvhList(){ return BVH_LIST; },
+  cow(v){ if(v===undefined) return cow; if(v) cowSpawn(); return cow; },   // 调试用：传 true 强制彩蛋牛出现
+  get drone(){ return drone; },
   gradeMat, grade(i){ applyGrade(i); }, get gradeRT(){ return gradeRT; },
   topView(h){
     freeCam = true;
@@ -6094,9 +6307,9 @@ const FB = {
   x: -72.1, z: -68.4,          // 中圈中点：内场 68×74，长轴沿 z
   y: 0.128,                    // 草皮面高（tr_field 顶 0.11 + 割草纹）
   goalX: -72.1,
-  goalZ: -79.4,                // 球门在球北侧 11 m：正好是点球点到门线的距离
+  goalZ: -74.6,                // 球门在球北侧 6.2 m：站近一点，门和守门员都看得清
   goalW: 7.32, goalH: 2.44, goalD: 1.9,
-  standZ: -65.2,               // 站位：球南侧 3.2 m，正对球门
+  standZ: -65.8,               // 站位：球南侧 2.6 m，正对球门
   ballR: 0.115
 };
 
@@ -6211,29 +6424,179 @@ function fbNetTex(){
   fbGoal.traverse(o=>{ if(o.isMesh) o.raycast=()=>{}; });
 })();
 
-/* ---------- 守门员 ---------- */
+/* ---------- 守门员（低模，但有体积：分件躯干 / 关节 / 球衣 / 手套 / 球鞋） ---------- */
 const fbKeeper=(function(){
   const g=new THREE.Group();
-  const kit=new THREE.MeshStandardMaterial({color:0x36d68c,roughness:.72});
-  const kit2=new THREE.MeshStandardMaterial({color:0x159c63,roughness:.75});
-  const dark=new THREE.MeshStandardMaterial({color:0x1e242c,roughness:.86});
-  const skin=new THREE.MeshStandardMaterial({color:0xe9bb92,roughness:.9});
-  const glove=new THREE.MeshStandardMaterial({color:0xffef9e,roughness:.55});
-  const add=(m,x,y,z)=>{ m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; g.add(m); return m; };
-  add(new THREE.Mesh(new THREE.CapsuleGeometry(0.21,0.44,4,12),kit), 0,1.13,0);
-  add(new THREE.Mesh(new THREE.SphereGeometry(0.135,16,12),skin), 0,1.60,0);
-  add(new THREE.Mesh(new THREE.SphereGeometry(0.143,16,10,0,6.2832,0,Math.PI*0.56),dark), 0,1.62,0);
+  const mat=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r||0.8});
+  const kit=mat(0x36d68c,0.72);      // 球衣：亮绿
+  const kit2=mat(0x1f9d63,0.75);     // 袖子 / 领口：深绿
+  const dark=mat(0x1e242c,0.86);     // 短裤 / 袜子 / 鞋
+  const skin=mat(0xe9bb92,0.92);
+  const glove=mat(0xffef9e,0.55);
+  const hairM=mat(0x2a1f1a,0.95);
+  const white=mat(0xf3f5f7,0.7);
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const put=(p,o,x,y,z)=>{ o.position.set(x||0,y||0,z||0); o.castShadow=true; o.receiveShadow=false; p.add(o); return o; };
+  const ballM=(r,m,seg)=>new THREE.Mesh(new THREE.SphereGeometry(r,seg||14,Math.max(8,(seg||14)-3)),m);
+  /* 两点之间的一段肢体（圆柱），关节处另加球过渡 */
+  const bone=(p,a,b,r0,r1,m,seg)=>{
+    const d=new THREE.Vector3().subVectors(b,a), len=Math.max(0.002,d.length());
+    const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,seg||10,1,false),m);
+    o.position.copy(a).addScaledVector(d,0.5);
+    o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());
+    o.castShadow=true; o.receiveShadow=false; p.add(o); return o;
+  };
+
+  /* 躯干：腰细、肩宽、前后压扁的椭圆截面（上宽下窄） */
+  const torso=new THREE.Mesh(new THREE.LatheGeometry([
+    new THREE.Vector2(0.171,0.000),
+    new THREE.Vector2(0.174,0.070),
+    new THREE.Vector2(0.182,0.170),
+    new THREE.Vector2(0.196,0.270),
+    new THREE.Vector2(0.211,0.350),
+    new THREE.Vector2(0.206,0.410),
+    new THREE.Vector2(0.171,0.446),
+    new THREE.Vector2(0.104,0.456),
+    new THREE.Vector2(0.000,0.456)
+  ],16),kit);
+  put(g,torso,0,1.000,0).scale.z=0.70;
+
+  /* 短裤 / 腰带 / 髋部 */
+  const hip=new THREE.Mesh(new THREE.CylinderGeometry(0.168,0.152,0.255,14),dark);
+  put(g,hip,0,0.905,0).scale.z=0.78;
+  const belt=new THREE.Mesh(new THREE.CylinderGeometry(0.152,0.150,0.035,14),white);
+  put(g,belt,0,1.002,0).scale.z=0.72;
+  /* 短裤两侧的裤脚，让胯部不是一个圆柱 */
   for(const s of [-1,1]){
-    add(new THREE.Mesh(new THREE.CapsuleGeometry(0.082,0.5,4,8),dark), s*0.11,0.34,0);
-    const arm=add(new THREE.Mesh(new THREE.CapsuleGeometry(0.072,0.44,4,8),kit2), s*0.33,1.22,0.02);
-    arm.rotation.z=s*0.62;
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.093,10,8),glove), s*0.56,1.44,0.05);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.094,0.089,0.175,12),dark);
+    put(g,cuff,s*0.074,0.790,0.004).scale.z=0.90;
   }
+
+  /* 腿：髋关节组 → 大腿 / 膝 / 小腿（袜）/ 球鞋 */
+  const legs={};
+  for(const s of [-1,1]){
+    const L=new THREE.Group(); L.position.set(s*0.098,0.860,0); g.add(L);
+    const knee=V(0,-0.420,0.012), ankle=V(0,-0.785,-0.004);
+    bone(L,V(0,0.02,0),knee,0.101,0.079,skin,12);                    // 大腿（露肤）
+    bone(L,V(0,0.03,0),V(0,-0.215,0.006),0.118,0.108,dark,12);       // 短裤裤腿包住胯
+    put(L,ballM(0.077,skin,12),knee.x,knee.y,knee.z);                // 膝
+    bone(L,knee,ankle,0.077,0.055,dark,12);                          // 小腿（长袜）
+    bone(L,V(0,-0.438,0.011),V(0,-0.470,0.010),0.080,0.078,white,12);// 袜口白条
+    /* 球鞋：后跟块 + 鞋头 + 鞋底，前端略尖 */
+    const shoeY=-0.822;
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.126,0.066,0.250),dark);
+    put(L,shoe,0,shoeY,0.048);
+    const toe=ballM(0.058,dark,10); toe.scale.set(1.0,0.62,1.05);
+    put(L,toe,0,shoeY-0.004,0.170);
+    const sole=new THREE.Mesh(new THREE.BoxGeometry(0.133,0.015,0.280),white);
+    put(L,sole,0,shoeY-0.038,0.052);
+    legs[s<0?'L':'R']=L;
+  }
+
+  /* 手臂：肩关节组 → 上臂 / 肘 / 前臂 / 手套（准备姿势：两臂张开） */
+  const arms={}, palms={};
+  for(const s of [-1,1]){
+    const A=new THREE.Group(); A.position.set(s*0.206,1.388,0); g.add(A);
+    put(A,ballM(0.104,kit,12),0,0,0);                                 // 肩
+    const el=V(s*0.118,-0.168,0.030), wr=V(s*0.192,-0.248,0.158);
+    bone(A,V(0,-0.006,0),el,0.083,0.069,kit2,12);                     // 上臂（袖）
+    put(A,ballM(0.071,kit2,12),el.x,el.y,el.z);                       // 肘
+    bone(A,el,wr,0.066,0.053,kit2,12);                                // 前臂（袖）
+    bone(A,el.clone().lerp(wr,0.62),wr.clone().lerp(el,0.22),0.057,0.052,white,12); // 袖口白条
+    /* 手套：掌 + 张开的手指 + 腕口 */
+    const gc=V(s*0.232,-0.278,0.220);
+    bone(A,wr,gc,0.056,0.050,dark,10);                                // 腕
+    const palm=ballM(0.074,glove,12); palm.scale.set(1.02,1.18,0.86);
+    put(A,palm,gc.x,gc.y,gc.z);
+    const fingers=new THREE.Mesh(new THREE.BoxGeometry(0.088,0.074,0.062),glove);
+    put(A,fingers,gc.x+s*0.012,gc.y+0.062,gc.z+0.026);
+    const thumb=ballM(0.030,glove,8);
+    put(A,thumb,gc.x-s*0.050,gc.y+0.006,gc.z+0.030);
+    arms[s<0?'L':'R']=A; palms[s<0?'L':'R']=palm;
+  }
+
+  /* 脖子 / 头 / 头发 / 五官 */
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.050,0.058,0.085,12),skin);
+  put(g,neck,0,1.452,0);
+  const head=new THREE.Group(); head.position.set(0,1.615,0); g.add(head);
+  const skull=ballM(0.135,skin,16); skull.scale.set(0.95,1.06,0.97);
+  put(head,skull,0,0,0);
+  /* 头发：顶部一块 + 后脑一块 + 鬓角 */
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(0.142,16,10,0,Math.PI*2,0,Math.PI*0.47),hairM);
+  put(head,cap,0,0.020,-0.006);
+  const back=new THREE.Mesh(new THREE.SphereGeometry(0.138,14,10,0,Math.PI*2,0,Math.PI*0.62),hairM);
+  put(head,back,0,0.000,-0.020).scale.set(0.98,0.98,0.99);
+  for(const s of [-1,1]){
+    const side=new THREE.Mesh(new THREE.BoxGeometry(0.022,0.070,0.075),hairM);
+    put(head,side,s*0.118,-0.020,0.010);
+    const ear=ballM(0.025,skin,8); ear.scale.set(0.55,1.0,0.85);
+    put(head,ear,s*0.126,-0.018,0.004);
+    const eye=ballM(0.018,dark,10); eye.scale.set(1.0,1.0,0.55);
+    put(head,eye,s*0.050,0.016,0.124);
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(0.052,0.010,0.014),hairM);
+    put(head,brow,s*0.050,0.048,0.124);
+  }
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(0.019,0.048,8),skin);
+  nose.rotation.x=Math.PI*0.5; put(head,nose,0,-0.006,0.126);
+  const mouth=new THREE.Mesh(new THREE.BoxGeometry(0.020,0.004,0.008),mat(0xa8705c,0.9));
+  put(head,mouth,0,-0.070,0.110);
+
+  /* 领口 */
+  const collar=new THREE.Mesh(new THREE.CylinderGeometry(0.090,0.086,0.038,14),kit2);
+  put(g,collar,0,1.452,0).scale.z=0.72;
+
+  /* 背后的号数 */
+  const nc=document.createElement('canvas'); nc.width=nc.height=128;
+  const nx=nc.getContext('2d');
+  nx.fillStyle='rgba(255,255,255,0.92)';
+  nx.font='bold 92px system-ui,-apple-system,sans-serif';
+  nx.textAlign='center'; nx.textBaseline='middle';
+  nx.fillText('1',64,72);
+  const numTex=new THREE.CanvasTexture(nc); numTex.anisotropy=4;
+  const num=new THREE.Mesh(new THREE.PlaneGeometry(0.24,0.28),
+    new THREE.MeshStandardMaterial({map:numTex,transparent:true,roughness:0.8,depthWrite:false}));
+  num.position.set(0,1.235,-0.144); num.rotation.y=Math.PI; g.add(num);
+
+  /* 脚下的接触阴影，人不会像浮在草上 */
+  const sc2=document.createElement('canvas'); sc2.width=sc2.height=128;
+  const sx=sc2.getContext('2d');
+  const grd=sx.createRadialGradient(64,64,6,64,64,62);
+  grd.addColorStop(0,'rgba(0,0,0,0.50)');
+  grd.addColorStop(0.55,'rgba(0,0,0,0.24)');
+  grd.addColorStop(1,'rgba(0,0,0,0)');
+  sx.fillStyle=grd; sx.fillRect(0,0,128,128);
+  const blobTex=new THREE.CanvasTexture(sc2);
+  const blob=new THREE.Mesh(new THREE.PlaneGeometry(1.02,0.64),
+    new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,opacity:0.9}));
+  blob.rotation.x=-Math.PI*0.5; blob.position.set(0,0.012,0.05); blob.renderOrder=1; g.add(blob);
+
   g.traverse(o=>{ if(o.isMesh) o.raycast=()=>{}; });
+  g.userData.parts={armL:arms.L,armR:arms.R,legL:legs.L,legR:legs.R,head:head,gloveL:palms.L,gloveR:palms.R};
   g.visible=false;
   scene.add(g);
   return g;
 })();
+
+/* 取某一只手套的世界坐标（扑救落点以手套为准，球才不会停在胸口） */
+function fbKeeperGlove(side){
+  const P=fbKeeper.userData&&fbKeeper.userData.parts; if(!P) return null;
+  const m=side>0?P.gloveR:P.gloveL; if(!m) return null;
+  fbKeeper.updateMatrixWorld(true);
+  return m.getWorldPosition(new THREE.Vector3());
+}
+
+/* 扑救时的姿态：扑的那只手举高、腿蹬出去，收势时全归零 */
+function fbKeeperPose(k,side){
+  const P=fbKeeper.userData&&fbKeeper.userData.parts; if(!P) return;
+  const s=side||1, kk=Math.max(0,Math.min(1,k||0));
+  const lead=s>0?P.armR:P.armL, trail=s>0?P.armL:P.armR;
+  const push=s>0?P.legR:P.legL, tuck=s>0?P.legL:P.legR;
+  lead.rotation.set(-0.18*kk, 0, s*0.78*kk);
+  trail.rotation.set(0.26*kk, 0, -s*0.26*kk);
+  push.rotation.set(0.18*kk, 0, s*0.24*kk);
+  tuck.rotation.set(-0.28*kk, 0, -s*0.08*kk);
+  P.head.rotation.set(-0.10*kk, -s*0.16*kk, -s*0.20*kk);
+}
 fbKeeper.position.set(FB.goalX, FB.y, FB.goalZ+0.55);
 
 /* ---------- 射门状态 ---------- */
@@ -6294,6 +6657,7 @@ function startShootGame(){
   fbBall.rotation.set(0.2,0.4,0.1);
   fbKeeper.position.set(FB.goalX, FB.y, FB.goalZ+0.55);
   fbKeeper.rotation.set(0,0,0);
+  fbKeeperPose(0,0);
   fbGoal.visible=true; fbKeeper.visible=true;
   fbGoal.scale.setScalar(0.86); fbKeeper.scale.setScalar(0.86);
   document.body.classList.add('shoot');
@@ -6343,16 +6707,25 @@ function fbAimAt(cx, cy){
   if(SG.saved){
     const kx=Math.max(gx-3.25, Math.min(gx+3.25, hit.x));
     const ky=Math.max(0.40, Math.min(2.10, hit.y));
-    SG.to.set(kx, ky, FB.goalZ+0.30);
+    SG.to.set(kx, ky, FB.goalZ+0.62);
     SG.kx0=fbKeeper.position.x;
-    SG.kx1=Math.max(gx-3.40, Math.min(gx+3.40, kx-0.56*side));   // 挪过去让手套正好够到球
-    SG.kz=-0.32*side; SG.ky=Math.max(0, ky-1.30)*0.55;
+    // 人一倾斜，手臂在水平方向的实际伸展 ≈ 0.43*cosθ + 1.1*sinθ ≈ 0.78
+    SG.kx1=Math.max(gx-3.40, Math.min(gx+3.40, kx-0.78*side));
+    SG.kz=-0.32*side; SG.ky=Math.max(0, Math.min(0.95, (ky-1.30)*0.62));
     SG.arc=0.06;
+    // 先把人摆到落定后的姿势，量出手套在哪，球就奔那儿去（看着才像扑到手）
+    const sx0=fbKeeper.position.x, sz0=fbKeeper.position.z, sy0=fbKeeper.position.y;
+    fbKeeper.position.x=SG.kx1; fbKeeper.position.y=FB.y+SG.ky; fbKeeper.rotation.z=SG.kz;
+    fbKeeperPose(1, side);
+    const gp=fbKeeperGlove(side);
+    fbKeeper.position.x=sx0; fbKeeper.position.y=sy0; fbKeeper.position.z=sz0;
+    fbKeeper.rotation.z=0; fbKeeperPose(0,0); fbKeeper.updateMatrixWorld(true);
+    if(gp) SG.to.copy(gp);
   }else{
     SG.to.set(hit.x, hit.y, FB.goalZ-(SG.onTarget?0.95:3.0));
     SG.kx0=fbKeeper.position.x;
     SG.kx1=gx-side*(1.5+Math.random()*0.8);     // 扑向另一边，差一点够不着
-    SG.kz=-1.02*side; SG.ky=0.42;
+    SG.kz=-0.78*side; SG.ky=0.50;
     SG.arc=0.14;
   }
   SG.phase='fly'; SG.t2=0; SG.wait=0;
@@ -6380,6 +6753,7 @@ function stepShoot(dt){
     fbKeeper.position.x=SG.kx0+(SG.kx1-SG.kx0)*ke;
     fbKeeper.rotation.z=SG.kz*ke;
     fbKeeper.position.y=FB.y+SG.ky*ke;
+    fbKeeperPose(ke, SG.kz>0?-1:1);
     if(t>=1){
       SG.phase='result';
       if(SG.saved){ SG.wait=1.05; fbMsg('被扑出去了','save'); }
@@ -6398,12 +6772,14 @@ function stepShoot(dt){
       fbBall.rotation.set(0.2,0.4,0.1);
       fbKeeper.position.set(FB.goalX, FB.y, FB.goalZ+0.55);
       fbKeeper.rotation.set(0,0,0);
+      fbKeeperPose(0,0);
       SG.phase='idle';
     }
   }else{
     // 待机：守门员小幅度晃动
     fbKeeper.position.y=FB.y+Math.sin(performance.now()*0.0022)*0.018;
     fbKeeper.rotation.z=Math.sin(performance.now()*0.0016)*0.02;
+    fbKeeperPose(0,0);
   }
   camera.position.copy(player.pos);
   camera.position.y+=Math.sin(performance.now()*0.0011)*0.004;
@@ -6454,6 +6830,141 @@ function fbPickBall(ndc){
   return false;
 }
 
+
+// ── 彩蛋：校园里溜达的一头牛（CC0，Quaternius） ──
+let cow = null;
+const cowTarget = new THREE.Vector3();
+const COW_SPEED = 1.15;          // m/s，慢悠悠
+const COW_CHASE_R = 50;          // 进入追击的半径
+const COW_CHASE_MAX = WALK * 1.1; // 逼近玩家步行速度的 1.1 倍
+const COW_KILL_R = 1.1;          // 碰到就死
+let cowChasing = false;
+const COW_ROAM = { x0: -128, x1: 112, z0: -158, z1: 162 };
+
+
+function cowKill(){
+  if(window.__dead || drone.on) return;
+  window.__dead = true;
+  const el = document.getElementById('mcdeath');
+  if(el) el.classList.add('on');
+  if(document.exitPointerLock) document.exitPointerLock();
+}
+document.addEventListener('click', e => {
+  if(e.target && e.target.id === 'mcrespawn'){
+    // 重生等于把整个校园重新初始化一遍
+    location.reload();
+  }
+});
+
+function cowPickTarget(){
+  for(let i = 0; i < 40; i++){
+    const x = COW_ROAM.x0 + Math.random() * (COW_ROAM.x1 - COW_ROAM.x0);
+    const z = COW_ROAM.z0 + Math.random() * (COW_ROAM.z1 - COW_ROAM.z0);
+    const p = new THREE.Vector3(x, 1.0, z);
+    resolve(p);                                  // 被推开说明落点压在东西上
+    if(Math.abs(p.x - x) < 0.05 && Math.abs(p.z - z) < 0.05){
+      cowTarget.set(x, 0, z);
+      return;
+    }
+  }
+  cowTarget.set(-40, 0, 0);
+}
+
+function updateCow(dt){
+  if(!cow || window.__dead) return;
+
+  const pdx = player.pos.x - cow.position.x;
+  const pdz = player.pos.z - cow.position.z;
+  const pdist = Math.hypot(pdx, pdz);
+
+  // 50 米内直接翻脸，无视碰撞直线冲过来；无人机在天上，牛看不见也够不着
+  if(pdist < COW_CHASE_R && !drone.on){
+    if(!cowChasing){ cowChasing = true; }
+    // 反比例：越近越快，趋近 1.1 倍步行速度，50 米处约为上限的一半
+    const speed = Math.max(COW_SPEED, COW_CHASE_MAX * COW_CHASE_R / (pdist + COW_CHASE_R));
+
+    const want = Math.atan2(pdx, pdz);
+    let diff = want - cow.rotation.y;
+    while(diff > Math.PI) diff -= Math.PI * 2;
+    while(diff < -Math.PI) diff += Math.PI * 2;
+    cow.rotation.y += Math.max(-9 * dt, Math.min(9 * dt, diff));
+
+    cow.position.x += Math.sin(cow.rotation.y) * speed * dt;
+    cow.position.z += Math.cos(cow.rotation.y) * speed * dt;
+
+    if(cow.userData.mixer) cow.userData.mixer.update(dt * 1.8);
+    if(pdist < COW_KILL_R) cowKill();
+    return;
+  }
+
+  // 离开追击范围，恢复溜达
+  cowChasing = false;
+
+  const dx = cowTarget.x - cow.position.x;
+  const dz = cowTarget.z - cow.position.z;
+  const dist = Math.hypot(dx, dz);
+  if(dist < 0.6){ cowPickTarget(); return; }
+
+  // 朝目标转，角速度限死，别一帧原地甩头
+  const want = Math.atan2(dx, dz);
+  let diff = want - cow.rotation.y;
+  while(diff > Math.PI) diff -= Math.PI * 2;
+  while(diff < -Math.PI) diff += Math.PI * 2;
+  cow.rotation.y += Math.max(-2.2 * dt, Math.min(2.2 * dt, diff));
+
+  // 只在朝向大致对准时前进，看起来像在走路而不是侧滑
+  const speed = COW_SPEED * Math.max(0, Math.cos(diff));
+  const nx = cow.position.x + Math.sin(cow.rotation.y) * speed * dt;
+  const nz = cow.position.z + Math.cos(cow.rotation.y) * speed * dt;
+  const np = new THREE.Vector3(nx, 1.0, nz);
+  resolve(np);                                  // 撞上了就贴着走
+  cow.position.x = np.x;
+  cow.position.z = np.z;
+
+  if(cow.userData.mixer) cow.userData.mixer.update(dt);
+}
+
+// 只有 0.1% 的访客会遇到它；调试时在控制台用 __dbg.cow(true) 强制出现
+const COW_CHANCE = 0.001;
+function cowSpawn(){
+if(cow) return cow;
+new GLTFLoader().load('assets/cow.glb' + QS_, g => {
+  cow = g.scene;
+  const bb = new THREE.Box3().setFromObject(cow);
+  const h = (bb.max.y - bb.min.y) || 1;
+  cow.scale.setScalar(1.5 / h);                 // 缩到 1.5 米高
+  const bb2 = new THREE.Box3().setFromObject(cow);
+  cow.position.y = -bb2.min.y + 0.02;           // 贴地
+  cow.rotation.y = Math.random() * Math.PI * 2;
+  cow.traverse(o => {
+    if(o.isMesh){
+      o.castShadow = true;
+      if(o.material){
+        o.material.metallic = 0;                // 原来的 0.4 会发灰发亮
+        o.material.roughness = 0.85;
+      }
+    }
+  });
+  scene.add(cow);
+  cowPickTarget();
+  if(g.animations && g.animations.length){
+    // 模型自带 Death / Idle / Jump / Run / Walk / WalkSlow，别硬取第 0 个（那是 Death）
+    const pick = ['WalkSlow', 'Walk', 'Idle']
+      .map(n => g.animations.find(a => (a.name || '').includes(n)))
+      .find(Boolean);
+    if(pick){
+      const mixer = new THREE.AnimationMixer(cow);
+      mixer.clipAction(pick).play();
+      cow.userData.mixer = mixer;
+      console.log('彩蛋牛动画:', pick.name);
+    }
+  }
+  console.log('彩蛋牛已就位，动画数:', g.animations ? g.animations.length : 0);
+}, undefined, e => console.warn('彩蛋牛加载失败', e));
+  return cow;
+}
+if(Math.random() < COW_CHANCE) cowSpawn();
+
 function tick(){
   requestAnimationFrame(tick);
   TICKN++;
@@ -6461,6 +6972,7 @@ function tick(){
 }
 function frame(dt){
   placeOrb();
+  updateCow(dt);
 
   if(photoOn){ stepPhoto(dt); }
   else if(touring){ stepTour(dt); }
@@ -6531,7 +7043,7 @@ function frame(dt){
         }
       }
       if(drone.on && ((droneTick=(droneTick+1)%6)===0)) droneHUD();
-    }else{
+    }else if(!window.__dead){
       // 踩水判定：是否在景观池椭圆内，水深由离岸距离估算
       const wt=poolTest(player.pos.x, player.pos.z);
       water.in=wt.inside;
@@ -6659,6 +7171,7 @@ function frame(dt){
   stepNPC(dt);
   stepGuard(dt);
   stepRipples(dt);
+  stepPoolExtras(dt);
   stepBadges(dt);
   stepItems(dt);
   stepRain(dt);
@@ -7345,6 +7858,11 @@ if(QSKY) (()=>{
   qWaitModel();
 })();
 </script>
+<div id="mcdeath">
+  <h1>你死了！</h1>
+  <p id="mcdeathsay">你被一头奶牛顶死了</p>
+  <button id="mcrespawn">重生</button>
+</div>
 </body>
 </html>
 
