@@ -61,6 +61,7 @@ __dbg.goto(16)                 // 传送到第 16 个传送点
 __dbg.state()                  // 加载状态、模型是否就绪
 __dbg.camera / __dbg.scene / __dbg.THREE
 __dbg.pump(30)                 // 手动推进 30 帧（无头截图时用，rAF 会被节流）
+__dbg.cow(true)                // 强制让彩蛋牛出现（平时 0.1% 概率随机出现）
 ```
 
 ## 重建三维模型
@@ -136,6 +137,8 @@ Toy 里的版本和自建站点不是同一份包：Toy 沙箱禁止 WebSocket�
 
 所有改动走分支加 Pull Request，不要直推 `main`。
 分支命名、提交信息格式、PR 描述模板、评审与合并规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+要添加协作者，在群里使用 `/gitea加协作 [用户名]` 的方式即可添加。
 
 ## 目录约定
 
