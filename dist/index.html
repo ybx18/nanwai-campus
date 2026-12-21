@@ -3609,6 +3609,10 @@ function stepNotes(dt){
 function askName(){
   const el=document.getElementById('hello'), inp=document.getElementById('helloName');
   if(!el || !inp) return;
+  // 进场时可能已把指针锁到画布（鼠标点「进入校园」会锁），此时鼠标被锁住，
+  // 姓名弹层的「进校园 / 跳过」按钮点不到，看起来就是「进不去校园」。
+  // 弹层出现前先放开指针；关掉弹层后点画布会自然重新锁上（见 canvas 的 mousedown）。
+  try{ if(document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }catch(e){}
   inp.value=getMyName();
   el.classList.add('on');
   setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 320);
